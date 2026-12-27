@@ -11,6 +11,16 @@ export function normalizeVersion(version: string): string {
   return (version ?? '').trim().replace(/^v/i, '');
 }
 
+/** 提醒只比较完整的正式版本，跳过 dev、预发布、缺失和非法值。 */
+export function stableVersion(input: unknown): string {
+  if (typeof input !== 'string') return '';
+  const version = normalizeVersion(input);
+  if (!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version)) return '';
+  return version.split('.').every((part) => Number.isSafeInteger(Number(part)))
+    ? version
+    : '';
+}
+
 /**
  * 比较两个点分版本号（只比数字段，缺位当 0）。
  *
@@ -41,7 +51,7 @@ export function shouldPromptForVersion(params: {
   latest: string;
 }): boolean {
   const { current, ignored, latest } = params;
-  if (!latest) return false;
+  if (!stableVersion(current) || !stableVersion(latest)) return false;
   if (ignored && normalizeVersion(ignored) === normalizeVersion(latest)) {
     return false;
   }

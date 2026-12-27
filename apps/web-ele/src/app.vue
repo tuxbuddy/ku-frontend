@@ -38,10 +38,7 @@ const { start: startOidcSilentRefresh } = useOidcSilentRefresh();
  */
 const brandingStore = useBrandingStore();
 
-/**
- * 「检测到新版本」提示（对齐原版 App setup 的版本检测：启动时查一次最新版本，
- * 比当前版本新就弹「检测到新版本」，可「忽略此版本」）。
- */
+// 启动时只检查控制台的公开版本。
 const { checkLatestVersion } = useNewVersionNotice();
 
 onMounted(() => {

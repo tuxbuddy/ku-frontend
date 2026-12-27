@@ -31,6 +31,7 @@ import {
 } from '#/adapter/element-plus';
 import { getDiagnostics, runDiagnosticsAction } from '#/api/core/diagnostics';
 import AuthIcon from '#/components/AuthIcon.vue';
+import { useNewVersionNotice } from '#/composables/useNewVersionNotice';
 import { findingActionText } from '#/utils/diagnostics-finding';
 import {
   formatBytes,
@@ -232,10 +233,13 @@ const FAQ_ITEMS = [
   },
 ];
 
+const { checkServerVersion } = useNewVersionNotice();
+
 async function load() {
   loading.value = true;
   try {
     diagnostics.value = await getDiagnostics();
+    void checkServerVersion(diagnostics.value?.platform?.version);
   } catch {
     diagnostics.value = null;
   } finally {

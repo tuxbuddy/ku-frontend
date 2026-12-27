@@ -1,116 +1,129 @@
-/**
- * 「检测到新版本」提示（对齐原版 Java Kuboard 的 App setup）。
- *
- * 原版口径（v4.3.7.2 bundle 反查，index-8E-ewyVQ.js）：
- *   · 启动时取最新版本：`GET https://addons.kuboard.cn/kuboard-latest-version-v4.json?r=<rand>`，
- *     超时 2s、不带凭据、失败静默；
- *   · 响应取 `data.v4.channel.latest.version` 与 `data.v4.releaseNote`（升级说明链接，
- *     必须是 http(s) 才渲染成链接）；
- *   · 条件：最新版本 semver **大于**当前版本，且不等于「已忽略的版本」⇒ 弹提示；
- *   · 提示：`ElNotification{ title:'检测到新版本', position:'bottom-left',
- *     type:'info', duration:0 }`（duration=0 ⇒ 不自动关闭），正文含升级链接
- *     （`当前最新的版本是 {v}，点击此处前往升级。`）与右下角「忽略此版本」
- *     （点了记下忽略版本 + toast「不再提示升级到此版本 {v}」）；
- *   · `/logs/` 与 `/console/` 开头��路径跳过检测。
- *
- * 复刻差异：**版本源换成 KuBuddy 自己的 GitHub Releases**
- * （`yi-nology/kubuddy-service`，与后端 CHANGELOG / 前端 package.json 同版本号），
- * 其余交互与文案与原版一致。
- */
 import { h } from 'vue';
 
 import { ElMessage, ElNotification } from '#/adapter/element-plus';
 import {
   compareVersion,
-  normalizeVersion,
   shouldPromptForVersion,
+  stableVersion,
 } from '#/utils/version';
 
-/** 最新版本来源：KuBuddy 服务端仓的 GitHub Releases（tag_name + html_url）。 */
-const LATEST_RELEASE_URL =
-  'https://api.github.com/repos/yi-nology/kubuddy-service/releases/latest';
+const components = {
+  console: {
+    ignoredKey: 'kubuddy-ignored-console-version',
+    label: '控制台',
+    repo: 'yi-nology/kubuddy-frontend',
+  },
+  service: {
+    // 旧版只查询服务端 Release，已忽略的版本也只适用于服务端。
+    ignoredKey: 'kubuddy-ignored-version',
+    label: '服务端',
+    repo: 'yi-nology/kubuddy-service',
+  },
+} as const;
 
-/** 「已忽略的版本」在本地存储里的键。 */
-const IGNORED_VERSION_KEY = 'kubuddy-ignored-version';
+type ComponentName = keyof typeof components;
 
-/** 只有 http(s) 才当链接渲染（与原版 qLe 同口径）。 */
-function safeReleaseUrl(url: unknown): string {
-  return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : '';
+function showNotice(component: ComponentName, current: string, tag: string) {
+  const { ignoredKey, label, repo } = components[component];
+  let ignored = null;
+  try {
+    ignored = localStorage.getItem(ignoredKey);
+  } catch {
+    // 浏览器禁用本地存储时仍可查看更新。
+  }
+  if (!shouldPromptForVersion({ current, ignored, latest: tag })) return;
+
+  const notice = ElNotification({
+    duration: 0,
+    message: h('div', [
+      h(
+        'a',
+        {
+          href: `https://github.com/${repo}/releases/tag/${tag}`,
+          rel: 'noopener noreferrer',
+          style: 'color: var(--el-color-primary)',
+          target: '_blank',
+        },
+        `当前 v${current}，查看 ${tag} 的更新说明`,
+      ),
+      h(
+        'button',
+        {
+          onClick: () => {
+            try {
+              localStorage.setItem(ignoredKey, tag);
+              ElMessage.success(`已忽略${label} ${tag}`);
+            } catch {
+              ElMessage.warning('无法保存偏好，已关闭本次提醒');
+            }
+            notice.close();
+          },
+          style:
+            'display: block; margin: 12px 0 0 auto; cursor: pointer; color: var(--el-text-color-secondary)',
+          type: 'button',
+        },
+        '忽略此版本',
+      ),
+    ]),
+    position: 'bottom-left',
+    title: `${label}有新版本`,
+    type: 'info',
+  });
 }
 
-/**
- * 启动时检查新版本并按原版形态提示。
- *
- * 在 App 根组件里调用一次即可（与原版 App setup 同位置）。
- */
+/** 启动时只检查控制台。已获授权的诊断页可传入实际服务端版本。 */
 export function useNewVersionNotice() {
-  /** 当前版本号（构建时由 vite 注入，根 package.json 的 version）。 */
-  const currentVersion = normalizeVersion(
-    import.meta.env.VITE_APP_VERSION ?? '',
-  );
+  // 诊断页会轮询。相同版本每次挂载只检查一次，版本变化时丢弃旧响应。
+  const checks = new Map<ComponentName, { current: string }>();
 
-  async function checkLatestVersion(): Promise<void> {
-    // 原版：日志 / 控制台页面不做版本检测。
-    const path = location.pathname;
-    if (path.indexOf('/logs/') === 0 || path.indexOf('/console/') === 0) return;
+  async function check(component: ComponentName, version: unknown) {
+    if (/^\/(?:logs|console)\//.test(location.pathname)) return;
+    const current = stableVersion(version);
+    if (!current) {
+      checks.delete(component);
+      return;
+    }
+    if (checks.get(component)?.current === current) return;
+    const checkState = { current };
+    checks.set(component, checkState);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2000);
-      const response = await fetch(LATEST_RELEASE_URL, {
-        headers: { Accept: 'application/vnd.github+json' },
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
+      const response = await fetch(
+        `https://api.github.com/repos/${components[component].repo}/releases/latest`,
+        {
+          credentials: 'omit',
+          headers: { Accept: 'application/vnd.github+json' },
+          referrerPolicy: 'no-referrer',
+          signal: controller.signal,
+        },
+      );
       if (!response.ok) return;
-      const data: any = await response.json();
-      // 展示与存储都用**原始版本串**（原版如此，提示里带 v 前缀）；
-      // 只有比较时才归一化。
-      const latestRaw = String(data?.tag_name ?? '').trim();
-      const latest = normalizeVersion(latestRaw);
-      const ignored = localStorage.getItem(IGNORED_VERSION_KEY);
+      const release = await response.json();
       if (
-        !shouldPromptForVersion({ current: currentVersion, ignored, latest })
+        controller.signal.aborted ||
+        checks.get(component) !== checkState ||
+        release?.draft ||
+        release?.prerelease
       ) {
         return;
       }
-      const releaseUrl = safeReleaseUrl(data?.html_url);
-      const notify = ElNotification({
-        title: '检测到新版本',
-        message: h('div', [
-          h('div', { style: 'margin-top: 20px;' }),
-          h(
-            'a',
-            {
-              href: releaseUrl,
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              style: 'text-decoration: none; color: var(--el-color-primary)',
-            },
-            `当前最新的版本是 ${latestRaw}，点击此处前往升级。`,
-          ),
-          h(
-            'div',
-            {
-              style:
-                'margin: 20px 0; padding: 10px 10px 0px 0; cursor: pointer; ' +
-                'text-align: right; color: var(--el-text-color-secondary)',
-              onClick: () => {
-                localStorage.setItem(IGNORED_VERSION_KEY, latestRaw);
-                ElMessage.success(`不再提示升级到此版本 ${latestRaw}`);
-                notify.close();
-              },
-            },
-            '忽略此版本',
-          ),
-        ]),
-        position: 'bottom-left',
-        type: 'info',
-        duration: 0,
-      });
+      const tag = release?.tag_name;
+      if (typeof tag === 'string' && stableVersion(tag)) {
+        showNotice(component, current, tag.trim());
+      }
     } catch {
-      // 版本检查失败一律静默（原版同款：.catch(() => {})）。
+      // 公开发布页不可用时不影响登录、诊断和其他组件的更新检查。
+    } finally {
+      clearTimeout(timer);
     }
   }
 
-  return { checkLatestVersion, compareVersion };
+  return {
+    checkLatestVersion: () =>
+      check('console', import.meta.env.VITE_APP_VERSION),
+    checkServerVersion: (version: unknown) => check('service', version),
+    compareVersion,
+  };
 }
