@@ -1,27 +1,5 @@
 <script setup lang="ts">
-/**
- * 授权文件管理（菜单路由 /config/license；原版 dist `index--HR-oBe9.js`）。
- *
- * 结构（逐层照原版）：
- *   .table-box > el-tabs(type=card, height-full, license-tabs)
- *   ├─ tab「授权文件」(name=licenses)
- *   │   ├─ 搜索表单：编号 / 授权文件名称 + 查询 + 重置        （原版来自 ProTable 的 search）
- *   │   ├─ 表头行（浅黄底 .flx-align-left）：
- *   │   │     el-button[primary] 导入离线授权文件
- *   │   │     匹配 <el-tag 主机> 的有效授权文件数： <el-tag 计数>
- *   │   │     可管理的集群数量： <el-tag 计数>
- *   │   │     el-button[small,info,plain] 了解更多 → 查看授权信息 对话框
- *   │   ├─ 表格 8 列：编号 / 授权文件名称 / 授权 Kuboard 访问地址 / 生成日期 / 到期日期 /
- *   │   │   状态 / 导入时间 / 操作（查看 + 删除，fixed right 180）
- *   │   └─ 分页：共 N 条 / 10条/页 / … / 前往 页
- *   └─ tab「我的订单」(name=orders, lazy) → 用户中心 iframe + 提示
- *
- * 后端 API：
- *   GET    /api/license.kubuddy.cn/v4/license
- *   POST   /api/license.kubuddy.cn/v4/license
- *   DELETE /api/license.kubuddy.cn/v4/license/:uid
- *   GET    /api/health.kubuddy.cn/v4/diagnostics（主机名 / 可管理集群数）
- */
+/** 管理本地授权文件。 */
 import { computed, nextTick, onMounted, ref } from 'vue';
 
 import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
@@ -29,12 +7,6 @@ import { requestClient } from '#/api/request';
 import { patchSortAriaLabel } from '#/utils/vxe-a11y';
 
 defineOptions({ name: 'ConfigLicense' });
-
-/** 用户中心地址（原版 ucUrl：/public/home?tab=orderList&KUBOARD_EMBED=kuboard-v4）。 */
-const UC_BASE = 'https://uc-v3.kuboard.cn';
-const ucHomeUrl = `${UC_BASE}/public/home?tab=orderList&KUBOARD_EMBED=kuboard-v4`;
-
-const activeTab = ref('licenses');
 
 const rows = ref<any[]>([]);
 const total = ref(0);
@@ -82,7 +54,7 @@ function sameSite(endpoint: any): boolean {
 const matchedCount = computed(
   () =>
     rows.value.filter((r: any) =>
-      sameSite(r?.status?.content?.kuboardAccessEndpoint),
+      sameSite(r?.status?.content?.kubuddyAccessEndpoint),
     ).length,
 );
 
@@ -215,7 +187,11 @@ onMounted(() => {
 
 <template>
   <div ref="tableBoxRef" v-loading="loading" class="table-box">
-    <el-tabs v-model="activeTab" class="height-full license-tabs" type="card">
+    <el-tabs
+      model-value="licenses"
+      class="height-full license-tabs"
+      type="card"
+    >
       <el-tab-pane label="授权文件" name="licenses">
         <!-- 原版搜索表单（ProTable search）：编号 / 授权文件名称 + 查询 + 重置 -->
         <el-form :inline="true" class="license-search" @submit.prevent>
@@ -285,26 +261,26 @@ onMounted(() => {
           <el-table-column
             label="授权 KuBuddy 访问地址"
             min-width="240"
-            prop="status.content.kuboardAccessEndpoint"
+            prop="status.content.kubuddyAccessEndpoint"
           >
             <template #default="{ row }">
               <div class="endpoint-cell">
                 <el-tag
                   :type="
-                    sameSite(row?.status?.content?.kuboardAccessEndpoint)
+                    sameSite(row?.status?.content?.kubuddyAccessEndpoint)
                       ? 'success'
                       : 'danger'
                   "
                   class="text-mono"
                 >
                   {{
-                    sameSite(row?.status?.content?.kuboardAccessEndpoint)
+                    sameSite(row?.status?.content?.kubuddyAccessEndpoint)
                       ? '匹配当前地址'
                       : '不匹配当前地址'
                   }}
                 </el-tag>
                 <span class="endpoint-text">
-                  {{ row?.status?.content?.kuboardAccessEndpoint ?? '-' }}
+                  {{ row?.status?.content?.kubuddyAccessEndpoint ?? '-' }}
                 </span>
               </div>
             </template>
@@ -351,15 +327,6 @@ onMounted(() => {
             @current-change="load"
             @size-change="load"
           />
-        </div>
-      </el-tab-pane>
-
-      <el-tab-pane label="我的订单" lazy name="orders">
-        <div class="license-orders-pane">
-          <el-alert class="mb10" :closable="false" show-icon type="info">
-            用户中心使用手机号登录，与 KuBuddy 账号无关。
-          </el-alert>
-          <iframe :src="ucHomeUrl" class="uc-frame" title="我的订单"></iframe>
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -481,17 +448,6 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
-}
-
-.license-orders-pane {
-  padding: 12px;
-}
-
-.uc-frame {
-  width: 100%;
-  height: calc(100vh - 260px);
-  border: 1px solid var(--el-border-color-light);
-  border-radius: var(--kb-radius-sm);
 }
 
 .mb10 {

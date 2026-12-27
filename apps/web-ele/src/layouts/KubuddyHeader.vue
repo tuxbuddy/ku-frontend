@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 顶栏（对齐原版 Kuboard v4.3.7.3 实测 DOM / 样式）。
+ * 顶栏（对齐原版 Kubuddy v4.3.7.3 实测 DOM / 样式）。
  *
  * 原版结构（30895 中文界面实测）：
  *   header > .tool-bar-lf（#collapseIcon + #breadcrumb + 详情上下文 .kb-detail-context）
@@ -51,7 +51,7 @@ const { currentPrimary } = useKubuddyTheme();
 
 /** 产品版本号（构建期注入，与登录页右上角同一来源）。 */
 const appVersion = import.meta.env.VITE_APP_VERSION ?? 'v0.1.0';
-/** 版本发布记录页（本站；原版外链 kuboard.cn 的既定品牌差异）。 */
+/** 版本发布记录页（本站；原版外链 kubuddy.cn 的既定品牌差异）。 */
 const changelogUrl = sitePath('changelog/');
 
 const searchRef = ref<null | { open: () => void }>(null);
@@ -77,7 +77,7 @@ function readGuideDoneKeys(): string[] {
 /** 当前登录来源（dao / oidc / webhook）——原版键形如「dao:admin」。 */
 function currentLoginSource(): string {
   try {
-    const raw = localStorage.getItem('kuboard-last-login-userSource');
+    const raw = localStorage.getItem('kubuddy-last-login-userSource');
     if (!raw) return 'dao';
     try {
       const parsed = JSON.parse(raw);
@@ -304,7 +304,7 @@ onBeforeUnmount(() => {
     <div class="header-icon">
       <div class="header-tool--optional">
         <el-link
-          class="kuboard-version"
+          class="kubuddy-version"
           :href="changelogUrl"
           rel="noreferrer"
           target="_blank"

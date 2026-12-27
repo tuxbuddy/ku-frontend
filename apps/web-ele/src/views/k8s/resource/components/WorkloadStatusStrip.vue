@@ -2,7 +2,7 @@
 /**
  * 工作负载发布进度条（原版 WorkloadStatusStrip 的等价实现）。
  *
- * 原版真相源：kuboard v4.3.7.1 的 `WorkloadStatusStrip-CrFwCJ0Q.js`
+ * 原版真相源：kubuddy v4.3.7.1 的 `WorkloadStatusStrip-CrFwCJ0Q.js`
  * ＋ `workloadStatus-DaTBzgG1.js`（计算层，本仓 `workloadStatus.ts` 逐字移植）。
  *
  * 原版实测（43，Deployment 详情，2026-12-09 同对象对拍）：

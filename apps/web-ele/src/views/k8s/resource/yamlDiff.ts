@@ -1,7 +1,7 @@
 /**
  * YAML 文本级 diff（「对比 YAML」确认框的纯计算层）。
  *
- * 真相源：原版 kuboard v4.3.7.1 的「保存前对比 YAML」流程——
+ * 真相源：原版 kubuddy v4.3.7.1 的「保存前对比 YAML」流程——
  *   KbCodeEditorDialog 保存时先弹确认框展示**改动行**，确认后才 PUT 回 apiserver；
  *   冲突（resourceVersion 已变）时走 compareAsYamlAndSave 再合并。
  *

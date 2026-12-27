@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * 重启同步确认框（对齐上游 Kuboard v4.3.7.1 的 SyncRestartConfirmDialog）。
+ * 重启同步确认框（对齐上游 Kubuddy v4.3.7.1 的 SyncRestartConfirmDialog）。
  *
  * 上游是对「选中的同步任务」逐个重启（并提示哪些会被跳过）；
  * 复刻端后端提供的是**集群级**重启动作
- *   POST /api/cluster.kuboard.cn/v4/cluster/{uid}/restart-full-sync
+ *   POST /api/cluster.kubuddy.cn/v4/cluster/{uid}/restart-full-sync
  * ⇒ 这里做同款确认交互（先看清影响再确认），作用对象是集群的全量同步。
  */
 import { computed, ref } from 'vue';

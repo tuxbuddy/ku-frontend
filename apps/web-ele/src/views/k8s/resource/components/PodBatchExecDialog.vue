@@ -2,7 +2,7 @@
 /**
  * 「批量执行」弹窗（原版 BatchExecDialog 的等价实现）。
  *
- * 原版真相源：kuboard v4.3.7.1 的 `BatchExecDialog-PeIlJybU.js`
+ * 原版真相源：kubuddy v4.3.7.1 的 `BatchExecDialog-PeIlJybU.js`
  * ＋ `resolvePods-4UQrjM5T.js`（目标解析，本仓 `batchExec.ts` 逐字移植）。
  *
  * 原版口径：

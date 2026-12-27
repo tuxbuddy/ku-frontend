@@ -114,7 +114,7 @@ const showHeaderNav = computed(() => {
 });
 
 /**
- * 顶栏面包屑只显示**当前页名**（对齐原版 Kuboard）。
+ * 顶栏面包屑只显示**当前页名**（对齐原版 Kubuddy）。
  *
  * 原版顶栏左侧是「汉堡 + 当前页名」（实测 30895 的 /helm/releases/list 顶栏只有
  * 一个「Release 列表」），没有「应用管理 › Helm Release › …」的多级路径；

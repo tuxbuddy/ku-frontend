@@ -4,7 +4,7 @@ import { toRow } from '../columns';
 import fixtures from './fixtures/real-objects.json';
 
 /**
- * 通用资源页单元格口径 —— 逐项对齐**活体原版**（Java Kuboard v4.3.7.1，20 环境 NodePort 30896）。
+ * 通用资源页单元格口径 —— 逐项对齐**活体原版**（Java Kubuddy v4.3.7.1，20 环境 NodePort 30896）。
  *
  * 取证方式（2026-12-10）：
  *   1. Playwright 抓原版页面 DOM（tools/kb_probe_page.mjs）拿到每列的真实文本；

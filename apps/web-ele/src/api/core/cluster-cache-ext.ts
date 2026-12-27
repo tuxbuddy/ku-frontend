@@ -1,10 +1,10 @@
 import { requestClient } from '#/api/request';
 
 /**
- * 通用资源页支撑的 7 条 cluster-cache 端点（对照上游 KuBoard v4.3.7.1）。
+ * 通用资源页支撑的 7 条 cluster-cache 端点（对照上游 KuBuddy v4.3.7.1）。
  *
  * 上游真相源（后端）：
- *   - cn/kuboard/cluster/cache/ClusterCacheController.java（6 条 GET + 1 条 DELETE）
+ *   - cn/kubuddy/cluster/cache/ClusterCacheController.java（6 条 GET + 1 条 DELETE）
  *   - 复刻端实现：kubuddy-service/biz/service/cluster_cache2.go、biz/service/metrics_prometheus.go
  *   - 路由：kubuddy-service/router/cluster/cluster.go:54-66
  *
@@ -19,12 +19,12 @@ import { requestClient } from '#/api/request';
  *   - DELETE cluster-cache     ← index-DDJmL92w.js（缓存里已删除对象的清缓存动作）
  *
  * ⚠️ 响应信封差异：前 6 条里只有 **check-resource-available 是裸对象**
- *    （cluster_cache2.go:391 注释「原版返回的是裸 KuboardAvailabilityResponse，
- *    不走 KuboardResponse 信封」）；其余都走 {code,data} 信封 ⇒ 已被
+ *    （cluster_cache2.go:391 注释「原版返回的是裸 KubuddyAvailabilityResponse，
+ *    不走 KubuddyResponse 信封」）；其余都走 {code,data} 信封 ⇒ 已被
  *    requestClient 的响应拦截器拆成 data 本身。
  */
 
-const BASE = '/api/cluster.kuboard.cn/v4/cluster-cache';
+const BASE = '/api/cluster.kubuddy.cn/v4/cluster-cache';
 
 /** Kind ↔ resource 映射结果（cluster_cache2.go:749 kindInfoPayload 的 5 个字段）。 */
 export interface ClusterKindInfo {

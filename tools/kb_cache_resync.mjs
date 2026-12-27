@@ -3,14 +3,14 @@
  * 在复刻端触发「全量重新同步」（POST /api/cluster.kubuddy.cn/v4/cluster/{uid}/restart-full-sync?scope=all），
  * 然后轮询 cluster-cache 直到对象里不再含 managedFields（或超时）。
  *
- * env：BASE（默认 http://10.60.226.43:30893） CLUSTER（默认 a1nexfdjki68） NS（默认 kuboard）
+ * env：BASE（默认 http://10.60.226.43:30893） CLUSTER（默认 a1nexfdjki68） NS（默认 kubuddy）
  *      RES（默认 pods） OUT（可选，抓一份 cache raw）
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://10.60.226.43:30893';
 const CLUSTER = process.env.CLUSTER || 'a1nexfdjki68';
-const NS = process.env.NS || 'kuboard';
+const NS = process.env.NS || 'kubuddy';
 const RES = process.env.RES || 'pods';
 const OUT = process.env.OUT || '';
 const credFile = 'kubuddy-admin.env';

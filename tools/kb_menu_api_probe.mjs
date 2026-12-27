@@ -44,11 +44,11 @@ const res = await page.evaluate(async () => {
   });
   const probes = [];
   for (const p of [
-    '/api/menu.kuboard.cn/v4/menus',
-    '/api/menu.kuboard.cn/v4/menu',
-    '/api/auth.kuboard.cn/v4/menus',
-    '/api/user.kuboard.cn/v4/menus',
-    '/api/system.kuboard.cn/v4/menus',
+    '/api/menu.kubuddy.cn/v4/menus',
+    '/api/menu.kubuddy.cn/v4/menu',
+    '/api/auth.kubuddy.cn/v4/menus',
+    '/api/user.kubuddy.cn/v4/menus',
+    '/api/system.kubuddy.cn/v4/menus',
   ]) {
     try {
       const r = await fetch(p);

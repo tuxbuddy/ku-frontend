@@ -2,9 +2,9 @@
  * 平台健康诊断的四维评分（逐字移植原版 v4.3.7.1 的 `HealthScorePanel`）。
  *
  * 来源（本机原版构建产物，可复核）：
- *   kuboard-v4.3.7.1-source/frontend/dist/assets/js/HealthScorePanel-zc9vY-53.js
+ *   kubuddy-v4.3.7.1-source/frontend/dist/assets/js/HealthScorePanel-zc9vY-53.js
  *
- * **为什么放前端**：原版 `GET /api/health.kuboard.cn/v4/diagnostics` 的响应用**没有**
+ * **为什么放前端**：原版 `GET /api/health.kubuddy.cn/v4/diagnostics` 的响应用**没有**
  * 任何评分字段（timestamp/platform/clusters/cacheResources/license/proxy/webSocket/
  * proxyProbe/maxRequestHeaderBytes/requestSizeFormula/requestSizeProbe/findings），
  * 分数是原版前端拿 findings + platform 现算的。复刻沿用同一做法，后端 payload 一个

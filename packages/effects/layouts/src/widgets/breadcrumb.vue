@@ -14,7 +14,7 @@ import { VbenBreadcrumbView } from '@kubuddy-core/shadcn-ui';
 interface Props {
   hideWhenOnlyOne?: boolean;
   /**
-   * 只显示**当前页**一项（原版 Kuboard 的顶栏语义）。
+   * 只显示**当前页**一项（原版 Kubuddy 的顶栏语义）。
    *
    * 原版顶栏左侧是「汉堡 + 当前页名」（实测 /helm/releases/list 顶栏只有
    * 「Release 列表」），不是多级路径；打开它以后面包屑与上游形态一致。

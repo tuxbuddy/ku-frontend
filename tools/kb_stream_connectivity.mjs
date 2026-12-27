@@ -9,7 +9,7 @@
  *      （响应体是 K8s Status，极易被误判成 RBAC 不通过）。
  *
  * 判据（三条都要绿）：
- *   exec WS ⇒ 101 Switching Protocols + 收到 [WelcomeKuboard] 欢迎帧；
+ *   exec WS ⇒ 101 Switching Protocols + 收到 [WelcomeKubuddy] 欢迎帧；
  *   SSE    ⇒ 101 Switching Protocols（带 token）/ 401（无 token）；
  *   logstream ⇒ 200 且响应体是日志文本（不是 K8s Status）。
  *
@@ -27,7 +27,7 @@ const arg = (n, d) => {
 };
 const BASE = arg('base', 'http://127.0.0.1:19090');
 const USER = arg('user', 'admin');
-const PASS = arg('pass', 'Kuboard123');
+const PASS = process.env.KB_PASS;
 
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -63,7 +63,7 @@ const probe = await page.evaluate(async () => {
       ? `${proto}//${host}:${n + 1}`
       : `${proto}//${host}:19095`;
 
-  const token = localStorage.getItem('kuboard-access-token') || '';
+  const token = localStorage.getItem('kubuddy-access-token') || '';
   return { streamBase, hasToken: Boolean(token), cfg: Boolean(mod) };
 });
 

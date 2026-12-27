@@ -43,7 +43,7 @@ main[id='__vben_main_content'] {
 /*
  * 表单标签全角冒号 —— 对齐原版。
  *
- * 原版产物（kuboard:v4 的 index-BE1sUuAM.css，2026-12-13 取证）：
+ * 原版产物（kubuddy:v4 的 index-BE1sUuAM.css，2026-12-13 取证）：
  *   /*
  * 原版设计令牌与 Element Plus 基础变量（2026-12-17 实测 30895 的 root computed）。
  *
@@ -684,8 +684,8 @@ html.dark .editor-body:not(.is-dark) {
   color: var(--kb-current-primary-text-hover);
 }
 
-.tool-bar-ri .el-link.kuboard-version,
-.tool-bar-ri .el-link.kuboard-version .el-link__inner {
+.tool-bar-ri .el-link.kubuddy-version,
+.tool-bar-ri .el-link.kubuddy-version .el-link__inner {
   display: inline-flex;
   align-items: center;
   font-size: 12px;
@@ -696,12 +696,12 @@ html.dark .editor-body:not(.is-dark) {
   text-decoration: none;
 }
 
-html.dark .tool-bar-ri .el-link.kuboard-version,
-html.dark .tool-bar-ri .el-link.kuboard-version .el-link__inner {
+html.dark .tool-bar-ri .el-link.kubuddy-version,
+html.dark .tool-bar-ri .el-link.kubuddy-version .el-link__inner {
   color: var(--el-text-color-secondary);
 }
 
-.tool-bar-ri .el-link.kuboard-version:hover {
+.tool-bar-ri .el-link.kubuddy-version:hover {
   color: var(--el-color-primary);
   text-decoration: underline;
 }

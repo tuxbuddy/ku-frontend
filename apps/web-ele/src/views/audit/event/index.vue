@@ -226,8 +226,6 @@ const verbText: Record<string, string> = {
 };
 const scopeText: Record<string, string> = {
   cluster: '集群',
-  // 后端 scopeType 仍是上游口径 `kuboard`（品牌差异，展示处归一为 KuBuddy）
-  kuboard: 'KuBuddy',
   kubuddy: 'KuBuddy',
   namespace: '名称空间',
 };
@@ -817,7 +815,7 @@ onMounted(load);
                   clearable
                   placeholder="请选择作用域"
                 >
-                  <el-option label="KuBuddy" value="kuboard" />
+                  <el-option label="KuBuddy" value="kubuddy" />
                   <el-option label="集群" value="cluster" />
                   <el-option label="名称空间" value="namespace" />
                 </el-select>

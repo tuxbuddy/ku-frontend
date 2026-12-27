@@ -1,5 +1,5 @@
 /**
- * 首页文案常量（逐字取自原版 Kuboard v4.3.7.1 的 home 命名空间 i18n）。
+ * 首页文案常量（逐字取自原版 Kubuddy v4.3.7.1 的 home 命名空间 i18n）。
  *
  * 原版首页走 vue-i18n（home 命名空间），取值见原版构建产物
  * assets/js/index-BKoGh5c-.js 的 `home:{...}`。

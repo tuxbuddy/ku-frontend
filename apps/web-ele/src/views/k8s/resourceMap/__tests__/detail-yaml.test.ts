@@ -17,7 +17,7 @@ const sample = {
     },
     managedFields: [{ manager: 'kubectl' }],
     name: 'kb-image-import',
-    namespace: 'kuboard',
+    namespace: 'kubuddy',
   },
   spec: { containers: [{ image: 'alpine:3.20', name: 'importer' }] },
   status: { phase: 'Succeeded' },
@@ -69,7 +69,7 @@ describe('详情抽屉 YAML 键序（ISSUE-170）', () => {
   it('顶层保持传入对象的键序（metadata → apiVersion → kind → spec → status）', () => {
     const text = detailYaml(
       {
-        metadata: { name: 'kubuddy-service', namespace: 'kuboard' },
+        metadata: { name: 'kubuddy-service', namespace: 'kubuddy' },
         apiVersion: 'apps/v1',
         kind: 'Deployment',
         spec: { replicas: 1 },
@@ -91,7 +91,7 @@ describe('详情抽屉 YAML 键序（ISSUE-170）', () => {
     const text = detailYaml({
       metadata: {
         name: 'default',
-        namespace: 'kuboard',
+        namespace: 'kubuddy',
         uid: 'u-1',
         resourceVersion: '123',
         creationTimestamp: '2026-12-06T10:22:12Z',
@@ -160,7 +160,7 @@ describe('复制 YAML 文本（js-yaml 默认 dump 风格）', () => {
     const long = JSON.stringify({
       apiVersion: 'v1',
       kind: 'Pod',
-      metadata: { name: 'kb-image-import', namespace: 'kuboard' },
+      metadata: { name: 'kb-image-import', namespace: 'kubuddy' },
       spec: {
         containers: [
           {

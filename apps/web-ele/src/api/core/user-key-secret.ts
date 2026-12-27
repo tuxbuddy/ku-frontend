@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 import { formatJacksonDate } from '#/utils/date-format';
 
 /**
- * 访问密钥（KuboardUserKeySecret）的自助管理接口。
+ * 访问密钥（KubuddyUserKeySecret）的自助管理接口。
  *
  * 后端真相源：`biz/service/user_key_secret.go`（6 条路由，
  * 见 `router/login/login.go:37-70`）。
@@ -27,7 +27,7 @@ import { formatJacksonDate } from '#/utils/date-format';
 /** 状态枚举（后端 `uksecStatusValues`：expired | active | disabled）。 */
 export type KeySecretStatus = 'active' | 'disabled' | 'expired';
 
-/** 访问密钥（对应 KuboardUserKeySecret）。 */
+/** 访问密钥（对应 KubuddyUserKeySecret）。 */
 export interface KubuddyUserKeySecret {
   apiVersion?: string;
   kind?: string;
@@ -50,7 +50,7 @@ export interface KubuddyUserKeySecret {
   status?: { status?: KeySecretStatus };
 }
 
-/** 状态文案（上游 `KuboardUserKeySecretStatusStatusEnumWrapper`）。 */
+/** 状态文案（上游 `KubuddyUserKeySecretStatusStatusEnumWrapper`）。 */
 export const KEY_SECRET_STATUS_TEXT: Record<KeySecretStatus, string> = {
   active: '有效',
   disabled: '已禁用',

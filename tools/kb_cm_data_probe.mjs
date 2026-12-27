@@ -55,7 +55,7 @@ const out = await page.evaluate(async (cid) => {
       return { label, err: String(e).slice(0, 80) };
     }
   };
-  const base = '/api/cluster.kuboard.cn/v4/cluster-cache';
+  const base = '/api/cluster.kubuddy.cn/v4/cluster-cache';
   const res = [];
   // 1) 页面用的畸形范围
   res.push(

@@ -13,7 +13,7 @@ const arg = (n, d) => {
   const i = argv.indexOf('--' + n);
   return i >= 0 ? argv[i + 1] : d;
 };
-const BASE = arg('base', 'http://kuboard.kuboard.svc.cluster.local:80');
+const BASE = arg('base', 'http://kubuddy.kubuddy.svc.cluster.local:80');
 const OUT = arg('out', '/tmp/kb_capture.json');
 const SHOTS = arg('shots', '');
 const LIMIT = parseInt(arg('limit', '0'), 10);
@@ -23,7 +23,7 @@ const PATHS = (arg('paths', '') || '')
   .filter(Boolean);
 const TAG = arg('tag', 'side');
 const USER = 'admin';
-const PASS = 'Kuboard123';
+const PASS = process.env.KB_PASS;
 const DRIVER = 'http://127.0.0.1:9515';
 const SETTLE = 600;
 const MAXWAIT = 30000;
@@ -114,7 +114,7 @@ async function login() {
     await exec(LOGIN_JS);
     for (let k = 0; k < 90; k++) {
       const tok = await exec(
-        "return localStorage.getItem('kuboard-token') || ''",
+        "return localStorage.getItem('kubuddy-token') || ''",
       );
       if (tok) return tok;
       await sleep(1000);
@@ -213,12 +213,12 @@ async function softNav(p) {
 }
 
 const MENU_JS = `
-  const r = await fetch('/api/login.kuboard.cn/v4/login-menu', { headers: { Authorization: 'Bearer ' + localStorage.getItem('kuboard-token') } })
+  const r = await fetch('/api/login.kubuddy.cn/v4/login-menu', { headers: { Authorization: 'Bearer ' + localStorage.getItem('kubuddy-token') } })
   return await r.text()
 `;
 
 const CLUSTER_JS = `
-  const r = await fetch('/api/cluster.kuboard.cn/v4/cluster?pageNum=1&pageSize=50', { headers: { Authorization: 'Bearer ' + localStorage.getItem('kuboard-token') } })
+  const r = await fetch('/api/cluster.kubuddy.cn/v4/cluster?pageNum=1&pageSize=50', { headers: { Authorization: 'Bearer ' + localStorage.getItem('kubuddy-token') } })
   return await r.text()
 `;
 

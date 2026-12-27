@@ -182,7 +182,7 @@ export function k8sDeletePath(clusterId: string, path: string, uid?: string) {
 /**
  * DELETE 一个对象，并把 DeleteOptions 作为 **query 参数**带上。
  *
- * 原版依据（kuboard v4.3.7.1 bundle，HandleDeleteDialog 的 ok()）：
+ * 原版依据（kubuddy v4.3.7.1 bundle，HandleDeleteDialog 的 ok()）：
  *   `params = {...request.params, propagationPolicy, gracePeriodSeconds}`
  * ⇒ 删除意图（宽限期 / 波及策略）走 query，而不是请求体。
  * 后端代理 /k8s-api/:clusterId/*path 会原样转发 query（biz/service/k8s_proxy.go：

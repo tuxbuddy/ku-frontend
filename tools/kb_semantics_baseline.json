@@ -4,9 +4,9 @@
     "/agent-change-plans": {
       "coverage": 0.25,
       "missing": [
-        "kuboard mcp · AI Agent 变更审批",
+        "kubuddy mcp · AI Agent 变更审批",
         "批准、拒绝、取消全程留痕可审计，杜绝未授权的集群变更",
-        "阅读 kuboard mcp 使用文档"
+        "阅读 kubuddy mcp 使用文档"
       ],
       "origLabelCount": 4
     },
@@ -130,7 +130,7 @@
       "missing": [
         "API 视图（高级）",
         "业务视图",
-        "仅显示 Kuboard 类型的授权项",
+        "仅显示 Kubuddy 类型的授权项",
         "作用域类型",
         "保存授权",
         "创建",
@@ -328,7 +328,7 @@
         "删除套件",
         "开发者模式",
         "查看 YAML",
-        "Kuboard 套件",
+        "Kubuddy 套件",
         "你所访问的资源不存在！",
         "节点"
       ],
@@ -592,7 +592,7 @@
       "missing": [
         "了解更多",
         "删除",
-        "授权 Kuboard 访问地址",
+        "授权 Kubuddy 访问地址",
         "查看",
         "请输入授权文件名称",
         "请输入编号",
@@ -1160,7 +1160,7 @@
         "kube-node-lease",
         "kube-public",
         "kube-system",
-        "kuboard",
+        "kubuddy",
         "nfs-provisioner",
         "rbd-system",
         "rental-platform",
@@ -1247,7 +1247,7 @@
         "kube-node-lease",
         "kube-public",
         "kube-system",
-        "kuboard",
+        "kubuddy",
         "nfs-provisioner",
         "prod-home",
         "rbd-system",
@@ -1463,7 +1463,7 @@
         "kube-node-lease",
         "kube-public",
         "kube-system",
-        "kuboard",
+        "kubuddy",
         "nfs-provisioner",
         "prod-home",
         "rbd-system",
@@ -1494,7 +1494,7 @@
         "kube-node-lease",
         "kube-public",
         "kube-system",
-        "kuboard",
+        "kubuddy",
         "nfs-provisioner",
         "prod-home",
         "rbd-system",

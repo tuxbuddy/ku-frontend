@@ -3,7 +3,7 @@
  * 集群导入表单（kubeconfig / Secret Token 两种导入方式），
  * 结构与文案对齐原版 v4.3.7.1 的「导入 Kubernetes 集群」/「编辑 Kubernetes 集群基本信息」。
  *
- * 字段口径（上游 KuboardClusterSpec）：
+ * 字段口径（上游 KubuddyClusterSpec）：
  *   description / importType / importSecretInfo / apiServerUrl /
  *   apiServerSkipVerifyHostname / proxyUrl / timeZone / serviceNodePortRange
  * kubeconfig 导入时 importSecretInfo 是 JSON 字符串（CA / client cert / client key 的 base64），
@@ -70,33 +70,33 @@ const editorDark = computed(
 
 /** 取 Token 的命令（与原版逐字一致）。 */
 const TOKEN_SCRIPT = [
-  'cat << EOF > kuboard-create-token.yaml',
+  'cat << EOF > kubuddy-create-token.yaml',
   '---',
   'apiVersion: v1',
   'kind: Namespace',
   'metadata:',
-  '  name: kuboard',
+  '  name: kubuddy',
   '',
   '---',
   'apiVersion: v1',
   'kind: ServiceAccount',
   'metadata:',
-  '  name: kuboard-admin',
-  '  namespace: kuboard',
+  '  name: kubuddy-admin',
+  '  namespace: kubuddy',
   '',
   '---',
   'apiVersion: rbac.authorization.k8s.io/v1',
   'kind: ClusterRoleBinding',
   'metadata:',
-  '  name: kuboard-admin-crb',
+  '  name: kubuddy-admin-crb',
   'roleRef:',
   '  apiGroup: rbac.authorization.k8s.io',
   '  kind: ClusterRole',
   '  name: cluster-admin',
   'subjects:',
   '- kind: ServiceAccount',
-  '  name: kuboard-admin',
-  '  namespace: kuboard',
+  '  name: kubuddy-admin',
+  '  namespace: kubuddy',
   '',
   '---',
   'apiVersion: v1',
@@ -104,14 +104,14 @@ const TOKEN_SCRIPT = [
   'type: kubernetes.io/service-account-token',
   'metadata:',
   '  annotations:',
-  '    kubernetes.io/service-account.name: kuboard-admin',
-  '  name: kuboard-admin-token',
-  '  namespace: kuboard',
+  '    kubernetes.io/service-account.name: kubuddy-admin',
+  '  name: kubuddy-admin-token',
+  '  namespace: kubuddy',
   'EOF',
   '',
-  'kubectl apply -f kuboard-create-token.yaml',
+  'kubectl apply -f kubuddy-create-token.yaml',
   String.raw`echo -e "\033[1;34m将下面这一行红色输出结果填入到 KuBuddy 界面的 Token 字段：\033[0m"`,
-  String.raw`echo -e "\033[31m$(kubectl -n kuboard get secret $(kubectl -n kuboard get secret kuboard-admin-token | grep kuboard-admin-token | awk '{print $1}') -o go-template='{{.data.token}}' | base64 -d)\033[0m"`,
+  String.raw`echo -e "\033[31m$(kubectl -n kubuddy get secret $(kubectl -n kubuddy get secret kubuddy-admin-token | grep kubuddy-admin-token | awk '{print $1}') -o go-template='{{.data.token}}' | base64 -d)\033[0m"`,
 ].join('\n');
 
 /** 解析后的 kubeconfig（取 importSecretInfo 用）。 */

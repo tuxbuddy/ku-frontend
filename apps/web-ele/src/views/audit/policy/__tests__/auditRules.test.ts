@@ -6,7 +6,7 @@ import { fromRows, rulesKey, toRows, validateRules } from '../auditRules';
 
 const emptyRows = (): Record<Scope, RuleRow[]> => ({
   cluster: [],
-  kuboard: [],
+  kubuddy: [],
   namespace: [],
 });
 
@@ -21,7 +21,7 @@ describe('auditRules（#98）', () => {
       resources: [],
       verbs: ['get', 'list'],
     });
-    const out = fromRows('kuboard', rows);
+    const out = fromRows('kubuddy', rows);
     expect(out[0]).toEqual({
       action: 'block',
       apiGroup: '*',
@@ -88,7 +88,7 @@ describe('auditRules（#98）', () => {
   });
 
   it('默认配置 round-trip 后通过校验', () => {
-    const kuboard = toRows([
+    const kubuddy = toRows([
       { action: 'block', apiGroup: '*', verbs: ['get', 'list'] },
     ]);
     const namespace = toRows([
@@ -103,7 +103,7 @@ describe('auditRules（#98）', () => {
     ]);
     const rows: Record<Scope, RuleRow[]> = {
       cluster: [],
-      kuboard,
+      kubuddy,
       namespace,
     };
     expect(validateRules(rows)).toBeNull();
@@ -123,7 +123,7 @@ describe('auditRules（#98）', () => {
     expect(validateRules(rows)).toContain('cluster 不能为空');
 
     const rows2 = emptyRows();
-    rows2.kuboard.push({
+    rows2.kubuddy.push({
       action: 'pass',
       apiGroup: 'apps',
       cluster: '',
@@ -148,7 +148,7 @@ describe('auditRules（#98）', () => {
   });
 
   it('规则数组键名', () => {
-    expect(rulesKey('kuboard')).toBe('kuboardRules');
+    expect(rulesKey('kubuddy')).toBe('kubuddyRules');
     expect(rulesKey('cluster')).toBe('clusterRules');
     expect(rulesKey('namespace')).toBe('namespaceRules');
   });

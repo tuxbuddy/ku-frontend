@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 节点页的**资源占用条**（对齐活体原版 Java Kuboard v4.3.7.2 的节点列表页）。
+ * 节点页的**资源占用条**（对齐活体原版 Java Kubuddy v4.3.7.2 的节点列表页）。
  *
  * 原版形态（20 环境活体 DOM，2026-12-11）：**表头工具条左侧区**里
  * `.header-button-lf > .kb-table-info-group > .node-list-indicators`（三条 el-progress

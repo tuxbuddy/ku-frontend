@@ -19,8 +19,8 @@ export const NARROW_COLUMN_WIDTH = 168;
 export const NUDGE_STEP = 16;
 
 /** localStorage 键（原版 deployment 面板 / statefulset 工作台各一份）。 */
-export const DEPLOY_HISTORY_WIDTH_KEY = 'kuboard-deploy-history-width';
-export const STS_HISTORY_WIDTH_KEY = 'kuboard-statefulset-history-width';
+export const DEPLOY_HISTORY_WIDTH_KEY = 'kubuddy-deploy-history-width';
+export const STS_HISTORY_WIDTH_KEY = 'kubuddy-statefulset-history-width';
 
 function positive(t: unknown): t is number {
   return typeof t === 'number' && Number.isFinite(t) && t > 0;

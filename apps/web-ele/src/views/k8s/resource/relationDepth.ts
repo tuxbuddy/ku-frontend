@@ -6,7 +6,7 @@
  *   `Zt(kind)` → `Qt.has(kind.toLowerCase()) ? 4 : Fe`
  *   `en(v)`    → 整数且落在 [Xt, qt]
  *   `tn(stored, kind)` → 存的合法就用存的，否则用 `Zt(kind)`
- * 面板键：`kuboard-relation-depth`（深度记忆）、`kuboard-relation-depth-tip-seen`（提示条只看一次）。
+ * 面板键：`kubuddy-relation-depth`（深度记忆）、`kubuddy-relation-depth-tip-seen`（提示条只看一次）。
  *
  * 也就是说：**默认深度是 3；Deployment / StatefulSet / DaemonSet / Service / Ingress
  * 这五类默认展开到 4**（原版提示文案「可直接看到 Ingress」就是为这一档写的）。
@@ -50,9 +50,9 @@ export const RELATION_DEEP_DEFAULT_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /** 深度记忆键（原版 `c`）。 */
-export const RELATION_DEPTH_STORAGE_KEY = 'kuboard-relation-depth';
+export const RELATION_DEPTH_STORAGE_KEY = 'kubuddy-relation-depth';
 /** 深度提示条「已看过」键（原版 `i`）。 */
-export const RELATION_DEPTH_TIP_STORAGE_KEY = 'kuboard-relation-depth-tip-seen';
+export const RELATION_DEPTH_TIP_STORAGE_KEY = 'kubuddy-relation-depth-tip-seen';
 
 /** 是否是合法深度（原版 `en`）：整数且 1–5。 */
 export function isValidRelationDepth(value: unknown): boolean {

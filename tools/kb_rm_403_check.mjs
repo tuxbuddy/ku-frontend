@@ -13,7 +13,7 @@ import { chromium } from 'playwright';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const c = {};
 for (const l of readFileSync(
-  '/Users/zhangyi/kuboard/.credentials/kubuddy-admin-k3s43',
+  '/Users/zhangyi/kubuddy/.credentials/kubuddy-admin-k3s43',
   'utf8',
 ).split('\n')) {
   if (l.startsWith('#') || !l.includes('=')) continue;

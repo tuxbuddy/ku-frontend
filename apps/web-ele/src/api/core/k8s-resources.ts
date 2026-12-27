@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
  * 「禁用 K8s 资源」的三条端点（对应上游 K8sResourceController）。
  *
  * 上游真相源：
- *   - cn/kuboard/systemconfig/K8sResourceController.java
+ *   - cn/kubuddy/systemconfig/K8sResourceController.java
  *     （disableable / menu-tree / PUT disabled）；
  *   - 原版 bundle ConfigResourceDisable-D20yMS_c.js —— 页面用的是 **menu-tree**
  *     加 **PUT disabled** 这一对；disableable 在**原版前端只有 SDK 定义、

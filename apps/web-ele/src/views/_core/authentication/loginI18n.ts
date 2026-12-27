@@ -109,11 +109,11 @@ export function normalizeLoginLocale(locale: string | undefined): LoginLocale {
 }
 
 /**
- * 写 `kuboard-global.language` 的值（兼容口径）。
+ * 写 `kubuddy-global.language` 的值（兼容口径）。
  *
  * 复刻多处（采集器、老逻辑）按这个 key 判断界面语言，取值是 `zh` / `en`；
  * 而 preferences 里存的是 `zh-CN` / `en-US` ⇒ 切换时两边一起写，别只写一边。
  */
-export function kuboardLanguageOf(locale: LoginLocale): 'en' | 'zh' {
+export function kubuddyLanguageOf(locale: LoginLocale): 'en' | 'zh' {
   return locale === 'en-US' ? 'en' : 'zh';
 }

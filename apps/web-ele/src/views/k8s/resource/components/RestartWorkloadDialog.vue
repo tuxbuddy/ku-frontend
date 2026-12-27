@@ -3,9 +3,9 @@
  * 重启工作负载（对齐上游 CdController.restartWorkload）。
  *
  * 上游真相源：
- *   - cn/kuboard/k8s/cd/CdController.java:62-70
- *     （POST /api/cd.kuboard.cn/v4/restart-workload，dryRun 是 query 参数）
- *   - cn/kuboard/k8s/cd/model/RestartWorkloadRequest.java
+ *   - cn/kubuddy/k8s/cd/CdController.java:62-70
+ *     （POST /api/cd.kubuddy.cn/v4/restart-workload，dryRun 是 query 参数）
+ *   - cn/kubuddy/k8s/cd/model/RestartWorkloadRequest.java
  *     （cluster / kind / namespace / name）
  *
  * kind 取上游枚举：deployments / statefulsets / daemonsets。

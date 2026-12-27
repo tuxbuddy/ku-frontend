@@ -10,9 +10,9 @@ import { requestClient } from '#/api/request';
  *
  * 契约（已实测，勿按上游 Java 改）：
  *   - GET /api/audit.kubuddy.cn/v4/audit-event/{uid}?requestTime=<ISO>
- *       ⇒ KuboardResponse<AuditEvent>；requestTime 直接用列表行的 spec.reqTime
+ *       ⇒ KubuddyResponse<AuditEvent>；requestTime 直接用列表行的 spec.reqTime
  *   - GET /api/audit.kubuddy.cn/v4/audit-event/session-summary
- *       ⇒ KuboardResponse<{ list, pageNum, pageSize, total }>（按会话聚合，clientKind 上游强制 mcp）
+ *       ⇒ KubuddyResponse<{ list, pageNum, pageSize, total }>（按会话聚合，clientKind 上游强制 mcp）
  *   - GET /api/audit.kubuddy.cn/v4/revision-history
  *       ⇒ 与 audit-event 同形 + tableExists；**apiGroup 必须显式传**（缺参会 500）
  */

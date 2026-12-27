@@ -5,7 +5,7 @@ import type { CopyIssue } from './objectCopy';
 /**
  * 通用 K8s 资源详情页。
  *
- * 结构对齐原版（kuboard v4.3.7.1 前端 bundle，K8sPageFormView-CPmXjxrf.js）：
+ * 结构对齐原版（kubuddy v4.3.7.1 前端 bundle，K8sPageFormView-CPmXjxrf.js）：
  *   面包屑 → 对象身份（名称 + 集群/名称空间 + 归属链接）→ 顶部动作（删除）
  *   → 三态页签 详情 / YAML / 关联资源（URL 参数 kb-tab-name）
  *   → 详情底部「K8S事件 (N)」。
@@ -470,7 +470,7 @@ const owners = computed(() =>
  * 归属链（逐层上溯，最多 4 跳）。
  *
  * 原版头部展示的是**最顶层**归属：Pod 详情页实测文案是
- * 「查看归属的 deployments kuboard-go」（而不是它的直接 owner replicasets）。
+ * 「查看归属的 deployments kubuddy-go」（而不是它的直接 owner replicasets）。
  */
 const ownerChain = ref<OwnerRef[]>([]);
 
@@ -608,7 +608,7 @@ async function loadEvents() {
 }
 
 // ---------------------------------------------------------------------------
-// 运维动作（上游 cd.kuboard.cn + 调试容器）
+// 运维动作（上游 cd.kubuddy.cn + 调试容器）
 // ---------------------------------------------------------------------------
 
 /** 工作负载类型 ⇒ 可重启 / 可改镜像 tag（kind 取上游枚举值）。 */
@@ -1168,7 +1168,7 @@ function onMoreCommand(command: string) {
       break;
     }
     case 'docs': {
-      window.open('https://kuboard.cn/docs', '_blank');
+      window.open('https://tuxbuddy.github.io/kubuddy/docs', '_blank');
       break;
     }
     case 'meta': {

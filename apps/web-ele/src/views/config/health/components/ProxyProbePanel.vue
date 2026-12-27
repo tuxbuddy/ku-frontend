@@ -5,7 +5,7 @@
  * 上游做法（两次探测 + 一次上报）：
  *   1. `GET /k8s-ws/reachability` ⇒ 读 `data.reachedBackend === true`；
  *   2. WebSocket `{ws|wss}://{host}/k8s-ws/probe?hold=0`（有令牌再加
- *      `access_token`），8s 超时，等一条 `type === 'kuboard-probe-ok'` 的帧，
+ *      `access_token`），8s 超时，等一条 `type === 'kubuddy-probe-ok'` 的帧，
  *      帧里的 `auth` 即「认证信息是否透传到后端」；
  *   3. 本地推导 status：`reachedBackend ? (upgradeForwarded ? (idleTimeout ?
  *      'idle-timeout' : (authForwarded ? 'ok' : 'auth-missing')) : 'upgrade-lost')
@@ -43,9 +43,9 @@ const emit = defineEmits<{ probed: [] }>();
 /** 上游常量（ProxyProbePanel chunk）。 */
 const PROBE_WS_PATH = '/k8s-ws/probe';
 const REACHABILITY_PATH = '/k8s-ws/reachability';
-const PROBE_MESSAGE_TYPE = 'kuboard-probe-ok';
+const PROBE_MESSAGE_TYPE = 'kubuddy-probe-ok';
 const PROBE_TIMEOUT_MS = 8000;
-const DOC_URL = 'https://kuboard.cn/zh/install/reverse-proxy';
+const DOC_URL = 'https://tuxbuddy.github.io/kubuddy/zh/install/reverse-proxy';
 
 const probing = ref(false);
 

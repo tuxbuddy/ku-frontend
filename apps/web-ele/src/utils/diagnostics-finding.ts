@@ -1,7 +1,7 @@
 /**
  * 平台健康诊断的 finding 文案表（逐字取自原版 v4.3.7.1 的中文 i18n）。
  *
- * 来源：kuboard-v4.3.7.1-source/frontend/dist/assets/js/zh-B69aLih8.js 的 `zh` 对象里
+ * 来源：kubuddy-v4.3.7.1-source/frontend/dist/assets/js/zh-B69aLih8.js 的 `zh` 对象里
  * 的 `findingTitle`（28 条）与 `findingDetail`（28 条 + `backup-stale-never`）。
  * 两张表是脚本从原版产物里**原样抽取**的，不做改写。
  *
@@ -95,7 +95,7 @@ export const FINDING_DETAIL: Record<string, string> = {
   'proxy-probe-unreachable':
     '浏览器侧探测未通过（结论 {status}）：请求没有到达 KuBuddy 后端，说明反向代理没有把 /k8s-ws 路径路由到后端。请为该路径配置转发规则，并放行 WebSocket 升级。',
   'request-size-backend-default':
-    '服务端单次 HTTP 请求（请求行 + 请求头）的解析上限为 {limitText}（默认 {defaultLimitText}），约可同时选择 {approxNamespaces} 个名称空间。资源列表页多选名称空间后，请求会超过该上限并在鉴权之前被拒绝（HTTP 400），表现为列表打不开。把环境变量 KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE 调高（如 32KB）即可；前置 Nginx / 网关 / 云负载均衡的请求行与请求头长度限制需同步放宽。',
+    '服务端单次 HTTP 请求（请求行 + 请求头）的解析上限为 {limitText}（默认 {defaultLimitText}），约可同时选择 {approxNamespaces} 个名称空间。资源列表页多选名称空间后，请求会超过该上限并在鉴权之前被拒绝（HTTP 400），表现为列表打不开。把环境变量 KUBUDDY_MAX_HTTP_REQUEST_HEADER_SIZE 调高（如 32KB）即可；前置 Nginx / 网关 / 云负载均衡的请求行与请求头长度限制需同步放宽。',
   'request-size-headroom-low':
     '浏览器实测：当前访问链路能接受的最长请求行约为 {acceptedText}（检测于 {probedAt}，入口 {browserHost}），折算约 {approxNamespaces} 个名称空间。超过这个数量多选名称空间时，列表请求会在鉴权之前被拒绝（HTTP 400 / 414）。请减少同时勾选的名称空间、改用搜索模式，或放宽前置代理的 large_client_header_buffers / 云负载均衡的请求长度限制。',
   'request-size-probe-failed':
@@ -113,7 +113,7 @@ export const FINDING_DETAIL: Record<string, string> = {
   'oidc-client-secret-missing':
     'OIDC Client Secret 为空。只有公共客户端可以这样配置；机密客户端（Keycloak 开启 client authentication、Azure AD、Okta 等）会在令牌交换阶段拒绝。',
   'redis-key-prefix-unset':
-    '当前使用共享 Redis 缓存，但没有设置 key 前缀（环境变量 KUBOARD_CACHE_REDIS_KEY_PREFIX）。单套部署没有问题；若同一个 Redis database 上还运行着另一套 KuBuddy，两套会互相干扰：只有一套能拿到调度 leader（另一套的同步调度与巡检停摆），菜单 / 权限 / 系统配置缓存互相覆盖，页面事件也会互相投递。请为每套部署设置独立前缀（如 prod、staging），或改用独立的 KUBOARD_CACHE_REDIS_DATABASE。切换前缀会让旧缓存不可见，必须在一次全量重启中完成（滚动升级期间新旧前缀并存，最长约 2 分钟会出现两套调度 leader）。',
+    '当前使用共享 Redis 缓存，但没有设置 key 前缀（环境变量 KUBUDDY_CACHE_REDIS_KEY_PREFIX）。单套部署没有问题；若同一个 Redis database 上还运行着另一套 KuBuddy，两套会互相干扰：只有一套能拿到调度 leader（另一套的同步调度与巡检停摆），菜单 / 权限 / 系统配置缓存互相覆盖，页面事件也会互相投递。请为每套部署设置独立前缀（如 prod、staging），或改用独立的 KUBUDDY_CACHE_REDIS_DATABASE。切换前缀会让旧缓存不可见，必须在一次全量重启中完成（滚动升级期间新旧前缀并存，最长约 2 分钟会出现两套调度 leader）。',
 };
 
 /** 未登记详情时的兜底：把 evidence 摊成 `k=v`，不编造句子。 */

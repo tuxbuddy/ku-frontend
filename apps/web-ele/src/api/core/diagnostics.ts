@@ -17,7 +17,7 @@ export interface DiagnosticsFinding {
   action?: { kind: string; params?: Record<string, any> };
   evidence?: Record<string, any>;
   id: string;
-  /** 后端补充的一句话说明（原版 KuboardDiagnosticsFinding.message，NON_NULL 时出现）。 */
+  /** 后端补充的一句话说明（原版 KubuddyDiagnosticsFinding.message，NON_NULL 时出现）。 */
   message?: string;
   severity: string;
 }

@@ -95,7 +95,7 @@ describe('左栏宽度的夹取（300..min(560, 容器宽*0.4)，默认 375）',
 
   it('键盘每次 16px，两个面板的 localStorage 键各不相同', () => {
     expect(NUDGE_STEP).toBe(16);
-    expect(DEPLOY_HISTORY_WIDTH_KEY).toBe('kuboard-deploy-history-width');
-    expect(STS_HISTORY_WIDTH_KEY).toBe('kuboard-statefulset-history-width');
+    expect(DEPLOY_HISTORY_WIDTH_KEY).toBe('kubuddy-deploy-history-width');
+    expect(STS_HISTORY_WIDTH_KEY).toBe('kubuddy-statefulset-history-width');
   });
 });

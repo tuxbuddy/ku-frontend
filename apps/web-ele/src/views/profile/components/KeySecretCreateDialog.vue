@@ -9,7 +9,7 @@ import type { KubuddyUserKeySecret } from '#/api/core/user-key-secret';
  *   - 字段：截止时间（el-date-picker，禁过去日期，快捷项 一周后/一个月后/三个月后/
  *     六个月后/一年后，默认 now + 90 天）＋ 说明（必填）；
  *   - 新建 body 逐字：
- *     \`{apiVersion:'auth.kuboard.cn/v4', kind:'KuboardUserAccessKey',
+ *     \`{apiVersion:'auth.kubuddy.cn/v4', kind:'KubuddyUserAccessKey',
  *       metadata:{name:''}, spec:{description, userId, key:'', expiryDate},
  *       status:{status:'active'}}\`
  *   - 成功 toast「保存成功 <返回的 uid>」（后端 create 返回新记录 id）；
@@ -129,8 +129,8 @@ async function submit() {
       ElMessage.success('保存成功');
     } else {
       const body: KubuddyUserKeySecret = {
-        apiVersion: 'auth.kuboard.cn/v4',
-        kind: 'KuboardUserAccessKey',
+        apiVersion: 'auth.kubuddy.cn/v4',
+        kind: 'KubuddyUserAccessKey',
         metadata: { name: '' },
         spec: {
           description: form.description,

@@ -14,7 +14,7 @@ const BASE = process.env.BASE;
 const PASS = process.env.KB_PASS;
 const EXE = process.env.EXE;
 const CLUSTER = process.env.CLUSTER;
-const NS = process.env.NS || 'argocd,argus,default,kube-system,kuboard';
+const NS = process.env.NS || 'argocd,argus,default,kube-system,kubuddy';
 const OUT = process.env.OUT || '/tmp/fit_ab.json';
 
 const browser = await chromium.launch({

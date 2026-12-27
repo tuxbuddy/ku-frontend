@@ -14,7 +14,7 @@
  *   4. 各列垂直居中到最高列：offsetY = (最高列高 - 本列高)/2；
  *   5. 列推进 x += 列宽 + F。
  *
- * 金标准（原版线上实测，Pod `kuboard-go-857ffbb5c9-twgqm`，深度 2）：
+ * 金标准（原版线上实测，Pod `kubuddy-go-857ffbb5c9-twgqm`，深度 2）：
  *   Pod(0,156) · ReplicaSet(300,0) · Service(300,104) · ServiceAccount(300,208)
  *   · PersistentVolumeClaim(300,312) · Deployment(600,104) · EndpointSlice(600,208)
  * `__tests__/relationLayout.test.ts` 用这组数字逐点比对。

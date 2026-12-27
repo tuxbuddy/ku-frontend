@@ -151,7 +151,7 @@ const statusTagType = computed(() => {
 });
 const historyKey = computed(
   () =>
-    `kuboard:exec-history:${clusterId.value}:${namespace.value}:${podName.value}:${container.value}`,
+    `kubuddy:exec-history:${clusterId.value}:${namespace.value}:${podName.value}:${container.value}`,
 );
 
 /** 初始化 xterm 终端。 */

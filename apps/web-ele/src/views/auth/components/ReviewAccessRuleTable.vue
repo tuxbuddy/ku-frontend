@@ -40,13 +40,13 @@ const rows = ref<any[]>([]);
 
 const SCOPE_TEXT: Record<string, string> = {
   cluster: '集群',
-  kuboard: 'KuBuddy',
+  kubuddy: 'KuBuddy',
   namespace: '名称空间',
 };
 
 const SCOPE_TAG: Record<string, 'danger' | 'success' | 'warning'> = {
   cluster: 'warning',
-  kuboard: 'danger',
+  kubuddy: 'danger',
   namespace: 'success',
 };
 

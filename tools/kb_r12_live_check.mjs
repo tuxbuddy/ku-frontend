@@ -116,8 +116,8 @@ await page
   .waitFor({ state: 'visible', timeout: 60000 });
 await page.waitForTimeout(2000);
 const yamlText = [
-  'apiVersion: config.kuboard.cn/v1',
-  'kind: KuboardConfigSnapshot',
+  'apiVersion: config.kubuddy.cn/v1',
+  'kind: KubuddyConfigSnapshot',
   'metadata:',
   '  createTime: "2026-12-12T10:00:00Z"',
   '  sections:',

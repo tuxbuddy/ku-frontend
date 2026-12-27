@@ -165,7 +165,7 @@ type SourceRow = [
 /**
  * 数据源目录。
  *
- * 逐项照抄 Kuboard v4.3.7.1 的 `resourceMapSources` 表（8 个分组、项内顺序、
+ * 逐项照抄 Kubuddy v4.3.7.1 的 `resourceMapSources` 表（8 个分组、项内顺序、
  * apiVersion 与 namespaced 标志全按原版），apiGroup 由 apiVersion 前缀推导
  * （`v1` ⇒ 核心组空串）。这样「数据源」弹层的分组、条目与默认勾选与原版一一
  * 对应：默认仍是旧的 10 项（容器组 / Deployment / StatefulSet / DaemonSet /

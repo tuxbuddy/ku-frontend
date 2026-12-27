@@ -93,7 +93,7 @@ await page
 await page
   .locator('input[type="password"]')
   .first()
-  .fill('Kuboard123', { timeout: 15000 });
+  .fill(process.env.KB_PASS, { timeout: 15000 });
 await page
   .locator('button[type="submit"], button:has-text("登录")')
   .first()
@@ -114,7 +114,7 @@ async function nextStep() {
 async function truthNamespace() {
   const H = { headers: { Authorization: 'Bearer ' + bearer } };
   const cRes = await page.request.get(
-    BASE + '/api/cluster.kuboard.cn/v4/cluster?pageNum=1&pageSize=50',
+    BASE + '/api/cluster.kubuddy.cn/v4/cluster?pageNum=1&pageSize=50',
     H,
   );
   const cJson = await cRes.json();

@@ -5,7 +5,7 @@
  *   props  row / resource / apiGroup / clusterId? / clusterVersion?
  *   event  proxy({ row, port }) —— services 面板「访问」按钮
  *
- * 面板类名与区块标题逐字对齐原版 kuboard v4.3.7.1（规格见
+ * 面板类名与区块标题逐字对齐原版 kubuddy v4.3.7.1（规格见
  * /tmp/kb20/expand-spec.md，附录 A 是 chunk 速查）。
  */
 import type { Component } from 'vue';

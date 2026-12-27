@@ -1,16 +1,16 @@
 /**
- * 列表页分页口径 —— 对齐 43 集群上**活着的**原版 Kuboard（v4.3.7.1）。
+ * 列表页分页口径 —— 对齐 43 集群上**活着的**原版 Kubuddy（v4.3.7.1）。
  *
  * 2026-12-07 用真实登录态在原版（:30895）实测 `/k8s/api/pods`，三条判据互相印证：
  *   · 列表请求：
- *     `GET /api/cluster.kuboard.cn/v4/cluster-cache?pageNum=1&pageSize=20&apiGroup=&resource=pods&namespaced=true&orderBy=name&abnormalWorkloadFirst=true`
+ *     `GET /api/cluster.kubuddy.cn/v4/cluster-cache?pageNum=1&pageSize=20&apiGroup=&resource=pods&namespaced=true&orderBy=name&abnormalWorkloadFirst=true`
  *   · 分页器文案：「共 167 条 20条/页 1 2 3 4 5 6 9 前往 页」——167 ÷ 20 ⇒ 9 页
  *   · 表体可见数据行 20（与请求参数一致）
  * 分页档位（点开「20条/页」下拉）：10条/页 / 20条/页 / 50条/页 / 100条/页。
  *
  * ⚠️ 历史教训（别再犯）：2026-12-06 曾把本常量定成 10，理由写的是「原版请求 pageSize=10」。
  *    那次取证取到的是**复刻自身**的请求 —— 两侧路径几乎同形：
- *      原版  /api/cluster.kuboard.cn/v4/cluster-cache?…
+ *      原版  /api/cluster.kubuddy.cn/v4/cluster-cache?…
  *      复刻  /api/cluster.kubuddy.cn/v4/cluster-cache?…
  *    只差品牌域名，很容易把复刻的值当成原版的值。改回 20 后，复刻同页渲染 20 行、
  *    分页器显示「20条/页 / 9 页」，与原版逐字一致。
@@ -26,7 +26,7 @@
  *      每页条数       10   10   10 │  20   20   20   20   20   20   20   20
  *
  *    ⇒ 10 → 20 的翻转点落在 (757, 807]，且上限是 20
- *      （原版 localStorage `kuboard-global.paginationSize = 20`，source = auto）。
+ *      （原版 localStorage `kubuddy-global.paginationSize = 20`，source = auto）。
  *
  * 还原公式：能放下的行数 `fit = floor((innerHeight - 300) / 44)`，再**向上**取整到
  * 档位（10/20/50/100），最后被 20 夹住。代入全部观测点：

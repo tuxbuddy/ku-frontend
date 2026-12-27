@@ -4,7 +4,7 @@
  *
  * 原版实测（30895 中文界面）：
  *   - 按钮：button.header-icon-btn.header-icon-btn--default[aria-label="控件尺寸"]，EP 图标；
- *   - 菜单项顺序：默认 / 大型 / 小型；当前档 disabled；写入 kuboard-global.assemblySize；
+ *   - 菜单项顺序：默认 / 大型 / 小型；当前档 disabled；写入 kubuddy-global.assemblySize；
  *   - 根节点类切换 kb-size--default / large / small（表格行高 / EP 控件尺寸随之变化）。
  */
 import type { KubuddyAssemblySize } from '#/theme/kubuddyTheme';

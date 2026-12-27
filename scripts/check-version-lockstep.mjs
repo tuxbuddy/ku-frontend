@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SERVICE_REPO = 'yi-nology/kubuddy-service';
+const SERVICE_REPO = 'tuxbuddy/kubuddy-service';
 const LATEST_URL = `https://api.github.com/repos/${SERVICE_REPO}/releases/latest`;
 
 /** 版本号归一：去 v 前缀与空白。 */

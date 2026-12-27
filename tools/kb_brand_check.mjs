@@ -4,7 +4,7 @@
  *
  * 断言（全部来自真实 DOM / 真实入口，不看本地静态近似）：
  *  1. 首页 head 的图标链：favicon.svg / favicon-32.png / apple-touch-icon / manifest 均可 200；
- *  2. 登录后 favicon 被品牌配置改写（branding.favicon → KuBuddy data URI），且不再含原版 Kuboard 图；
+ *  2. 登录后 favicon 被品牌配置改写（branding.favicon → KuBuddy data URI），且不再含原版 Kubuddy 图；
  *  3. 侧栏品牌块渲染：img[alt=KuBuddy] 存在、32×32、其 src 是 KuBuddy data URI；
  *  4. 侧栏品牌文本 = KuBuddy；document.title 含 KuBuddy；
  *  5. 控制台 0 个 error（图标 404 / 组件解析失败会在此暴露）。
@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const CRED = '/Users/zhangyi/kuboard/.credentials/kubuddy-admin-k3s43';
+const CRED = '/Users/zhangyi/kubuddy/.credentials/kubuddy-admin-k3s43';
 
 const i = process.argv.indexOf('--base');
 const BASE = i >= 0 ? process.argv[i + 1] : 'http://10.60.226.43:30893';
@@ -73,7 +73,7 @@ check(
 );
 
 await page.screenshot({
-  path: '/Users/zhangyi/kuboard/work/brand-43-login.png',
+  path: '/Users/zhangyi/kubuddy/work/brand-43-login.png',
 });
 
 // 2. 登录
@@ -144,7 +144,7 @@ check('已离开登录页', !brand.loginUrl.includes('/auth/login'), brand.login
 check('侧栏 logo 存在', !!brand.logo, JSON.stringify(brand.logo));
 if (brand.logo) {
   check(
-    'logo 是 KuBuddy data URI（非原版 Kuboard 图）',
+    'logo 是 KuBuddy data URI（非原版 Kubuddy 图）',
     brand.logo.srcPrefix.startsWith('data:image/png;base64'),
     brand.logo.srcPrefix,
   );
@@ -183,7 +183,7 @@ check(
 );
 
 await page.screenshot({
-  path: '/Users/zhangyi/kuboard/work/brand-43-sidebar.png',
+  path: '/Users/zhangyi/kubuddy/work/brand-43-sidebar.png',
 });
 
 // 侧栏收起态：logo 仍在、文本隐藏（上游同款行为）
@@ -202,7 +202,7 @@ if (await toggle.count()) {
   });
   console.log('collapsed（仅记录，不作判据）:', JSON.stringify(collapsed));
   await page.screenshot({
-    path: '/Users/zhangyi/kuboard/work/brand-43-sidebar-collapsed.png',
+    path: '/Users/zhangyi/kubuddy/work/brand-43-sidebar-collapsed.png',
   });
 }
 

@@ -68,7 +68,7 @@ page.on('request', (r) => {
 });
 page.on('response', async (resp) => {
   const u = resp.url();
-  if (!/\/api\/cluster\.kuboard\.cn\/v4\/cluster(\?|$)/.test(u)) return;
+  if (!/\/api\/cluster\.kubuddy\.cn\/v4\/cluster(\?|$)/.test(u)) return;
   try {
     clusterListJson = await resp.json();
   } catch {

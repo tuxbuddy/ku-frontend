@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * 编辑「用户-用户组绑定」（对应 \`PUT /api/auth.kuboard.cn/v4/user-group/{uid}\`）。
+ * 编辑「用户-用户组绑定」（对应 \`PUT /api/auth.kubuddy.cn/v4/user-group/{uid}\`）。
  *
  * 这是 ISSUE-122 第 ⑨ 组里的 \`auth/user-group/{uid} PUT\`：
  * 后端有、原版前端会调（用户详情/用户组详情的绑定表「编辑」）、复刻端此前**零入口**。
  *
  * ⚠️ body 形状很容易写错：后端 \`authCheckUserGroupBody\`（\`auth.go:878+\`）要求的是
- * **扁平的 KuboardUserGroup 绑定对象**，12 个 @NotNull 字段全在前端行对象上：
+ * **扁平的 KubuddyUserGroup 绑定对象**，12 个 @NotNull 字段全在前端行对象上：
  * \`id / kbUserSource / kbUserId / kbGroupId / status / createTime / updateTime /
  *   expiryDate / username / groupName / userStatus / groupStatus\`
  * ⇒ 必须**整条回写**（只发 status/expiryDate 会被 Bean 校验打成 400）。

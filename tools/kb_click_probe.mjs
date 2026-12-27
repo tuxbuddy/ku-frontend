@@ -89,7 +89,7 @@ async function login() {
   await page
     .evaluate(() => {
       try {
-        localStorage.setItem('kuboard-global.language', 'zh');
+        localStorage.setItem('kubuddy-global.language', 'zh');
       } catch {}
     })
     .catch(() => {});

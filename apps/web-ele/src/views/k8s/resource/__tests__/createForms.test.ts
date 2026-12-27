@@ -473,7 +473,7 @@ describe('数据卷与存储卷声明模板', () => {
         apiVersion: 'v1',
         kind: 'PersistentVolumeClaim',
         metadata: {
-          annotations: { 'k8s.kuboard.cn/pvcType': 'Dynamic' },
+          annotations: { 'k8s.kubuddy.cn/pvcType': 'Dynamic' },
           name: 'data',
         },
         spec: {

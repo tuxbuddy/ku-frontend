@@ -10,7 +10,7 @@
  *   KB-CAL-1「逐页语义指纹差 v4」
  *     工具   : tools/kb_ab_diff.mjs（仓内已跟踪，本批**未改动**）
  *     输入   : r10 schema（pages 为 dict，按 path 主键）
- *     规则   : 品牌归一（Kuboard/KuBuddy ⇒ BRAND）；按**表头标签**建列索引；
+ *     规则   : 品牌归一（Kubuddy/KuBuddy ⇒ BRAND）；按**表头标签**建列索引；
  *              逐行比值（按标签对齐，前 N 行）；行内动作**逐个元素**比标签；
  *              分页比**数值**（total / pageSize / 档位）不比文案；
  *              工具栏按钮 / 页签 / 表单标签 / 空态 / 展开数 / 首行可点性 / 排序控件 按集合比。

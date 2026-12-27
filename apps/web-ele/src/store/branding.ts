@@ -11,7 +11,7 @@ import { getBranding } from '#/api/core/anonymous';
 /**
  * 侧栏 / 登录页的品牌文案缺省值（后端未配置品牌时兜底）。
  *
- * 上游在同位置的口径：路由守卫里 'branding?.title || "Kuboard"'；
+ * 上游在同位置的口径：路由守卫里 'branding?.title || "Kubuddy"'；
  * 复刻端把产品名换成 KuBuddy（改名口径），其余保持上游语义。
  */
 const DEFAULT_TITLE = 'KuBuddy';
@@ -28,7 +28,7 @@ const DEFAULT_PRODUCT_NAME = 'Kubernetes 多集群管理';
 const DEFAULT_LOGO = '/logo.svg';
 
 /**
- * KuBuddy 品牌 store（对应上游 pinia 持久化 store kuboard-kb-global-cache 的
+ * KuBuddy 品牌 store（对应上游 pinia 持久化 store kubuddy-kb-global-cache 的
  * branding 字段，见 app-extracted/public/assets/js/index-8E-ewyVQ.js @1603962）。
  *
  * 上游落地链路（同文件 @2021932，App setup）：

@@ -1,7 +1,7 @@
 import { requestClient } from '#/api/request';
 
 /**
- * Agent 变更审批（对应上游 cn.kuboard.mcp.plan.ChangePlanController）。
+ * Agent 变更审批（对应上游 cn.kubuddy.mcp.plan.ChangePlanController）。
  *
  * ⚠️ 这组接口**不走 KuBuddy 响应信封**：上游直接返回 Map/List
  *    （listPlans ⇒ { list, pageNum, pageSize, total }；taskSummary ⇒ **裸数组**）。
@@ -123,7 +123,7 @@ export function listChangePlans(params: {
   taskId?: string;
 }) {
   return requestClient.get<ChangePlanPage>(
-    '/api/mcp.kuboard.cn/v4/change-plans',
+    '/api/mcp.kubuddy.cn/v4/change-plans',
     {
       params,
     },
@@ -133,7 +133,7 @@ export function listChangePlans(params: {
 /** 任务分组摘要（裸数组）。 */
 export function getChangePlanTaskSummary(params?: { status?: string }) {
   return requestClient.get<ChangePlanTaskSummary[]>(
-    '/api/mcp.kuboard.cn/v4/change-plans/task-summary',
+    '/api/mcp.kubuddy.cn/v4/change-plans/task-summary',
     { params },
   );
 }
@@ -141,7 +141,7 @@ export function getChangePlanTaskSummary(params?: { status?: string }) {
 /** 变更计划详情（含 approvalToken）。 */
 export function getChangePlan(planId: string) {
   return requestClient.get<{ plan?: ChangePlan; success?: boolean }>(
-    `/api/mcp.kuboard.cn/v4/change-plans/${encodeURIComponent(planId)}`,
+    `/api/mcp.kubuddy.cn/v4/change-plans/${encodeURIComponent(planId)}`,
   );
 }
 
@@ -152,7 +152,7 @@ export function getChangePlan(planId: string) {
  */
 export function approveChangePlan(planId: string, stepIds?: string[]) {
   return requestClient.post<any>(
-    `/api/mcp.kuboard.cn/v4/change-plans/${encodeURIComponent(planId)}/approve`,
+    `/api/mcp.kubuddy.cn/v4/change-plans/${encodeURIComponent(planId)}/approve`,
     { stepIds: stepIds ?? [] },
   );
 }
@@ -160,7 +160,7 @@ export function approveChangePlan(planId: string, stepIds?: string[]) {
 /** 拒绝变更计划。 */
 export function rejectChangePlan(planId: string, reason?: string) {
   return requestClient.post<any>(
-    `/api/mcp.kuboard.cn/v4/change-plans/${encodeURIComponent(planId)}/reject`,
+    `/api/mcp.kubuddy.cn/v4/change-plans/${encodeURIComponent(planId)}/reject`,
     { reason: reason ?? '' },
   );
 }
@@ -168,13 +168,13 @@ export function rejectChangePlan(planId: string, reason?: string) {
 /** 删除变更计划。 */
 export function deleteChangePlan(planId: string) {
   return requestClient.delete<any>(
-    `/api/mcp.kuboard.cn/v4/change-plans/${encodeURIComponent(planId)}`,
+    `/api/mcp.kubuddy.cn/v4/change-plans/${encodeURIComponent(planId)}`,
   );
 }
 
 /** 回滚已应用的变更（仅 PARTIAL_APPLIED / APPLIED 可回滚）。 */
 export function rollbackChangePlan(planId: string) {
   return requestClient.post<any>(
-    `/api/mcp.kuboard.cn/v4/change-plans/${encodeURIComponent(planId)}/rollback`,
+    `/api/mcp.kubuddy.cn/v4/change-plans/${encodeURIComponent(planId)}/rollback`,
   );
 }

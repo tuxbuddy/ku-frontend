@@ -151,7 +151,7 @@ try {
       forms: document.forms.length,
     }));
     console.error('[login] dump=' + JSON.stringify(dump).slice(0, 700));
-    await page.fill('input[type=password]', 'Kuboard123');
+    await page.fill('input[type=password]', process.env.KB_PASS);
     await page.click('button:has-text("登录"), button:has-text("Login")');
     await page.waitForTimeout(4000);
     console.error(
@@ -162,9 +162,9 @@ try {
   // 中文（原版默认 en）
   await page
     .evaluate(() => {
-      const g = JSON.parse(localStorage.getItem('kuboard-global') || '{}');
+      const g = JSON.parse(localStorage.getItem('kubuddy-global') || '{}');
       g.language = 'zh';
-      localStorage.setItem('kuboard-global', JSON.stringify(g));
+      localStorage.setItem('kubuddy-global', JSON.stringify(g));
     })
     .catch(() => {});
   await page.reload({ waitUntil: 'domcontentloaded' });

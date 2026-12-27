@@ -1,17 +1,17 @@
 {
   "name": "@kubuddy/access",
-  "version": "0.5.5",
-  "homepage": "https://yi-nology.github.io/kubuddy/",
-  "bugs": "https://github.com/yi-nology/kubuddy-frontend/issues",
+  "version": "0.6.0",
+  "homepage": "https://tuxbuddy.github.io/kubuddy/",
+  "bugs": "https://github.com/tuxbuddy/kubuddy-frontend/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yi-nology/kubuddy-frontend.git",
+    "url": "git+https://github.com/tuxbuddy/kubuddy-frontend.git",
     "directory": "packages/effects/access"
   },
   "license": "MIT",
   "author": {
-    "name": "yi-nology",
-    "url": "https://github.com/yi-nology"
+    "name": "tuxbuddy",
+    "url": "https://github.com/tuxbuddy"
   },
   "type": "module",
   "sideEffects": [

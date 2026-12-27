@@ -2,7 +2,7 @@
  * 审计策略规则模型（对齐后端 config_audit.go:115-162 / audit_write.go:333-403，#98）。
  *
  * 三种作用域规则的字段各不相同：
- *   - kuboard:   { action, verbs, apiGroup, resources?: string[] }
+ *   - kubuddy:   { action, verbs, apiGroup, resources?: string[] }
  *   - cluster:   { action, verbs, apiGroup, clusters: string[] }
  *   - namespace: { action, verbs, apiGroup, cluster: string, namespaces?: string[], resources?: string[] }
  *
@@ -10,7 +10,7 @@
  * 才是「通配全部资源」；写成 `resources: []`（非 nil 空切片）反而一个都不匹配。
  * ⇒ 空/通配字段一律**省略**，不输出空数组。
  */
-export type Scope = 'cluster' | 'kuboard' | 'namespace';
+export type Scope = 'cluster' | 'kubuddy' | 'namespace';
 
 export interface RuleRow {
   action: 'block' | 'pass';
@@ -21,18 +21,18 @@ export interface RuleRow {
   clusters: string[];
   /** namespace 作用域：名称空间列表（cluster === '*' 时忽略）。 */
   namespaces: string[];
-  /** kuboard / namespace 作用域：资源列表。 */
+  /** kubuddy / namespace 作用域：资源列表。 */
   resources: string[];
   verbs: string[];
 }
 
-export const AUDIT_SCOPES: Scope[] = ['kuboard', 'cluster', 'namespace'];
+export const AUDIT_SCOPES: Scope[] = ['kubuddy', 'cluster', 'namespace'];
 
 /** 作用域 ⇒ spec.data 里的规则数组键名。 */
 export function rulesKey(scope: Scope): string {
   if (scope === 'cluster') return 'clusterRules';
   if (scope === 'namespace') return 'namespaceRules';
-  return 'kuboardRules';
+  return 'kubuddyRules';
 }
 
 function cleanList(list: unknown): string[] {
@@ -68,7 +68,7 @@ export function fromRows(scope: Scope, rows: RuleRow[]): Record<string, any>[] {
       out.clusters = cleanList(row.clusters);
       return out;
     }
-    if (scope === 'kuboard') {
+    if (scope === 'kubuddy') {
       if (resources.length > 0) out.resources = resources;
       return out;
     }

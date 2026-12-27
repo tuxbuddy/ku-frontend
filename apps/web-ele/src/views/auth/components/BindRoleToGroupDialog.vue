@@ -7,11 +7,11 @@
  *   · 切作用域类型 ⇒ 清空 clusterId / clusterIds / namespaces / role（K）；
  *   · 单选集群变 `*` ⇒ namespaces 直接置 `['*']`，否则清空（k）；
  *   · 提交按作用域分支拼**顶层数组**：
- *       kuboard   ⇒ `[{groupId, roleId}]`
+ *       kubuddy   ⇒ `[{groupId, roleId}]`
  *       cluster   ⇒ 每个 clusterId 一条 `{groupId, roleId, scopeCluster}`
  *       namespace ⇒ 每个名称空间一条 `{groupId, roleId, scopeCluster, scopeNamespace}`
  *     （后端模型 `model/auth/auth.go:523`；发单对象 ⇒ 400，见 ISSUE-127）
- *   · 角色下拉按 `scopeType` 过滤，且 kuboard 作用域下 `exclude-group=<本组>`
+ *   · 角色下拉按 `scopeType` 过滤，且 kubuddy 作用域下 `exclude-group=<本组>`
  *     （后端 `biz/service/auth.go:2487/2490`）。
  *
  * ⚠️ 有意偏差 1 处：上游成功提示写的是
@@ -29,7 +29,7 @@ import { selectCluster, selectNamespace } from '#/api/core/cluster';
 defineOptions({ name: 'BindRoleToGroupDialog' });
 
 const props = defineProps<{
-  /** 目标用户组（KuboardUserGroup 或扁平行，取 metadata.uid / metadata.name）。 */
+  /** 目标用户组（KubuddyUserGroup 或扁平行，取 metadata.uid / metadata.name）。 */
   group?: any;
   modelValue: boolean;
 }>();
@@ -44,9 +44,9 @@ const visible = computed({
   set: (value: boolean) => emit('update:modelValue', value),
 });
 
-/** 作用域类型选项（对齐 KuboardAuthScopeTypeEnumWrapper 的三值）。 */
+/** 作用域类型选项（对齐 KubuddyAuthScopeTypeEnumWrapper 的三值）。 */
 const SCOPE_OPTIONS = [
-  { label: 'KuBuddy', value: 'kuboard' },
+  { label: 'KuBuddy', value: 'kubuddy' },
   { label: '集群', value: 'cluster' },
   { label: '名称空间', value: 'namespace' },
 ];
@@ -148,7 +148,7 @@ async function loadRoles(keyword?: string) {
   rolesLoading.value = true;
   try {
     const page: any = await listRoles({
-      excludeGroup: form.scopeType === 'kuboard' ? groupUid.value : undefined,
+      excludeGroup: form.scopeType === 'kubuddy' ? groupUid.value : undefined,
       name: keyword || undefined,
       pageSize: 100,
       scopeType: form.scopeType,
@@ -234,7 +234,7 @@ async function submit() {
   }
   const groupId = groupUid.value;
   const items: Array<Record<string, string>> = [];
-  if (form.scopeType === 'kuboard') {
+  if (form.scopeType === 'kubuddy') {
     items.push({ groupId, roleId: form.role });
   } else if (form.scopeType === 'cluster') {
     for (const clusterId of form.clusterIds) {

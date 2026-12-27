@@ -41,7 +41,7 @@ async function handleCommand(value: unknown) {
   updatePreferences({ app: { locale } });
   try {
     localStorage.setItem(
-      'kuboard-global.language',
+      'kubuddy-global.language',
       locale === 'en-US' ? 'en' : 'zh',
     );
   } catch {

@@ -9,7 +9,7 @@ import fixtures from './fixtures/real-objects.json';
  * 取证（2026-12-13）：
  *   1. 原版各资源页 chunk 的列渲染函数（镜像取第一个容器 + 「+N」；
  *      策略两套文案；操作范围取规则里的 verb 并列）；
- *   2. 原版活体实测值（镜像列 ghcr.io/yi-nology/argus:sha-7973ad1、
+ *   2. 原版活体实测值（镜像列 ghcr.io/example/argus:sha-7973ad1、
  *      策略列「滚动更新」、操作范围列「get, list, watch +4」）。
  *
  * 期望值取自本仓 fixtures/real-objects.json（home-k8s 集群真实对象）。

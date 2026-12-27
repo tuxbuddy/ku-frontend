@@ -15,7 +15,7 @@ const BASE = process.env.BASE;
 const PASS = process.env.KB_PASS;
 const EXE = process.env.EXE;
 const CLUSTER = process.env.CLUSTER;
-const NS = process.env.NS || 'argocd,argus,default,kube-system,kuboard';
+const NS = process.env.NS || 'argocd,argus,default,kube-system,kubuddy';
 const SRC =
   process.env.SRC || 'pods,deployments,replicasets,configmaps,services,nodes';
 const LIMIT = Number(process.env.LIMIT || 6);

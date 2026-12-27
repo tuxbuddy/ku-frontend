@@ -74,7 +74,7 @@ async function doLogin() {
   await page
     .locator('input[type="password"]')
     .first()
-    .fill('Kuboard123', { timeout: 15000 });
+    .fill(process.env.KB_PASS, { timeout: 15000 });
   await page
     .locator('button[type="submit"], button:has-text("登录")')
     .first()
@@ -90,7 +90,7 @@ await doLogin();
 // ⚠️ 取 accessToken：**从页面请求头里抓 Bearer**（不是从 localStorage）。
 //
 // 为什么不能用 localStorage（2026-11-30 实测）：vben 重构后 access store 的持久化
-//   是**加密**的（键 kuboard-5.7.0-prod-core-access，值是二进制乱码）⇒
+//   是**加密**的（键 kubuddy-5.7.0-prod-core-access，值是二进制乱码）⇒
 //   JSON.parse 必然失败 ⇒ 旧写法恒返回空串 ⇒
 //   ⇒ 路由占位符 :clusterId/:uid/:namespace 全部替换成 'unknown-cluster'/'unknown-uid'
 //   ⇒ **探针一直在用假集群 URL 测页面**（页面壳照样渲染 ⇒ 照样判绿）＝ 假绿。
@@ -126,7 +126,7 @@ if (token) {
   const headers = { Authorization: `Bearer ${token}` };
   try {
     const cRes = await page.request.get(
-      `${BASE}/api/cluster.kuboard.cn/v4/cluster?pageNum=1&pageSize=100`,
+      `${BASE}/api/cluster.kubuddy.cn/v4/cluster?pageNum=1&pageSize=100`,
       { headers },
     );
     const cJson = await cRes.json();
@@ -138,7 +138,7 @@ if (token) {
   } catch {}
   try {
     const pRes = await page.request.get(
-      `${BASE}/api/login.kuboard.cn/v4/login-get-profile`,
+      `${BASE}/api/login.kubuddy.cn/v4/login-get-profile`,
       { headers },
     );
     const pJson = await pRes.json();
@@ -166,7 +166,7 @@ if (token) {
   console.error('探针取到的 token 长度：' + token.length);
   try {
     const mRes = await page.request.get(
-      `${BASE}/api/login.kuboard.cn/v4/login-menu`,
+      `${BASE}/api/login.kubuddy.cn/v4/login-menu`,
       {
         headers: { Authorization: `Bearer ${token}` },
       },

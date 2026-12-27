@@ -14,11 +14,11 @@
  *
  * ⚠️ 为什么把「源」「子路径」拆成两个常量：GitHub Pages **项目页**的
  * 子路径就是仓库名（/kubuddy/）。若站点地址只写全址
- * （https://yi-nology.github.io/kubuddy）再拼一次子路径（/kubuddy/），
+ * （https://tuxbuddy.github.io/kubuddy）再拼一次子路径（/kubuddy/），
  * 拼出来就是 /kubuddy/kubuddy/ ⇒ **404**（实测过）。
  * 所以：源只管 host，子路径只管路径段，首页全址由两者合成。
  */
-export const KUBUDDY_SITE_ORIGIN = 'https://yi-nology.github.io';
+export const KUBUDDY_SITE_ORIGIN = 'https://tuxbuddy.github.io';
 
 /**
  * @zh_CN 官网部署子路径（GitHub Pages 项目页）
@@ -34,18 +34,18 @@ export const KUBUDDY_SITE_URL = `${KUBUDDY_SITE_ORIGIN}${KUBUDDY_SITE_BASE}`;
  * @zh_CN 前端仓库地址
  */
 export const KUBUDDY_GITHUB_URL =
-  'https://github.com/yi-nology/kubuddy-frontend';
+  'https://github.com/tuxbuddy/kubuddy-frontend';
 
 /**
  * @zh_CN 服务端仓库地址
  */
 export const KUBUDDY_SERVICE_GITHUB_URL =
-  'https://github.com/yi-nology/kubuddy-service';
+  'https://github.com/tuxbuddy/kubuddy-service';
 
 /**
  * @zh_CN 官网仓库地址
  */
-export const KUBUDDY_SITE_GITHUB_URL = 'https://github.com/yi-nology/kubuddy';
+export const KUBUDDY_SITE_GITHUB_URL = 'https://github.com/tuxbuddy/kubuddy';
 
 /**
  * @zh_CN KuBuddy Logo（本地资源，运行时不再依赖外部 CDN）

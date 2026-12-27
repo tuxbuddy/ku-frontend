@@ -166,7 +166,7 @@ export const METRICS_TEXT = {
   metricsErrorHint: '请检查服务状态与 RBAC 权限，刷新页面重试。',
   metricsErrInstallHint:
     '曲线数据不可用时，请安装 metrics-scraper 及 metrics-server 后刷新。',
-  metricsHelpLink: '更多帮助请查看 kuboard.cn',
+  metricsHelpLink: '查看 Metrics Server 安装说明',
   metricsInstallMs: '一键安装 metrics-scraper 及 metrics-server',
   metricsInstallProm: '一键安装 Prometheus 套件',
   metricsMsDesc:
@@ -211,4 +211,4 @@ export function memoryChartLabel(unit: string): string {
 
 /** Prometheus 帮助链接（原版硬编码）。 */
 export const METRICS_HELP_URL =
-  'https://kuboard.cn/install/faq/metrics-server.html';
+  'https://github.com/kubernetes-sigs/metrics-server#readme';

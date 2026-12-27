@@ -38,13 +38,13 @@ export const overridesPreferences = defineOverridesPreferences({
     //
     // 上游侧栏恒定渲染 img.logo-img(=branding?.favicon) + span.logo-text(=branding?.title)
     // （index-B2288723.js @53997/@54079）⇒ 打开它才是**更接近上游**的形态。
-    // 复刻端曾为「库里的 favicon 还是原版 Kuboard 旧标」而先关掉（ISSUE-129）；
+    // 复刻端曾为「库里的 favicon 还是原版 Kubuddy 旧标」而先关掉（ISSUE-129）；
     // 2026-12-08 起品牌图标换成 KuBuddy 的 K 标（含 43 上的 branding.favicon），
     // 关闭的理由消失 ⇒ 打开。空值仍回落静态 /logo.svg（store/branding.ts）。
     enable: true,
   },
   header: {
-    // 顶栏高度对齐原版 Kuboard（2026-12-11 实测 30895 vs 30893）：
+    // 顶栏高度对齐原版 Kubuddy（2026-12-11 实测 30895 vs 30893）：
     // 原版 el-header 恒为 56px（--kb-header-height: 56px），
     // vben 默认 50px ⇒ 复刻内容区整体上移 6px。
     // 在**应用级覆盖**（而不是改框架默认 config.ts）——已存过偏好的用户
@@ -71,7 +71,7 @@ export const overridesPreferences = defineOverridesPreferences({
   /**
    * 标签页栏**关闭**（2026-12-11 用户决定）。
    *
-   * 原版 Kuboard 顶部只有一条面包屑（顶栏里是「当前页名 + 汉堡」），没有多标签页；
+   * 原版 Kubuddy 顶部只有一条面包屑（顶栏里是「当前页名 + 汉堡」），没有多标签页；
    * 复刻此前开着 vben 的多标签 ⇒ 每个页面顶部同时出现「面包屑 + 标签页」两条导航
    * （实测 /helm/releases/list：面包屑「应用管理 › Helm Release › Release 列表」
    * + 标签页「首页 | Release 列表」，比原版多 38px 一条）。
@@ -93,7 +93,7 @@ export const overridesPreferences = defineOverridesPreferences({
     height: 31,
   },
   theme: {
-    // 原版默认「跟随系统」（kuboard-global.isDark = system）
+    // 原版默认「跟随系统」（kubuddy-global.isDark = system）
     mode: 'auto',
   },
   widget: {

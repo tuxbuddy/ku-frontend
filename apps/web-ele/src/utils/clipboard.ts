@@ -1,5 +1,5 @@
 /**
- * 复制到剪贴板 —— 逐条对齐原版 kuboard v4.3.7.1 的两处实现。
+ * 复制到剪贴板 —— 逐条对齐原版 kubuddy v4.3.7.1 的两处实现。
  *
  * 1) 写入策略（index-BKoGh5c-.js 的 `Bz()`）：
  *    · 优先 `navigator.clipboard.writeText`，**但只在安全上下文

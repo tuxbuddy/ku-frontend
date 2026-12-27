@@ -1,20 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/**
- * 系统配置（system-config）读写。
- *
- * 上游真相源：
- *   - cn/kuboard/systemconfig/SystemConfigController.java（GET 列表 / GET by uid / PUT by uid）；
- *   - cn/kuboard/systemconfig/SystemConfigService.java#updateSystemConfigById
- *     （旧值留档 is_current=false，新值覆盖当前行；ConfigLogin 的
- *      oidcClientSecret 落盘前加密，且**对已带 ENC: 前缀的值幂等**）。
- *
- * ⚠️ PUT 是**整体替换 spec.data**（不是字段级 merge）⇒ 前端必须
- * 「读出完整对象 → 改要改的字段 → 整份写回」，否则被漏掉的字段会回落默认值。
- *
- * ⚠️ 域名段用 kubuddy.cn：与仓内其它模块的主口径一致（后端把
- * *.kubuddy.cn 注册成 *.kuboard.cn 的别名，两套等价）。
- */
+/** 系统配置的读写统一使用 KuBuddy 配置 API。 */
 
 /** 配置项的 metadata。 */
 export interface SystemConfigMetadata {
@@ -36,7 +22,7 @@ export interface SystemConfig<T = Record<string, any>> {
 }
 
 /**
- * 列表项（GET /api/config.kuboard.cn/v4/system-config）。
+ * 列表项（GET /api/config.kubuddy.cn/v4/system-config）。
  *
  * 与 `SystemConfig` 的区别是**没有 `spec.data`**：后端 listSystemConfigs 的
  * select 只取 `id, name, is_current, is_inject, target_type, target_service,
@@ -99,7 +85,7 @@ export interface OidcLoginFields {
 }
 
 /**
- * 读全部**当前生效**的配置项（GET /api/config.kuboard.cn/v4/system-config）。
+ * 读全部**当前生效**的配置项（GET /api/config.kubuddy.cn/v4/system-config）。
  *
  * 后端 listSystemConfigs：只取 `is_current = true` 的行、按 `id asc` 排序。
  * 系统设置页靠它决定渲染哪些页签、页签顺序与文案（原先只有单读接口，
@@ -107,19 +93,19 @@ export interface OidcLoginFields {
  */
 export function listSystemConfigs() {
   return requestClient.get<SystemConfigListItem[]>(
-    '/api/config.kuboard.cn/v4/system-config',
+    '/api/config.kubuddy.cn/v4/system-config',
   );
 }
 
-/** 读单个配置项（GET /api/config.kuboard.cn/v4/system-config/{uid}）。 */
+/** 读单个配置项（GET /api/config.kubuddy.cn/v4/system-config/{uid}）。 */
 export function getSystemConfig<T = Record<string, any>>(uid: string) {
   return requestClient.get<SystemConfig<T>>(
-    `/api/config.kuboard.cn/v4/system-config/${uid}`,
+    `/api/config.kubuddy.cn/v4/system-config/${uid}`,
   );
 }
 
 /**
- * 整体替换一个配置项（PUT /api/config.kuboard.cn/v4/system-config/{uid}）。
+ * 整体替换一个配置项（PUT /api/config.kubuddy.cn/v4/system-config/{uid}）。
  *
  * 请求体必须带 `metadata.uid`，且与路径 uid 一致（后端会校验，不一致 400）。
  */
@@ -128,7 +114,7 @@ export function updateSystemConfig<T = Record<string, any>>(
   body: SystemConfig<T>,
 ) {
   return requestClient.put<SystemConfig<T>>(
-    `/api/config.kuboard.cn/v4/system-config/${uid}`,
+    `/api/config.kubuddy.cn/v4/system-config/${uid}`,
     body,
   );
 }

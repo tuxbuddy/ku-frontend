@@ -2,7 +2,7 @@
 /**
  * 系统设置（路由 /config/systemconfigs）。
  *
- * 版式按原版构建产物 `js/index-CdHOpssM.js` 逐条对齐（Java Kuboard v4.3.7.1）：
+ * 版式按原版构建产物 `js/index-CdHOpssM.js` 逐条对齐（Java Kubuddy v4.3.7.1）：
  *
  *   <div class="kb-page-main">
  *     <el-tabs type="border-card" tab-position="left" v-model="activeTab"

@@ -2,7 +2,7 @@
 /**
  * YAML 编辑弹窗（原版 KbCodeEditorDialog 的等价实现）。
  *
- * 原版真相源：kuboard v4.3.7.1 的 `index.js` 里的 `KbCodeEditorDialog`
+ * 原版真相源：kubuddy v4.3.7.1 的 `index.js` 里的 `KbCodeEditorDialog`
  * （AppGlobalDialogs 的 `editAsYaml` 打开的就是它）。
  *
  * 原版口径：

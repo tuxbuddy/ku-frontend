@@ -4,12 +4,12 @@ import { requestClient } from '#/api/request';
  * 全局搜索：跨资源类型按名称检索 K8s 对象，结果按 Kind 分组。
  *
  * 上游真相源：
- *   - cn/kuboard/cluster/cache/ClusterCacheController.java:323-339（端点与参数）
- *   - cn/kuboard/cluster/cache/model/KuboardSearchResult.java
+ *   - cn/kubuddy/cluster/cache/ClusterCacheController.java:323-339（端点与参数）
+ *   - cn/kubuddy/cluster/cache/model/KubuddySearchResult.java
  *     （groups / searchedTypes / truncated / tookMs）
- *   - cn/kuboard/cluster/cache/model/SearchGroup.java
+ *   - cn/kubuddy/cluster/cache/model/SearchGroup.java
  *     （apiGroup / resource / kind / namespaced / total / hits）
- *   - cn/kuboard/cluster/cache/model/SearchHit.java
+ *   - cn/kubuddy/cluster/cache/model/SearchHit.java
  *     （clusterId / clusterName / apiGroup / resource / kind / apiVersion /
  *       namespaced / namespace / name / uid / healthValue / createTime）
  *
@@ -47,7 +47,7 @@ export interface SearchGroup {
   total?: number;
 }
 
-/** 全局搜索结果（对应上游 KuboardSearchResult）。 */
+/** 全局搜索结果（对应上游 KubuddySearchResult）。 */
 export interface SearchResult {
   groups?: SearchGroup[];
   searchedTypes?: number;
@@ -95,7 +95,7 @@ function buildSearchQuery(params: SearchParams): string {
 export function searchK8sObjects(params: SearchParams) {
   const query = buildSearchQuery(params);
   return requestClient.get<SearchResult>(
-    `/api/cluster.kuboard.cn/v4/cluster-cache/search?${query}`,
+    `/api/cluster.kubuddy.cn/v4/cluster-cache/search?${query}`,
   );
 }
 

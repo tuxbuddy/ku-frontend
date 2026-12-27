@@ -11,7 +11,7 @@ import { requestClient } from '#/api/request';
  *   - 上传：探针 `exec ["dd","if=/dev/null","of=/dev/null","count=0","status=none"]`
  *     （判断容器里有没有 `dd`）；写入 `exec ["dd","of=<tmp>","status=none","bs=1024"]`，
  *     写满再 `mv -f` 改名 ⇒ 避免半截文件覆盖原文件；
- *   - 两个 HEAD（`probe`）都是**空动作**：200 + `X-Kuboard-Streaming: 1` +
+ *   - 两个 HEAD（`probe`）都是**空动作**：200 + `X-Kubuddy-Streaming: 1` +
  *     `Content-Length: 0`，只用于预检「反向代理/鉴权链是否放行这条路径」。
  *
  * ⚠️ 关键实现约束：

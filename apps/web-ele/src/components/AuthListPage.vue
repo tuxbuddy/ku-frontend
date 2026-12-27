@@ -4,7 +4,7 @@ import type { AuthColumn } from './auth-column';
 /**
  * auth 三类列表页（用户 / 用户组 / 角色）的共用壳。
  *
- * 原版版式（实测 DOM，见 kuboard-web/src/views/auth/*）：
+ * 原版版式（实测 DOM，见 kubuddy-web/src/views/auth/*）：
  *   过滤卡：若干筛选项 + 查询 / 重置 / 展开（**筛选区默认响应式收起**，20 环境原版）
  *   工具栏：新增X / 批量删除X / 列设置
  *   表格：多列 + 行内操作（编辑 / 删除 / …）

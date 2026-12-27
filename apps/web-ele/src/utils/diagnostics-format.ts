@@ -3,9 +3,9 @@
  * `diagnostics-CAdRJkuf.js` 与 `zh-B69aLih8.js`）。
  *
  * 来源（本机原版构建产物，可复核）：
- *   kuboard-v4.3.7.1-source/frontend/dist/assets/js/diagnostics-CAdRJkuf.js
- *   kuboard-v4.3.7.1-source/frontend/dist/assets/js/zh-B69aLih8.js
- *   kuboard-v4.3.7.1-source/frontend/dist/assets/js/index-vWrkBSnN.js   （页面主 chunk）
+ *   kubuddy-v4.3.7.1-source/frontend/dist/assets/js/diagnostics-CAdRJkuf.js
+ *   kubuddy-v4.3.7.1-source/frontend/dist/assets/js/zh-B69aLih8.js
+ *   kubuddy-v4.3.7.1-source/frontend/dist/assets/js/index-vWrkBSnN.js   （页面主 chunk）
  *
  * 放这里的都是**原版口径**：字节格式化、运行时长、时间格式、状态标签类型、
  * 问题排序，以及请求长度探测的候选档与判定阈值。改这里等于改口径，须与原版对账。

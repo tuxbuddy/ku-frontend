@@ -92,7 +92,7 @@ describe('authLogin · mfaBindRequired（#72）', () => {
       onSuccess,
     );
     expect(result.mfaBindRequired).toBe(true);
-    expect(result.mfaRequired).toBe(false);
+    expect(result).not.toHaveProperty('mfaRequired');
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(onSuccess.mock.calls[0]?.[0]).toEqual(userInfo);
     expect(onSuccess.mock.calls[0]?.[1]).toEqual({ mfaBindRequired: true });

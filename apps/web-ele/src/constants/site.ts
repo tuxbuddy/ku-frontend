@@ -30,7 +30,7 @@ export const SITE_URL = (
 ).replace(/\/$/, '');
 
 /**
- * 拼站点内路径：sitePath('changelog/') → 'https://yi-nology.github.io/kubuddy/changelog/'
+ * 拼站点内路径：sitePath('changelog/') → 'https://tuxbuddy.github.io/kubuddy/changelog/'
  *
  * ⚠️ SITE_URL 默认**已经含**子路径 ⇒ 不能无条件再拼一次（那是 /kubuddy/kubuddy/）。
  * 故按「SITE_URL 是否已以子路径结尾」判：已含则直接用，否则补上。

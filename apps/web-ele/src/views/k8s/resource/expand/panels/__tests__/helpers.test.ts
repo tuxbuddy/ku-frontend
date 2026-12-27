@@ -28,7 +28,7 @@ import {
 } from '../helpers';
 
 /**
- * 行展开面板的纯函数层 —— 口径逐字对齐原版 kuboard v4.3.7.1 bundle。
+ * 行展开面板的纯函数层 —— 口径逐字对齐原版 kubuddy v4.3.7.1 bundle。
  * 覆盖规格里最容易做反的几处：体积 / 字节、动词排序、时长、访问模式缩写、
  * peer 归一、四类 Conditions 过滤差异（附录 B）。
  */

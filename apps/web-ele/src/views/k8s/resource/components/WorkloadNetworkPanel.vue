@@ -2,7 +2,7 @@
 /**
  * 工作负载「网络」页签面板（原版 KbNetworkPanel 的等价实现）。
  *
- * 原版真相源：kuboard v4.3.7.1 的 `KbNetworkPanel-DQm4YQ-2.js`
+ * 原版真相源：kubuddy v4.3.7.1 的 `KbNetworkPanel-DQm4YQ-2.js`
  * ＋ `networkRelations-Dd_Y-wb-.js`（关系推断，本仓 `workloadRelations.ts` 逐字移植）
  * ＋ 中文文案取自 `zh-CZTdV5BE.js`。
  *

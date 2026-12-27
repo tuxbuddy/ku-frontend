@@ -15,7 +15,7 @@ import type { FormInstance, FormRules } from 'element-plus';
  *   居中白色卡片：KuBuddy 蓝色 K logo + 「KuBuddy」+「Kubernetes 多集群管理」
  *   → 用户名（占位符「用户名：」）/ 密码（占位符「请输入密码」）
  *   → 「重置」+「登录」两个圆角按钮
- *   → 底部有一个指向官网的链接（原版指向 kuboard.cn；
+ *   → 底部有一个指向官网的链接（原版指向 kubuddy.cn；
  *     KuBuddy 侧已切本站，见下方 SITE_URL）
  */
 import type { UserInfo } from '@kubuddy/types';
@@ -166,7 +166,7 @@ async function handleSubmit() {
     return;
   }
   try {
-    const result = await authStore.authLogin(
+    await authStore.authLogin(
       { ...form, userSource: source },
       async (userInfo: UserInfo, options) => {
         try {
@@ -182,9 +182,6 @@ async function handleSubmit() {
         await navigateAfterLogin(router, userInfo, target);
       },
     );
-    if (result?.mfaRequired) {
-      mfaRequired.value = true;
-    }
   } catch (error: any) {
     // 原版按响应体分流：MFA 挑战 / 强制绑定 MFA / 分级文案（不是 toast）。
     const outcome = classifyLoginFailure(error, L.value);
@@ -210,7 +207,6 @@ function handleReset() {
   // （否则重置后 OIDC 错误文案与 TOTP 输入框仍残留）。
   oidcError.value = '';
   mfaRequired.value = false;
-  authStore.mfaRequired = false;
   formRef.value?.clearValidate();
   if (route.query.oidcError !== undefined) {
     const query = { ...route.query };

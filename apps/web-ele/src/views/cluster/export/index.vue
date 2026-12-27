@@ -204,7 +204,7 @@ async function doExport() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kuboard-export-${namespace.value}.yaml`;
+    a.download = `kubuddy-export-${namespace.value}.yaml`;
     document.body.append(a);
     a.click();
     a.remove();

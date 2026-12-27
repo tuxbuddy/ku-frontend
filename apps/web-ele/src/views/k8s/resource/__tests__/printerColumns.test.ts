@@ -12,7 +12,7 @@ import {
  * crd-printer-columns 的列构造与 JSONPath 取值。
  *
  * 夹具是 **43 环境真实返回**（2026-12-02，clusterId a1nexfdjki68）：
- *   GET /api/cluster.kuboard.cn/v4/cluster-cache/crd-printer-columns?apiGroup=…&resource=…
+ *   GET /api/cluster.kubuddy.cn/v4/cluster-cache/crd-printer-columns?apiGroup=…&resource=…
  * 直接用真实 payload，避免「自造夹具证明自造实现」。
  */
 

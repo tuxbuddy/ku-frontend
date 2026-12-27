@@ -21,7 +21,7 @@
  *     '9PONG{ts}'                            测速应答
  *     '1' + base64('[ExecError]code=N;reason=...')  失败收尾（触发重连入口）
  *
- * 欢迎语：后端连上集群后下发 '[WelcomeKuboard]' / '[WelcomeKuboard2]' 标记。
+ * 欢迎语：后端连上集群后下发 '[WelcomeKubuddy]' / '[WelcomeKubuddy2]' 标记。
  * 鉴权：浏览器 WS 无法自定义头 ⇒ JWT 走 access_token 查询参数。
  */
 
@@ -34,9 +34,9 @@ export const STREAM_PORT = 19_095;
 const STREAM_BASE_ENV_KEY = 'VITE_KB_STREAM_BASE';
 
 /** 后端欢迎语标记（第一条 stdout 帧的载荷）。 */
-export const WELCOME_MARKER = '[WelcomeKuboard]';
+export const WELCOME_MARKER = '[WelcomeKubuddy]';
 /** 后端欢迎语标记（第二条 stdout 帧的载荷）。 */
-export const WELCOME_MARKER_2 = '[WelcomeKuboard2]';
+export const WELCOME_MARKER_2 = '[WelcomeKubuddy2]';
 
 /** 欢迎横幅文案（前端渲染用）。 */
 export const WELCOME_TEXT =

@@ -13,7 +13,7 @@ function makeConfig(overrides: Partial<TracedConfig> = {}): TracedConfig {
   return {
     headers: {},
     method: 'get',
-    url: '/api/cluster.kuboard.cn/v4/cluster-cache',
+    url: '/api/cluster.kubuddy.cn/v4/cluster-cache',
     ...overrides,
   } as TracedConfig;
 }

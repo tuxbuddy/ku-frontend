@@ -1,7 +1,7 @@
 /**
  * 工作负载（Deployment / StatefulSet / DaemonSet）发布状态的**纯计算层**。
  *
- * 真相源：原版 kuboard v4.3.7.1 的 `workloadStatus-DaTBzgG1.js`（逐字移植）。
+ * 真相源：原版 kubuddy v4.3.7.1 的 `workloadStatus-DaTBzgG1.js`（逐字移植）。
  * 该 chunk 导出两个函数：
  *   · `a` = 完整状态（下面 computeWorkloadStatus）
  *   · `r` = 精简三元组（ready / desired / actual），用于列表页徽标

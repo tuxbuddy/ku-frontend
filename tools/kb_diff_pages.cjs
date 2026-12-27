@@ -4,7 +4,7 @@
  * 用法：node kb_diff_pages.cjs orig.json mine.json out.json [--md out.md]
  *
  * 口径：
- *  - 品牌名归一（Kuboard / KuBuddy ⇒ BRAND）
+ *  - 品牌名归一（Kubuddy / KuBuddy ⇒ BRAND）
  *  - 活数据剔除：纯数字、含 2 位以上数字串、时间戳、长 id、http 链接、URL 片段
  *  - 结构位优先：表头 th / 首行单元格数 / 按钮 / 页签 / 标签 / placeholder / 几何度量
  *  - 文本位只取「标签样」短片段（≤24 字）
@@ -26,7 +26,7 @@ const O = load(ORIG),
 const brand = (s) =>
   String(s || '')
     .replace(/ku-?buddy/gi, 'BRAND')
-    .replace(/kuboard/gi, 'BRAND');
+    .replace(/kubuddy/gi, 'BRAND');
 const isData = (t) => {
   if (!t) return true;
   if (/http|www\.|\.svc\.|\.cluster\.local/.test(t)) return true;

@@ -89,7 +89,7 @@ function dash(v: any): string {
 }
 
 function scopeText(s?: string): string {
-  if (s === 'kuboard') return 'KuBuddy';
+  if (s === 'kubuddy') return 'KuBuddy';
   if (s === 'cluster') return '集群';
   if (s === 'namespace') return '名称空间';
   return s ?? '--';

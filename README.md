@@ -1,81 +1,35 @@
-<div align="center">
+# KuBuddy Console
 
-# KuBuddy 前端
+KuBuddy v0.6.0 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/kubuddy-service)。[官网](https://tuxbuddy.github.io/kubuddy/)提供全新部署说明。
 
-**KuBuddy** 是 Kubernetes 多集群管控平台的 Web 控制台。
+## 获取控制台
 
-本仓是 KuBuddy 的前端工程：Vue 3 + Vite + TypeScript + Element Plus，对接 [kubuddy-service](https://github.com/yi-nology/kubuddy-service) 的路由、菜单与资源模型。
+官方服务端镜像内含相同版本的控制台。二进制部署请下载 [v0.6.0 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.0)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。
 
-[官网与文档](https://yi-nology.github.io/kubuddy/) · [版本发布记录](https://yi-nology.github.io/kubuddy/changelog/) · [服务端仓库](https://github.com/yi-nology/kubuddy-service)
+## 开发
 
-</div>
+使用 `.node-version` 和根目录 `package.json` 中指定的 Node.js、pnpm 版本。启动前把开发代理指向自己的 KuBuddy 测试实例。
 
-## 这是什么
-
-| 仓 | 内容 |
-| --- | --- |
-| [yi-nology/kubuddy-service](https://github.com/yi-nology/kubuddy-service) | Go 服务端（Hertz），菜单/路由下发、集群接入、资源模型 |
-| **yi-nology/kubuddy-frontend**（本仓） | 控制台前端 |
-| [yi-nology/kubuddy](https://github.com/yi-nology/kubuddy) | 官网 · 文档 · 版本页 · K8s 部署清单 |
-
-服务端、控制台和官网使用相同的发布标签。当前版本见[版本发布记录](https://yi-nology.github.io/kubuddy/changelog/)。
-
-## 快速开始
-
-```bash
-corepack enable
-pnpm install
-pnpm dev:ele            # http://localhost:5666
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev:ele
 ```
 
-环境要求：Node `.node-version`（22.x）、pnpm `packageManager` 声明的版本。
+## 验证
 
-## 目录结构
-
-```
-apps/web-ele/        控制台应用（唯一交付的应用）
-packages/@core/      基础层（设计系统、UI 套件、偏好）
-packages/effects/    业务效果层（布局、请求、插件、通用 UI）
-packages/            通用能力（stores / locales / types / utils …）
-internal/            构建与规范配置（vite / eslint / tsconfig / tailwind）
-scripts/             仓内工具（vsh、turbo-run）与版本脚本
-```
-
-## 门禁
-
-提交前本地跑通这四条：
-
-```bash
-pnpm lint              # oxlint + oxfmt + stylelint
-pnpm check:type        # vue-tsc 全量类型检查
-pnpm run build:ele     # 生产构建
-pnpm run check:version # 版本号一致性（tag ↔ package.json ↔ CHANGELOG）
+```sh
+node scripts/check-api-groups.mjs
+node scripts/check-version-consistency.mjs
+node scripts/gen-changelog.mjs --check
+pnpm run lint
+pnpm run check:cspell
+pnpm run check:type
+pnpm run test:unit
+pnpm run build:ele
 ```
 
-CI（`.github/workflows/ci.yml`）跑的就是这四条 + 单元测试。
+生产构建输出在 `apps/web-ele/dist`。API 请求组统一为 `*.kubuddy.cn/v4`。身份提供方登记的 OIDC 回调须使用服务端的 `/api/anonymous.kubuddy.cn/v4/oidc/callback`，控制台登录后落地页为 `/login/oidc-callback`。
 
-## 版本与发布
+## 发布
 
-**版本号只有一个真相源：git tag。**
-
-```bash
-# 1. 把所有 package.json 的 version 改成同一个值
-# 2. 校验
-pnpm run check:version
-# 3. 生成 CHANGELOG（从 tag + Conventional Commits 推导）
-pnpm run gen:changelog
-# 4. 打 tag 触发发布
-git tag v0.2.0 && git push origin v0.2.0
-```
-
-发 tag 后 `.github/workflows/release.yml` 会构建、校验版本一致性、并创建 GitHub Release。
-
-产品版本号在登录页右上角与「关于」页可见。**上游 Kuboard v4 基线版本**（`v4.3.3.0`）是本版对齐的上游发布，属发布元数据 —— 官网版本页的「上游基线」字段与版本清单 `data/releases.json` 的 `upstreamBaseline` 承载它，服务端接口**不再**下发（对外只报产品版本），两者语义分离、互不混淆。
-
-## 上游血统
-
-基于 [vue-vben-admin](https://github.com/vbenjs/vue-vben-admin) 5.7.0（MIT）二次开发。命名空间、发布流水线、构建元数据注入均已重写为 KuBuddy 口径；内部组件符号保留上游原样。详见 [NOTICE.md](./NOTICE.md)。
-
-## 许可
-
-MIT，见 [LICENSE](./LICENSE)。
+同步所有工作区的版本，编写 `docs/releases/vX.Y.Z.md`，执行 `pnpm run gen:changelog`。在通过检查的提交上推送匹配的 `vX.Y.Z` 标签。发布工作流会生成 ZIP 和校验文件，服务端镜像按标签获取并验证该归档。

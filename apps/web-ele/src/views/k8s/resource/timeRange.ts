@@ -1,7 +1,7 @@
 /**
  * 「创建时间」范围筛选的时区换算（原版 kbCachedList 的 W() 口径）。
  *
- * 原版行为（kuboard-v4.3.7.1 frontend/dist/assets/js/kbCachedList-*.js）：
+ * 原版行为（kubuddy-v4.3.7.1 frontend/dist/assets/js/kbCachedList-*.js）：
  *   · 筛选项「创建时间」是 datetimerange，valueFormat = `YYYY-MM-DD HH:mm:ss`；
  *   · 选中后按「时区」下拉把**墙上时间**换算成带毫秒与偏移的 RFC3339 再发后端：
  *       createTimeStart = fmt(tz(createTime[0], timeZone))

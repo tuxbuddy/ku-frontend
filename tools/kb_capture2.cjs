@@ -6,7 +6,7 @@
  *  1. 页面清单来自**运行时 vue-router 路由表**（登录后动态注册）——原版 311 条、
  *     复刻 213 条，能覆盖 CR 资源页等隐藏路由；不再依赖静态 routes.gen.ts。
  *  2. 登录判据改为「离开 /login」；原版登录态是 cookie，不在 localStorage。
- *  3. 统一语言：写 kuboard-global.language='zh' 后 reload（原版默认 en）。
+ *  3. 统一语言：写 kubuddy-global.language='zh' 后 reload（原版默认 en）。
  *  4. 采集首行单元格文本（td），用于列级 1:1 对比，而非只看表头。
  *  5. 退出时删除会话，避免 chromium 残留拖死 Pod。
  *
@@ -19,7 +19,7 @@ const arg = (n, d) => {
   const i = argv.indexOf('--' + n);
   return i >= 0 ? argv[i + 1] : d;
 };
-const BASE = arg('base', 'http://kuboard.kuboard.svc.cluster.local');
+const BASE = arg('base', 'http://kubuddy.kubuddy.svc.cluster.local');
 const OUT = arg('out', '/tmp/kb_cap.json');
 const LIMIT = parseInt(arg('limit', '0'), 10);
 const PATHS = (arg('paths', '') || '')
@@ -47,7 +47,7 @@ function parseCreds(f) {
 }
 const _creds = CREDS_FILE ? parseCreds(CREDS_FILE) : { user: '', pass: '' };
 const USER = process.env.KB_USER || _creds.user || 'admin';
-const PASS = process.env.KB_PASS || _creds.pass || 'Kuboard123';
+const PASS = process.env.KB_PASS || _creds.pass;
 const SETTLE = 400;
 const MAXWAIT = 12000;
 const EMPTYWAIT = 2500;
@@ -204,11 +204,11 @@ async function login() {
 
 async function setZh() {
   const cur = await exec(
-    'return (JSON.parse(localStorage.getItem("kuboard-global")||"{}").language)||""',
+    'return (JSON.parse(localStorage.getItem("kubuddy-global")||"{}").language)||""',
   );
   if (cur === 'zh') return false;
   await exec(
-    'const g=JSON.parse(localStorage.getItem("kuboard-global")||"{}"); g.language="zh"; localStorage.setItem("kuboard-global", JSON.stringify(g)); return 1',
+    'const g=JSON.parse(localStorage.getItem("kubuddy-global")||"{}"); g.language="zh"; localStorage.setItem("kubuddy-global", JSON.stringify(g)); return 1',
   );
   await wd('POST', '/session/' + sid + '/refresh', {});
   await sleep(6000);
@@ -217,7 +217,7 @@ async function setZh() {
 
 async function routes() {
   const raw = await exec(`
-    const el = document.querySelector('#kuboard-portal-app') || document.querySelector('#app') || document.querySelector('#__vben_main_content_root')
+    const el = document.querySelector('#kubuddy-portal-app') || document.querySelector('#app') || document.querySelector('#__vben_main_content_root')
     let app = el && el.__vue_app__
     if (!app) {
       const all = [...document.querySelectorAll('*')]

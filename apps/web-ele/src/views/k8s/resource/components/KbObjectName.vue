@@ -3,7 +3,7 @@
  * 列表「名称」单元格 —— 逐字复刻原版 \`K8sObjectName\`（差异 C9 + C5）。
  *
  * 取证基准：原版 dist \`js/K8sObjectName-t1T7HMMO.js\` + \`css/K8sObjectName-Ci4jeIsr.css\`
- * （Java Kuboard v4.3.7.1）：
+ * （Java Kubuddy v4.3.7.1）：
  *
  *   span.kb-object-name (+ .kb-deleting-row 当 deleting)
  *     · deleting 时：el-icon.kb-object-name__spinner > ElIconLoading

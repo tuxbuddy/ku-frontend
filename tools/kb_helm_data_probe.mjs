@@ -46,7 +46,7 @@ const found = await page.evaluate(async (clusterId) => {
     if (!ns) continue;
     try {
       const r = await fetch(
-        '/api/helm.kuboard.cn/v4/' +
+        '/api/helm.kubuddy.cn/v4/' +
           clusterId +
           '/namespaces/' +
           ns +

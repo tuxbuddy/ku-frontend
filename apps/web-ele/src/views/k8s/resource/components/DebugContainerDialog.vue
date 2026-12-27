@@ -3,9 +3,9 @@
  * 注入调试容器（对齐上游 PodDebugContainerController.injectDebugContainer）。
  *
  * 上游真相源：
- *   - cn/kuboard/k8s/shell/PodDebugContainerController.java:44-52
- *     （POST /api/cluster.kuboard.cn/v4/pods/ephemeral-containers）
- *   - cn/kuboard/k8s/shell/model/DebugContainerRequest.java
+ *   - cn/kubuddy/k8s/shell/PodDebugContainerController.java:44-52
+ *     （POST /api/cluster.kubuddy.cn/v4/pods/ephemeral-containers）
+ *   - cn/kubuddy/k8s/shell/model/DebugContainerRequest.java
  *     （clusterId / namespace / podName / containerName / image / command / securityContext）
  *
  * 默认值与原版前端一致：镜像 nicolaka/netshoot、命令 /bin/sh、特权容器。

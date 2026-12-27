@@ -8,7 +8,7 @@
  *
  * 用法:
  *   KB_PASS=xxx node tools/kb_rm_drawer.mjs --base http://10.60.226.43:30895 \
- *     --cluster a2mrz71m66f4 --namespaces argocd,argus,default,kube-system,kuboard \
+ *     --cluster a2mrz71m66f4 --namespaces argocd,argus,default,kube-system,kubuddy \
  *     --out /tmp/rm_orig_drawer.json --exe <headless shell>
  */
 import { writeFileSync } from 'node:fs';

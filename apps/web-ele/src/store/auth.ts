@@ -22,7 +22,7 @@ import { isOidcToken } from '#/utils/oidc';
  *
  * 与 vben 默认实现的差异：
  *  - 登录口令需 base64 编码（后端解码），userSource 由登录页选择，默认为 'dao'；
- *  - 后端可能返回 mfaRequired ⇒ 登录页需要再收一次 TOTP；
+ *  - MFA 挑战由登录页处理 HTTP 400 响应；
  *  - 没有 refresh token（KuBuddy 只有 login-refresh-token）⇒ 令牌失效直接回登录页。
  */
 export const useAuthStore = defineStore('auth', () => {
@@ -31,9 +31,6 @@ export const useAuthStore = defineStore('auth', () => {
   const router = useRouter();
 
   const loginLoading = ref(false);
-  /** 后端要求 MFA 验证（登录页据此显示 TOTP 输入框）。 */
-  const mfaRequired = ref(false);
-
   /**
    * 登录。
    *
@@ -51,16 +48,6 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const result = await loginApi(params as LoginParams);
 
-      // 后端要求 MFA 但本次没带验证码 ⇒ 让登录页展示 TOTP 输入框
-      if (result?.mfaRequired && !params?.totpCode) {
-        mfaRequired.value = true;
-        return {
-          mfaBindRequired: false,
-          mfaRequired: true,
-          userInfo: null as null | UserInfo,
-        };
-      }
-
       if (!result?.accessToken) {
         throw new Error('登录失败：服务端未返回访问令牌');
       }
@@ -74,7 +61,6 @@ export const useAuthStore = defineStore('auth', () => {
       accessStore.setTokenRefreshTime(
         result.timestamp ?? new Date().toISOString(),
       );
-      mfaRequired.value = false;
 
       const userInfo = await fetchUserInfo();
 
@@ -87,25 +73,13 @@ export const useAuthStore = defineStore('auth', () => {
               : userInfo.homePath || preferences.app.defaultHomePath,
           ));
 
-      return { mfaBindRequired, mfaRequired: false, userInfo };
+      return { mfaBindRequired, userInfo };
     } finally {
       loginLoading.value = false;
     }
   }
 
-  /**
-   * 登出（对齐上游头像菜单的登出链）。
-   *
-   * 上游逐字（bundle `index-Bjmm7dPl.js` 的 Avatar setup）：
-   *   1. 令牌是 OIDC 登录来的（**JWT 载荷的 source === "oidc"**，不是
-   *      userInfo.spec.source）⇒ 先 `POST /api/auth.kuboard.cn/v4/oidc/logout`
-   *      取 IdP 的 end_session URL；失败只告警，不阻断；
-   *   2. **总是**再调 `POST /api/login.kuboard.cn/v4/logout`（普通登出）；
-   *   3. 清令牌；
-   *   4. 有 IdP 登出 URL ⇒ `window.location.assign` 跳 IdP（RP-Initiated Logout）；
-   *      没有 ⇒ 回 `/login?to=<当前路径>`（上游用 `location.href` 整页跳，
-   *      复刻端用路由跳转，差别只在那 300ms 延迟与整页刷新）。
-   */
+  /** OIDC 会话先取得 IdP 登出地址，随后撤销 KuBuddy 令牌并清除本地状态。 */
   async function logout(redirect: boolean = true) {
     const token = accessStore.accessToken;
     let idpLogoutUrl: string | undefined;
@@ -114,7 +88,7 @@ export const useAuthStore = defineStore('auth', () => {
         const result = await oidcLogout();
         idpLogoutUrl = result?.idpLogoutUrl;
       } catch {
-        // 忽略：IdP 侧登出失败也要继续本地登出（上游同款）
+        // IdP 侧登出失败时仍需撤销本地会话。
       }
     }
     try {
@@ -170,7 +144,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   function $reset() {
     loginLoading.value = false;
-    mfaRequired.value = false;
   }
 
   // 注册全局 401 回调
@@ -183,6 +156,5 @@ export const useAuthStore = defineStore('auth', () => {
     handleUnauthorized,
     loginLoading,
     logout,
-    mfaRequired,
   };
 });

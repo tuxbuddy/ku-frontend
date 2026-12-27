@@ -4,7 +4,7 @@
  *
  * 为什么自绘：本仓没有把 `@element-plus/icons-vue` 声明成直接依赖，
  * 而 pnpm 严格 node_modules 下传递依赖不可解析。
- * 这里的 path **逐字取自原版产物**（43 上的 kuboard v4.3.7.1），
+ * 这里的 path **逐字取自原版产物**（43 上的 kubuddy v4.3.7.1），
  * 保证与原版图形一致。
  *
  * - warning：发布进度条的异常图标（原版 WarningFilled）

@@ -4,16 +4,16 @@ import { requestClient } from '#/api/request';
  * K8s 运维动作：重启工作负载 / 修改镜像 tag / 注入调试容器 / 节点 Shell。
  *
  * 上游真相源：
- *   - cn/kuboard/k8s/cd/CdController.java:44-60（update-image-tag）
+ *   - cn/kubuddy/k8s/cd/CdController.java:44-60（update-image-tag）
  *     :62-70（restart-workload）；两个端点的 **dryRun 是 query 参数**
  *     （@RequestParam(value = "dryRun")），body 里的 dryRun 会被 query 覆盖。
- *   - cn/kuboard/k8s/cd/model/UpdateImageTagRequest.java（images: Map<容器名, tag>）
- *   - cn/kuboard/k8s/cd/model/RestartWorkloadRequest.java（cluster/kind/namespace/name）
- *   - cn/kuboard/k8s/shell/PodDebugContainerController.java:44-52（注入调试容器）
- *   - cn/kuboard/k8s/shell/model/DebugContainerRequest.java
+ *   - cn/kubuddy/k8s/cd/model/UpdateImageTagRequest.java（images: Map<容器名, tag>）
+ *   - cn/kubuddy/k8s/cd/model/RestartWorkloadRequest.java（cluster/kind/namespace/name）
+ *   - cn/kubuddy/k8s/shell/PodDebugContainerController.java:44-52（注入调试容器）
+ *   - cn/kubuddy/k8s/shell/model/DebugContainerRequest.java
  *     （clusterId/namespace/podName/containerName/image/command/securityContext）
- *   - cn/kuboard/k8s/shell/NodeShellController.java:44-78（start / cleanup / listActive）
- *   - cn/kuboard/k8s/shell/NodeShellService.java:45-46
+ *   - cn/kubuddy/k8s/shell/NodeShellController.java:44-78（start / cleanup / listActive）
+ *   - cn/kubuddy/k8s/shell/NodeShellService.java:45-46
  *     （默认镜像 nicolaka/netshoot、默认命名空间 kube-system）
  */
 

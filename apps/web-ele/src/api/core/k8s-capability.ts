@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
  * K8s 能力探测（对应上游 `K8sCapabilityController.getCapabilities`）。
  *
  * 上游真相源：
- *   - cn/kuboard/cluster/K8sCapabilityController.java:44-70；
+ *   - cn/kubuddy/cluster/K8sCapabilityController.java:44-70；
  *   - 原版 bundle `k8sCapability-BhsBjZI1.js`（Pinia store：按集群缓存能力）、
  *     `useK8sCapability-CNibDYLA.js`（`feat/apiVersion/cacheable/can/version` 五个读取器）；
  *   - 能力探测结果被 Job / CronJob / DaemonSet / NetworkPolicy / VolumeClaimTemplate
@@ -30,7 +30,7 @@ export interface CapabilityEntry {
   decisionLog?: string;
 }
 
-/** 能力探测响应（`KuboardResponse<K8sCapabilityResponse>` 的 data 段）。 */
+/** 能力探测响应（`KubuddyResponse<K8sCapabilityResponse>` 的 data 段）。 */
 export interface K8sCapabilityResponse {
   capabilities?: Record<string, CapabilityEntry>;
   /** 集群版本（取不到时为上游的兜底值）。 */

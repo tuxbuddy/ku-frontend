@@ -53,7 +53,7 @@ const CHROME = arg(
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 );
 /**
- * --cluster <uid>：钉住选中的集群（前端存 localStorage['kuboard-current-cluster']）。
+ * --cluster <uid>：钉住选中的集群（前端存 localStorage['kubuddy-current-cluster']）。
  * 两侧必须指向**同一个集群**，行数才可比 —— 复刻侧库里挂了 23 个集群，
  * 原版只挂了 k3s43；不钉住时两侧默认选中的集群不同 ⇒ 行数差异全是环境差，不是缺陷。
  */

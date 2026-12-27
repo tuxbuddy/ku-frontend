@@ -59,7 +59,7 @@ const REQ_DEV_RE = /\/src\/|\?import|&import/;
 const norm = (s) =>
   String(s || '')
     .replace(/ku-?buddy/gi, 'BRAND')
-    .replace(/kuboard/gi, 'BRAND')
+    .replace(/kubuddy/gi, 'BRAND')
     .replace(/[0-9a-f]{12,}/gi, '<id>')
     .replace(
       /\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g,

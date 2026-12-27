@@ -24,7 +24,7 @@ const MD = arg('md', 'click-diff.md');
 const JSONOUT = arg('json', 'click-diff.json');
 
 const brand = (s) =>
-  (s || '').replace(/[Kk]uboard/g, 'KuBuddy').replace(/KUBOARD/g, 'KUBUDDY');
+  (s || '').replace(/[Kk]uboard/g, 'KuBuddy').replace(/KUBUDDY/g, 'KUBUDDY');
 const norm = (s) => brand((s || '').replace(/\s+/g, ' ').trim());
 const isIcon = (l) => /^icon:/.test(l || '') || l === '';
 const byPath = (j) => Object.fromEntries(j.pages.map((p) => [p.path, p]));

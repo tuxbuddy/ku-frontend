@@ -9,7 +9,7 @@ import {
 } from '../columnBudget';
 
 /**
- * 自适应列预算 —— 逐项对齐**活体原版**（Java Kuboard v4.3.7.1，原版 NodePort 30896）。
+ * 自适应列预算 —— 逐项对齐**活体原版**（Java Kubuddy v4.3.7.1，原版 NodePort 30896）。
  *
  * 取证方式（2026-12-13）：
  *   1. 原版前端产物：各资源页 chunk 的列定义 + columnBudget / useAdaptiveColumns chunk；

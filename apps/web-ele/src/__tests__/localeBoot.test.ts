@@ -39,8 +39,8 @@ describe('boot locale', () => {
   });
 
   it('存储 key 与实际落盘一致', () => {
-    expect(localeStorageKey('kuboard-0.3.1-prod')).toBe(
-      'kuboard-0.3.1-prod-preferences-locale',
+    expect(localeStorageKey('kubuddy-0.3.1-prod')).toBe(
+      'kubuddy-0.3.1-prod-preferences-locale',
     );
     expect(asBootLocale('zh-CN')).toBe('zh-CN');
   });

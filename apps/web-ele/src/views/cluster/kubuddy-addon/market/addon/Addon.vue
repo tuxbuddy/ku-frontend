@@ -6,7 +6,7 @@
  *   AddonQuickLinks-Q9_g_NEv.js —— 把 addon.spec.quickLinks 渲染成「打开代理目标」的按钮；
  *   AddonConfig-Dm-XfMrg.js      —— addon 配置（写回走 k8s-api PUT，不属于缺口清单）。
  *
- * 数据源（与上游一致）：目标集群 CRD kuboard.cn/v1 的 kuboardaddons，
+ * 数据源（与上游一致）：目标集群 CRD kubuddy.cn/v1 的 kubuddyaddons，
  * 经 /k8s-api 代理读取；CRD 不存在时上游是**失败态**（页头只剩定位信息），
  * 这里同样只渲染定位信息 + 说明。
  *
@@ -36,7 +36,7 @@ const addon = ref<any>(null);
 
 /** 快捷链接分组（addon.spec.quickLinks）。 */
 interface QuickLinkGroup {
-  kuboardProxy?: {
+  kubuddyProxy?: {
     namespace?: string;
     port?: number | string;
     protocol?: string;
@@ -66,9 +66,9 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    const path = `/apis/kuboard.cn/v1/namespaces/${encodeURIComponent(
+    const path = `/apis/kubuddy.cn/v1/namespaces/${encodeURIComponent(
       info.value.namespace,
-    )}/kuboardaddons/${encodeURIComponent(info.value.name)}`;
+    )}/kubuddyaddons/${encodeURIComponent(info.value.name)}`;
     addon.value = await k8sGetPath(info.value.clusterId, path);
   } catch (error_: any) {
     // CRD 不存在 / addon 不存在 ⇒ 上游同为失败态
@@ -83,7 +83,7 @@ function openLink(
   group: QuickLinkGroup,
   link: { text?: string; url?: string },
 ) {
-  const proxy = group.kuboardProxy;
+  const proxy = group.kubuddyProxy;
   if (!proxy?.service) {
     return;
   }
@@ -131,11 +131,11 @@ void load();
       <div v-for="(g, i) in groups" :key="i" class="group">
         <div class="group-head">
           <span class="target">
-            {{ g.kuboardProxy?.namespace }} / {{ g.kuboardProxy?.service }} :
-            {{ g.kuboardProxy?.port }}
+            {{ g.kubuddyProxy?.namespace }} / {{ g.kubuddyProxy?.service }} :
+            {{ g.kubuddyProxy?.port }}
           </span>
           <el-tag size="small" type="info">
-            {{ g.kuboardProxy?.protocol || 'http:' }}
+            {{ g.kubuddyProxy?.protocol || 'http:' }}
           </el-tag>
         </div>
         <div class="links">

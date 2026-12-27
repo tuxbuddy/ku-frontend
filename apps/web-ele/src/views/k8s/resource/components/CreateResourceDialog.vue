@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 「新增 {kind}」对话框 —— 逐条对齐原版 create-Bc32Dxjm.js（Kuboard v4.3.7.1 实际运行包）。
+ * 「新增 {kind}」对话框 —— 逐条对齐原版 create-Bc32Dxjm.js（Kubuddy v4.3.7.1 实际运行包）。
  *
  * 上游源码摘要（本文件逐条实现，注释里保留原变量名）：
  *

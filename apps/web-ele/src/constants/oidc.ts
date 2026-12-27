@@ -1,42 +1,22 @@
-/**
- * OIDC 单点登录的前端常量（真相源 = 上游 Kuboard v4.3.7.1 前端）。
- *
- * 中文文案**逐字**取自上游 bundle 的 zh 语言包（LoginForm-Cj97bi5r.js 的
- * oidcError* / userSource* 资源），不自行改写。
- */
+/** OIDC 登录落地页读取后清除该会话的目标地址。 */
+export const OIDC_REDIRECT_STORAGE_KEY = 'kubuddy-redirect-to';
 
-/**
- * OIDC 登录前的目标路径暂存键（sessionStorage）。
- *
- * 上游键名逐字为 `kuboard-redirect-to`（主 chunk 导出的常量 d$）——
- * 登录页写入、OIDC 落地页读取并清除。
- */
-export const OIDC_REDIRECT_STORAGE_KEY = 'kuboard-redirect-to';
+/** 记录上次使用的登录方式。 */
+export const OIDC_LAST_LOGIN_SOURCE_KEY = 'kubuddy-last-login-userSource';
 
-/**
- * 「上次登录方式」的 localStorage 键（上游 LoginForm 用它记住
- * dao / webhook / oidc 三选一，登录页默认选中上次那一项）。
- */
-export const OIDC_LAST_LOGIN_SOURCE_KEY = 'kuboard-last-login-userSource';
-
-/**
- * OIDC 登录入口 URL 的缺省值（上游 LoginForm 的 prop 缺省值同款）。
- *
- * ⚠️ 域名段必须是 kuboard.cn：上游把 IdP 的 redirect_uri 硬编码成
- * `<origin>/api/anonymous.kuboard.cn/v4/oidc/callback`。
- */
+/** 登录入口必须与服务端登记的回调在同一匿名 API 组。 */
 export const OIDC_LOGIN_URL_DEFAULT =
-  '/api/anonymous.kuboard.cn/v4/oidc/login-start';
+  '/api/anonymous.kubuddy.cn/v4/oidc/login-start';
 
 /**
  * OIDC 登录落地页路径。
  *
  * 上游硬编码在 redirect 里：`<origin>/login/oidc-callback#token=...`
- * （cn/kuboard/auth/oidc/OidcLoginController.java:168）⇒ 前端路由必须同路径。
+ * （cn/kubuddy/auth/oidc/OidcLoginController.java:168）⇒ 前端路由必须同路径。
  */
 export const OIDC_CALLBACK_PATH = '/login/oidc-callback';
 
-/** 登录方式（对齐上游 KuboardUserSourceEnum）。 */
+/** 登录方式（对齐上游 KubuddyUserSourceEnum）。 */
 export type UserSource = 'dao' | 'oidc' | 'webhook';
 
 /** 来源选择器的分组标题（上游 userSourceLabel）。 */

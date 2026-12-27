@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * 404 页 —— 与原版 Kuboard v4.3.7.1 逐字对齐。
+ * 404 页 —— 与原版 Kubuddy v4.3.7.1 逐字对齐。
  *
  * 上游真相源（实测 DOM + 计算样式，viewport 1600x757）：
  *
