@@ -95,11 +95,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <el-result
+  <el-alert
     v-if="denied"
-    icon="warning"
+    type="warning"
+    :closable="false"
+    show-icon
     title="无法确认当前资源的访问权限"
-    sub-title="请重新进入列表，检查登录状态、权限和资源是否仍然有效。"
+    description="请重新进入列表，检查登录状态、权限和资源是否仍然有效。"
   />
   <DetailBody
     v-else-if="active"
