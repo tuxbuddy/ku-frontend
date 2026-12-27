@@ -2,15 +2,11 @@
 /**
  * 版本锁轨门禁：前端根 package.json 的 version **不得落后于** kubuddy-service 的最新 Release。
  *
- * 为什么需要它（2026-12-14 实测事故）：
- *   登录页的「检测到新版本」提示拿**构建期注入的前端版本**（VITE_APP_VERSION ← 根 package.json）
- *   去比 kubuddy-service 的最新 Release tag；前端停在 0.3.1、服务端连发 0.3.2→0.3.8 共 7 版
- *   没人抬前端 ⇒ 0.3.8 > 0.3.1 恒成立 ⇒ 提示**常驻**。
- *   README 写明「三个仓版本同轨」，但此前没有任何强制门禁 ⇒ 一天之内漂了 7 个版本。
+ * 这是发布策略。运行时控制台和服务端各自检查对应仓库的更新。
  *
  * 判据：
  *   · 只判**落后**（frontend < service）。前端超前不算错（可能先发版）。
- *   · 两者都没有 Release / 拿不到最新 Release ⇒ 跳过（无从比较，不误红）。
+ *   · 服务端尚无 Release ⇒ 跳过（无从比较，不误红）。
  *   · 拿 Release 失败（网络/限流）⇒ **判红**：门禁不能被静默绕过。
  *     确需绕过时显式给 VERSION_LOCKSTEP_SKIP=1（例如服务端 Release 页临时不可用）。
  *
@@ -108,9 +104,13 @@ async function main() {
   }
 
   const service = normalize(latest);
-  if (!service) {
-    console.log('ℹ️  服务端最新 Release tag 为空，无从比较 ⇒ 跳过');
-    return;
+  for (const version of [frontend, service]) {
+    if (
+      !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version) ||
+      version.split('.').some((part) => !Number.isSafeInteger(Number(part)))
+    ) {
+      throw new Error('控制台或服务端缺少有效的正式版本号');
+    }
   }
 
   console.log(
@@ -120,13 +120,7 @@ async function main() {
   if (compare(frontend, service) < 0) {
     console.error(`❌ 前端版本落后于服务端（${frontend} < ${service}）`);
     console.error(
-      '   后果：登录页「检测到新版本」提示会常驻（比较对象就是这两个值）。',
-    );
-    console.error(
-      `   修法：按 README「三个仓版本同轨」把所有 package.json 抬到 ${service}，`,
-    );
-    console.error(
-      '   再重新构建部署 —— 版本号是构建期注入的，不重编不会生效。',
+      `   请将所有工作区 package.json 的版本同步到 ${service} 或更高并重新构建。`,
     );
     process.exit(1);
   }
