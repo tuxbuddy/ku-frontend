@@ -5,10 +5,10 @@ import type { RuleRow, Scope } from './auditRules';
  * 审计策略（ConfigAudit，路由 /audit/policy）。
  *
  * 上游真相源：
- *   - cn/kuboard/systemconfig/config/ConfigAudit.java（spec.data 字段全集：
+ *   - cn/kubuddy/systemconfig/config/ConfigAudit.java（spec.data 字段全集：
  *     enableDatabaseLogger / enableFileLogger / monthsToReserve /
- *     maxReqBodyLength / maxRespBodyLength / kuboardRules / clusterRules / namespaceRules）；
- *   - cn/kuboard/audit/*（规则按「作用域 + 顺序」匹配：第一条命中的规则生效）。
+ *     maxReqBodyLength / maxRespBodyLength / kubuddyRules / clusterRules / namespaceRules）；
+ *   - cn/kubuddy/audit/*（规则按「作用域 + 顺序」匹配：第一条命中的规则生效）。
  *
  * 原版版式（实测正文 DOM，162 段）：说明块 → 三个作用域标题（各带 HTTP / MCP 页签）
  *   → 排序说明 → 当前作用域的规则卡片（No. / 删除 / apiGroup / resource / verbs /
@@ -43,7 +43,7 @@ const VERBS: { key: string; text: string }[] = [
 
 const SCOPES: { addText: string; key: Scope; title: string }[] = [
   {
-    key: 'kuboard',
+    key: 'kubuddy',
     title: 'KuBuddy 接口审计规则',
     addText: '添加 KuBuddy 接口审计规则',
   },
@@ -61,13 +61,13 @@ const SCOPES: { addText: string; key: Scope; title: string }[] = [
 
 const loading = ref(false);
 const saving = ref(false);
-const activeScope = ref<Scope>('kuboard');
+const activeScope = ref<Scope>('kubuddy');
 const mode = ref<Mode>('http');
 
 /** 每条规则在页面上的可编辑形态（见 auditRules.ts：保留多值 lists 与 cluster/namespaces）。 */
 const rules = ref<Record<Scope, RuleRow[]>>({
   cluster: [],
-  kuboard: [],
+  kubuddy: [],
   namespace: [],
 });
 const enableDatabaseLogger = ref(true);
@@ -97,7 +97,7 @@ const activeRows = computed(() => rules.value[activeScope.value]);
 
 /** apiGroup 候选：原版用可输入的下拉，候选取当前数据里出现过的值。 */
 const apiGroupOptions = computed(() => {
-  const set = new Set<string>(['*', 'api', 'mcp.kuboard.cn']);
+  const set = new Set<string>(['*', 'api', 'mcp.kubuddy.cn']);
   for (const s of SCOPES)
     for (const r of rules.value[s.key]) if (r.apiGroup) set.add(r.apiGroup);
   return [...set].toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -106,7 +106,7 @@ const apiGroupOptions = computed(() => {
 function addRule() {
   rules.value[activeScope.value].push({
     action: 'pass',
-    apiGroup: mode.value === 'mcp' ? 'mcp.kuboard.cn' : '*',
+    apiGroup: mode.value === 'mcp' ? 'mcp.kubuddy.cn' : '*',
     cluster: activeScope.value === 'namespace' ? '*' : '',
     clusters: [],
     namespaces: [],
@@ -125,7 +125,7 @@ const clusterOptions = computed(() => {
 });
 const resourceOptions = computed(() => {
   const set = new Set<string>(['*']);
-  for (const r of rules.value.kuboard)
+  for (const r of rules.value.kubuddy)
     for (const x of r.resources) if (x) set.add(x);
   for (const r of rules.value.namespace)
     for (const x of r.resources) if (x) set.add(x);
@@ -164,7 +164,7 @@ async function save() {
       enableDatabaseLogger: enableDatabaseLogger.value,
       enableFileLogger: enableFileLogger.value,
       monthsToReserve: monthsToReserve.value,
-      kuboardRules: fromRows('kuboard', rules.value.kuboard),
+      kubuddyRules: fromRows('kubuddy', rules.value.kubuddy),
       clusterRules: fromRows('cluster', rules.value.cluster),
       namespaceRules: fromRows('namespace', rules.value.namespace),
     };
@@ -185,7 +185,7 @@ async function save() {
 function exportRules() {
   const payload = {
     clusterRules: fromRows('cluster', rules.value.cluster),
-    kuboardRules: fromRows('kuboard', rules.value.kuboard),
+    kubuddyRules: fromRows('kubuddy', rules.value.kubuddy),
     namespaceRules: fromRows('namespace', rules.value.namespace),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -221,7 +221,7 @@ async function onFile(evt: Event) {
     }
     if (!touched)
       throw new Error(
-        '文件里没有 clusterRules / kuboardRules / namespaceRules',
+        '文件里没有 clusterRules / kubuddyRules / namespaceRules',
       );
     ElMessage.success('规则已导入，确认后点保存生效');
   } catch (error: any) {
@@ -269,7 +269,7 @@ onMounted(load);
           <span>MCP</span>
           <span
             >审计策略同时作用于 MCP 工具调用（如 list_k8s / get_k8s /
-            apply_k8s，以及 mcp.kuboard.cn 下的 plan 审批事件），block
+            apply_k8s，以及 mcp.kubuddy.cn 下的 plan 审批事件），block
             规则会丢弃对应的审计记录</span
           >
         </div>

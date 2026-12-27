@@ -3,10 +3,10 @@
  * 节点 Shell（对齐上游 NodeShellController）。
  *
  * 上游真相源：
- *   - cn/kuboard/k8s/shell/NodeShellController.java:44-52（start）
+ *   - cn/kubuddy/k8s/shell/NodeShellController.java:44-52（start）
  *     :54-68（cleanup，DELETE /node-shell/{podName}?clusterId=&namespace=）
  *     :70-78（listActive，GET /node-shell?clusterId=&node=）
- *   - cn/kuboard/k8s/shell/NodeShellService.java:45-46
+ *   - cn/kubuddy/k8s/shell/NodeShellService.java:45-46
  *     （默认镜像 nicolaka/netshoot、默认命名空间 kube-system）
  *
  * 流程与原版一致：启动 ⇒ 轮询 session 状态 ⇒ Ready 后打开容器终端 ⇒ 可清理。

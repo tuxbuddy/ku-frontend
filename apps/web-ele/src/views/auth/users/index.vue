@@ -19,12 +19,7 @@ import { useRouter } from 'vue-router';
 import { Plus } from '@kubuddy/icons';
 
 import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
-import {
-  deleteUsers,
-  listUsers,
-  resetUserPassword,
-  unlockUser,
-} from '#/api/core/auth';
+import { deleteUsers, listUsers, unlockUser } from '#/api/core/auth';
 import { getLoginConfig } from '#/api/core/oidc';
 import AuthIcon from '#/components/AuthIcon.vue';
 import AuthListPage from '#/components/AuthListPage.vue';
@@ -43,6 +38,7 @@ import { accessStateMeta, accessStateOf } from '../userAccessState';
 import PrebindOidcUserDialog from './components/PrebindOidcUserDialog.vue';
 import UserFormDrawer from './components/UserFormDrawer.vue';
 import UserMfaActions from './components/UserMfaActions.vue';
+import { promptPasswordReset } from './password-reset';
 
 defineOptions({ name: 'AuthUsers' });
 
@@ -290,30 +286,8 @@ async function onDelete(row: any) {
   load();
 }
 
-/**
- * 重置密码（后端固定重置为 Kuboard123，文案照上游带出这个口令）。
- *
- * 对齐原版 30895：点「重置密码」先在确认框里二次确认
- * （原版标题 `Please confirm`，正文 `Do you confirm to reset user [admin] passwrod to [Kuboard123]?`），
- * 点确定后才发 POST .../reset-password。复刻此前缺这一步 ⇒ 一点就重置，属真实差异。
- */
 async function onResetPassword(row: any) {
-  try {
-    await ElMessageBox.confirm(
-      `确认将用户「${row.name}」的密码重置为「Kuboard123」吗？`,
-      '确认',
-      { type: 'warning' },
-    );
-  } catch {
-    return;
-  }
-  try {
-    await resetUserPassword(row.uid, {});
-    ElMessage.success(`重置【${row.name}】用户密码为 【Kuboard123】`);
-  } catch (error: any) {
-    ElMessage.error(error?.message ?? '重置密码失败');
-  }
-  load();
+  if (await promptPasswordReset(row.uid, row.name)) await load();
 }
 
 /** 解锁账号（后端清 password_try_count / password_lock_count）。 */

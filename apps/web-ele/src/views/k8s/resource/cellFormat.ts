@@ -2,7 +2,7 @@
  * 通用资源页单元格的**原版口径**取值与标签形态。
  *
  * 规格来源（2026-12-10，20 环境）：
- *   · 原版活体 DOM（NodePort 30896，Java Kuboard v4.3.7.1）；
+ *   · 原版活体 DOM（NodePort 30896，Java Kubuddy v4.3.7.1）；
  *   · 原版前端产物 chunk：
  *       - HPA 列表页 index-DkGnlP7H.js + hpaListStatus-Dx8G90zN.js（状态判定算法）
  *       - CRD 列表页 index-D2fqRGxU.js（状态/作用范围标签）

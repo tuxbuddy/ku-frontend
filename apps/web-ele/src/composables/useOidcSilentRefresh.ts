@@ -48,7 +48,7 @@ import { isOidcToken, shouldRefreshToken } from '#/utils/oidc';
  * ```
  *
  * 与上游的差异（均已确认不影响行为）：
- *   - 令牌 store：上游 `ya()`（kuboard-user）⇒ 复刻端用 `useAccessStore()`；
+ *   - 令牌 store：上游 `ya()`（kubuddy-user）⇒ 复刻端用 `useAccessStore()`；
  *   - 响应解包：上游取 `.data.data.accessToken`（裸 axios）⇒ 复刻端的
  *     requestClient 已拆信封，直接拿 `{accessToken}`；
  *   - 上游续期成功后调 `setTokenRefreshTime(new Date)` —— 已接上（2026-12-18）：

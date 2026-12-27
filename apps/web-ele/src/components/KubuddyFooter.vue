@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import { SITE_URL } from '#/constants/site';
 import { useBrandingStore } from '#/store';
 
 defineOptions({
@@ -9,10 +10,7 @@ defineOptions({
 
 const brandingStore = useBrandingStore();
 
-/**
- * 页脚文案：对齐原版 footer（默认 https://kuboard.cn，可由品牌配置 foot 覆盖）。
- */
-const footerText = computed(() => brandingStore.foot || 'https://kuboard.cn');
+const footerText = computed(() => brandingStore.foot || SITE_URL);
 </script>
 
 <template>

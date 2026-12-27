@@ -224,7 +224,7 @@ function collectPagePaths(nodes: MenuNode[], acc = new Set<string>()) {
 /**
  * 原版为整屏页（不套主布局）的站内路径。
  *
- * 资源全景图在原版 Kuboard 中是 fullscreen 路由（无左侧主菜单与顶部栏），
+ * 资源全景图在原版 Kubuddy 中是 fullscreen 路由（无左侧主菜单与顶部栏），
  * 画布占满整屏；后端菜单没有把它的 isFull 标成 true，这里按路径补齐。
  */
 const FULLSCREEN_PATHS = new Set(['/k8s/resource-map']);

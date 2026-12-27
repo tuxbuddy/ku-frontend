@@ -8,7 +8,7 @@ export type KubuddyPaletteId =
   | 'amber'
   | 'forest'
   | 'indigo'
-  | 'kuboard'
+  | 'kubuddy'
   | 'slate'
   | 'teal';
 
@@ -25,7 +25,7 @@ export interface KubuddyPalette {
 }
 
 /**
- * 原版 Kuboard 的 6 套调色板（2026-12-17 实测 43 原版 30895 抽屉）。
+ * 原版 Kubuddy 的 6 套调色板（2026-12-17 实测 43 原版 30895 抽屉）。
  *
  * 每个调色板的 6 个圆点顺序为 [primary, success, warning, danger, info, accent]；
  * dark 变体与 light 变体不是固定表，而是由 primary/success/warning/danger/info
@@ -36,7 +36,7 @@ export const KUBUDDY_PALETTES: readonly KubuddyPalette[] = [
     accent: '#3b82f6',
     accentDark: '#60a5fa',
     danger: '#F44656',
-    id: 'kuboard',
+    id: 'kubuddy',
     info: '#909399',
     name: '深蓝',
     primary: '#395a8f',
@@ -100,11 +100,11 @@ export const KUBUDDY_PALETTES: readonly KubuddyPalette[] = [
   },
 ];
 
-export const KUBUDDY_DEFAULT_PALETTE_ID: KubuddyPaletteId = 'kuboard';
+export const KUBUDDY_DEFAULT_PALETTE_ID: KubuddyPaletteId = 'kubuddy';
 
 export type KubuddyDarkMode = 'dark' | 'system' | 'white';
 
-/** 原版「控件尺寸」（kuboard-global.assemblySize）：default / large / small。 */
+/** 原版「控件尺寸」（kubuddy-global.assemblySize）：default / large / small。 */
 export type KubuddyAssemblySize = 'default' | 'large' | 'small';
 
 export interface KubuddyInterfaceSettings {
@@ -115,8 +115,8 @@ export interface KubuddyInterfaceSettings {
   footer: boolean;
 }
 
-const GLOBAL_STORAGE_KEY = 'kuboard-global';
-const BRAND_OVERRIDE_STORAGE_KEY = 'kuboard-brand-override';
+const GLOBAL_STORAGE_KEY = 'kubuddy-global';
+const BRAND_OVERRIDE_STORAGE_KEY = 'kubuddy-brand-override';
 
 const GLOBAL_DEFAULTS: Record<string, unknown> = {
   layout: 'vertical',

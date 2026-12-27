@@ -13,7 +13,7 @@
  *   ② 去掉会误导接管的注解（last-applied-configuration / deployment revision /
  *      deprecated daemonset generation）；
  *   ③ 删 `status`；重写 `metadata.name` / `metadata.namespace`；
- *   ④ 可选写入来源注解 `k8s.kuboard.cn/copied-from`（值 = 集群/名称空间/Kind/名称）；
+ *   ④ 可选写入来源注解 `k8s.kubuddy.cn/copied-from`（值 = 集群/名称空间/Kind/名称）；
  *   ⑤ **把 selector 里指向原名的那一份标签改成新名**（否则新旧对象会互相抢占 Pod），
  *      Deployment/StatefulSet/DaemonSet 及 Job/CronJob 的模板标签同理；
  *   ⑥ 逐类资源的必须清理：Service 的 clusterIP/端口 nodePort/LoadBalancerIP、
@@ -43,10 +43,10 @@ const COPY_UNSUPPORTED = new Set([
 ]);
 
 /** 副本名字注解（原版 `g`）。 */
-const NAME_ANNOTATION = 'k8s.kuboard.cn/name';
+const NAME_ANNOTATION = 'k8s.kubuddy.cn/name';
 
 /** 来源注解键（原版 `h`）。 */
-export const COPIED_FROM_ANNOTATION = 'k8s.kuboard.cn/copied-from';
+export const COPIED_FROM_ANNOTATION = 'k8s.kubuddy.cn/copied-from';
 
 /** 必须从 metadata 里删掉的字段（原版 `M`）。 */
 const METADATA_STRIP = [

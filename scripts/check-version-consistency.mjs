@@ -1,24 +1,5 @@
 #!/usr/bin/env node
-/**
- * 版本号一致性门禁。
- *
- * KuBuddy 的版本号只有一个真相源：**tag**。
- * 但 tag 落在哪个提交上无法自证，所以仓内所有 package.json 的 version
- * 必须在发 tag 前手工对齐成同一个值 —— 这个脚本就是那道对齐的守门人。
- *
- * 校验四件事：
- *   1. 所有工作区 package.json 的 version 与根 package.json 相同；
- *   2. 当前 HEAD 若正好落在某个 tag 上，该 tag 与 version 相同；
- *   3. --tag <tag> 显式指定时，该 tag 与 version 相同；
- *   4. 该版本号已有 tag 时，CHANGELOG.md 里有对应条目。
- *
- * 第 4 条只在「这个版本号已经有 tag」时才检查 —— 因为 CHANGELOG 是从 tag
- * 推导出来的：没打 tag 时它当然还没有该版本的条目，那时检查会变成死循环。
- *
- * 用法：
- *   node scripts/check-version-consistency.mjs
- *   node scripts/check-version-consistency.mjs --tag v0.1.0
- */
+// Validate all package versions, Git tag and reviewed release notes.
 import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -130,32 +111,16 @@ if (tag) {
   console.log('· HEAD 未落在 tag 上（开发态），跳过 tag 对账');
 }
 
-// --- 4. CHANGELOG 覆盖该版本（仅当该版本已有 tag）-------------------------
 const versionTag = `v${rootVersion}`;
-let hasTag;
-try {
-  hasTag = git('tag', '--list', versionTag) !== '';
-} catch {
-  hasTag = false;
+const changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
+if (!changelog.startsWith(`# Changelog\n\n## ${versionTag} - `)) {
+  fail(`CHANGELOG.md 首项应为 ${versionTag}`);
 }
-
-let changelog;
-try {
-  changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
-} catch {
-  changelog = '';
-}
-
-if (!hasTag) {
-  console.log(
-    `· ${versionTag} 尚未打 tag，CHANGELOG 条目检查跳过（打 tag 后重跑 pnpm run gen:changelog）`,
-  );
-} else if (!changelog) {
-  fail('缺少 CHANGELOG.md（用 pnpm run gen:changelog 生成）');
-} else if (changelog.includes(`## ${versionTag}`)) {
-  console.log(`✅ CHANGELOG.md 含 ${versionTag} 条目`);
-} else {
-  fail(`CHANGELOG.md 里没有 ${versionTag} 的条目`);
+if (
+  argTag &&
+  git('rev-list', '-n1', `refs/tags/${versionTag}`) !== git('rev-parse', 'HEAD')
+) {
+  fail(`${versionTag} 必须指向本次发布的提交`);
 }
 
 if (process.exitCode) {

@@ -74,7 +74,7 @@ describe('数据源元信息（计数 / 未缓存）', () => {
 /**
  * 「未缓存」判定的**真口径**：cluster-cache/cache-status（按 Kind 逐个）。
  *
- * 2026-12-10 在 demo.kuboard.cn（v4.3.7.2）实测：
+ * 2026-12-10 在 demo.kubuddy.cn（v4.3.7.2）实测：
  *   cache-status?apiGroup=&resource=pods          ⇒ items:[{clusterId:'1ud3RKl8LG8', …}]
  *   cache-status?apiGroup=apps&resource=replicasets ⇒ items:[]   ← 原版据此标 Not cached
  *

@@ -20,7 +20,7 @@ function mustFind<T>(value: T | undefined, what: string): T {
  * 集群列表页的口径（2026-12-03 对齐原版 v4.3.7.1）。
  *
  * 文案与配色真相源：原版 bundle（app-extracted/public/assets/js/index-8E-ewyVQ.js）里的
- * KuboardCluster{ImportType,ImportStatus,HealthStatus}EnumWrapper。
+ * KubuddyCluster{ImportType,ImportStatus,HealthStatus}EnumWrapper。
  */
 describe('importTypeText', () => {
   it('token / kubeconfig 按原版中文回显', () => {

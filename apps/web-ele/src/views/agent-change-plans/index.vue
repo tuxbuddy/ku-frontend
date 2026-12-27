@@ -2,7 +2,7 @@
 /**
  * Agent 变更审批（MCP change plans）。
  *
- * 对齐上游 Kuboard v4.3.7.1：
+ * 对齐上游 Kubuddy v4.3.7.1：
  *  - 上游的 TaskSummaryBar / TaskApproveDialog / ReviewQueue 三块能力，
  *    复刻端落成「顶部任务分组条 + 行内操作 + 审批弹窗」；
  *  - 这组接口**无 KuBuddy 响应信封**（上游直接返回 Map/List）：
@@ -108,7 +108,7 @@ const mcpConfigText = computed(() =>
   JSON.stringify(
     {
       mcpServers: {
-        kuboard: {
+        kubuddy: {
           url: `${window.location.origin}/mcp`,
           headers: { Authorization: 'Bearer <AK>.<SK>' },
         },
@@ -130,7 +130,11 @@ async function copyMcpConfig() {
 
 /** 原版这三个按钮的落点：文档站 v4/mcp/、个人信息里的访问密钥页。 */
 function openMcpDoc() {
-  window.open('https://kuboard.cn/v4/mcp/', '_blank', 'noopener,noreferrer');
+  window.open(
+    'https://tuxbuddy.github.io/kubuddy/v4/mcp/',
+    '_blank',
+    'noopener,noreferrer',
+  );
 }
 
 function gotoKeySecrets() {

@@ -2,7 +2,7 @@
 /**
  * Pod 状态条件的**时序行**呈现（原版 PodDetailsCondition 的等价实现）。
  *
- * 原版真相源：kuboard v4.3.7.1 的 `PodDetailsCondition-BRh6EtW-.js`。
+ * 原版真相源：kubuddy v4.3.7.1 的 `PodDetailsCondition-BRh6EtW-.js`。
  *
  * 原版实测（43，Pod 详情，2026-12-08）：
  *   「已初始化 2026-12-08 21:04:18+08:00

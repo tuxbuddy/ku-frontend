@@ -44,7 +44,7 @@ await page
 await page
   .locator('input[type="password"]')
   .first()
-  .fill('Kuboard123', { timeout: 15000 });
+  .fill(process.env.KB_PASS, { timeout: 15000 });
 await page
   .locator('button[type="submit"], button:has-text("登录")')
   .first()

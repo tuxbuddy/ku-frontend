@@ -6,7 +6,7 @@
  * 原版结构（43，30895 实测 + 构建产物逐字）：
  *   `div.sts-workbench` → `div.sts-workbench__body`：
  *     · 宽 ≥960（full / narrow）：`rev-list rev-list--{full|narrow} sts-workbench__left`
- *       （full 宽 = localStorage `kuboard-statefulset-history-width`，narrow 固定 168px）
+ *       （full 宽 = localStorage `kubuddy-statefulset-history-width`，narrow 固定 168px）
  *       ＋（仅 full）`div.sts-workbench__splitter[role=separator]`（键盘 ←/→ 16px）
  *     · 宽 <960（chip）：`rev-list rev-list--chip`（无左栏，芯片条在容器内）
  *   ＋ `div.pods-root sts-workbench__pods`（容器组列表，`podsHeader` 槽里放 8px 间隙）。

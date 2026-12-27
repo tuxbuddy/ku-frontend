@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  kuboardLanguageOf,
+  kubuddyLanguageOf,
   LOGIN_LOCALE_OPTIONS,
   loginTexts,
   normalizeLoginLocale,
@@ -47,8 +47,8 @@ describe('login 语言下拉', () => {
     expect(loginTexts('fr-FR').login).toBe('登录');
   });
 
-  it('kuboard-global.language 的兼容取值是 zh / en', () => {
-    expect(kuboardLanguageOf('zh-CN')).toBe('zh');
-    expect(kuboardLanguageOf('en-US')).toBe('en');
+  it('kubuddy-global.language 的兼容取值是 zh / en', () => {
+    expect(kubuddyLanguageOf('zh-CN')).toBe('zh');
+    expect(kubuddyLanguageOf('en-US')).toBe('en');
   });
 });

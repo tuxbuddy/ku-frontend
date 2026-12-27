@@ -1,19 +1,19 @@
 import { requestClient } from '#/api/request';
 
 /**
- * KuboardProxy 端口代理（对应上游 K8sProxyController）。
+ * KubuddyProxy 端口代理（对应上游 K8sProxyController）。
  *
  * 上游真相源：
- *   - cn/kuboard/k8s/proxy/KuboardProxyController.java
+ *   - cn/kubuddy/k8s/proxy/KubuddyProxyController.java
  *     （proxy-discover 1 条 + 5 条同形转发路由 GET/POST/PUT/PATCH/DELETE）；
- *   - 原版 bundle：kuboard-proxy-DP7Y9RI7.js（客户端 lib）、
- *     KuboardProxy-4sR22e5z.js（对话框）、AddonQuickLinks-Q9_g_NEv.js（快捷链接）。
+ *   - 原版 bundle：kubuddy-proxy-DP7Y9RI7.js（客户端 lib）、
+ *     KubuddyProxy-4sR22e5z.js（对话框）、AddonQuickLinks-Q9_g_NEv.js（快捷链接）。
  *
  * 语义要点：
  *   - proxy-discover 返回 {service, sign, cookieTTL, clusterIP, userHeader,
  *     groupsHeader, disableRebase, clusterName}；sign 是
  *     'userHeader.groupsHeader.cookieTTL.<encoded>.disableRebase.<HMAC>' 的 base64，
- *     必须写进 **KuboardProxy cookie** 才能被转发路由接受；
+ *     必须写进 **KubuddyProxy cookie** 才能被转发路由接受；
  *   - 转发路由的路径段是 '{protocol}:{name}:{port}'（三者在**同一段**里用冒号分隔），
  *     所以 protocol 只拼 'http'，冒号由这里补；
  *   - 转发前还有**命名空间级鉴权**（resource 名 + '/proxy'，verb 由 HTTP 方法决定）
@@ -24,16 +24,16 @@ import { requestClient } from '#/api/request';
  */
 
 /** proxy-discover 的响应（字段顺序对齐后端 orderedmap）。 */
-export interface KuboardProxyDiscovery {
+export interface KubuddyProxyDiscovery {
   /** 被代理对象原样（Service/Pod 的 k8s 对象）。 */
   service?: any;
-  /** 写进 KuboardProxy cookie 的签名串。 */
+  /** 写进 KubuddyProxy cookie 的签名串。 */
   sign?: string;
   /** cookie 过期时间（后端 proxyTTLLayout 格式的绝对时间）。 */
   cookieTTL?: string;
   /** 目标 IP（Service 取 spec.clusterIP，Pod 取 status.podIP）。 */
   clusterIP?: string;
-  /** 注入上游应用的用户名头名（注解 proxy.kuboard.cn/auth-header-user-<port>）。 */
+  /** 注入上游应用的用户名头名（注解 proxy.kubuddy.cn/auth-header-user-<port>）。 */
   userHeader?: string;
   /** 注入上游应用的组名头名。 */
   groupsHeader?: string;
@@ -43,8 +43,8 @@ export interface KuboardProxyDiscovery {
   clusterName?: string;
 }
 
-/** 代理 cookie 名（后端写死 KuboardProxy）。 */
-export const PROXY_COOKIE_NAME = 'KuboardProxy';
+/** 代理 cookie 名（后端写死 KubuddyProxy）。 */
+export const PROXY_COOKIE_NAME = 'KubuddyProxy';
 
 /** 转发路由支持的 HTTP 方法（后端 5 条同形路由）。 */
 export type ProxyMethod = 'DELETE' | 'GET' | 'PATCH' | 'POST' | 'PUT';
@@ -65,7 +65,7 @@ export function proxyDiscover(params: {
   )}/${encodeURIComponent(params.resource)}/${encodeURIComponent(
     params.name,
   )}/proxy-discover/${encodeURIComponent(String(params.port))}`;
-  return requestClient.get<KuboardProxyDiscovery>(url);
+  return requestClient.get<KubuddyProxyDiscovery>(url);
 }
 
 /**
@@ -101,7 +101,7 @@ export function setProxyCookie(sign: string) {
   if (!sign) {
     return;
   }
-  // eslint-disable-next-line unicorn/no-document-cookie -- 后端只从 Cookie 里读 KuboardProxy 签名，没有别的写入口
+  // eslint-disable-next-line unicorn/no-document-cookie -- 后端只从 Cookie 里读 KubuddyProxy 签名，没有别的写入口
   document.cookie = `${PROXY_COOKIE_NAME}=${sign}; path=/`;
 }
 

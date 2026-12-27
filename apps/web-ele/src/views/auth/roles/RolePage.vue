@@ -29,7 +29,7 @@ defineOptions({ name: 'AuthRolePage' });
 const route = useRoute();
 
 /** 三种作用域的目录都要拉（对齐原版：业务视图树展示全量资源，他作用域只读）。 */
-const SCOPE_TYPES = ['kuboard', 'cluster', 'namespace'] as const;
+const SCOPE_TYPES = ['kubuddy', 'cluster', 'namespace'] as const;
 
 /**
  * 原版的「套用模板」预设（对齐原版 RolePageAuthorities 的模板表）。
@@ -76,14 +76,14 @@ const TEMPLATES = [
   {
     id: 'platform-admin',
     resources: ['*'],
-    scopeType: 'kuboard',
+    scopeType: 'kubuddy',
     title: '平台管理',
     verbs: ['create', 'delete', 'get', 'list', 'update'],
   },
   {
     id: 'audit-readonly',
     resources: ['审计事件', '审计策略'],
-    scopeType: 'kuboard',
+    scopeType: 'kubuddy',
     title: '审计只读',
     verbs: ['get', 'list'],
   },
@@ -114,9 +114,9 @@ const templateId = ref('');
 /** 角色自身的作用域（决定哪些叶子可勾选）。 */
 const currentScope = computed(
   () =>
-    (role.value?.spec?.scopeType ?? 'kuboard') as
+    (role.value?.spec?.scopeType ?? 'kubuddy') as
       | 'cluster'
-      | 'kuboard'
+      | 'kubuddy'
       | 'namespace',
 );
 
@@ -162,7 +162,7 @@ function dash(v: any): string {
 }
 
 function scopeText(s?: string): string {
-  if (s === 'kuboard') return 'KuBuddy';
+  if (s === 'kubuddy') return 'KuBuddy';
   if (s === 'cluster') return '集群';
   if (s === 'namespace') return '名称空间';
   return s ?? '--';
@@ -216,7 +216,7 @@ function filterTree(nodes: AuthorityNode[]): AuthorityNode[] {
       const isLeaf = Boolean(n.apiGroup && n.resource);
       const hitKw = !kw || n.title.includes(kw) || children.length > 0;
       const hitScope =
-        !onlyKubuddy.value || !isLeaf || n.scopeType === 'kuboard';
+        !onlyKubuddy.value || !isLeaf || n.scopeType === 'kubuddy';
       if (isLeaf) {
         return hitKw && hitScope ? n : null;
       }

@@ -2,7 +2,7 @@
 /**
  * KuBuddy vben 版前端 —— 登录链路冒烟自测。
  *
- * 用法: node tools/kb_smoke.mjs [--base http://127.0.0.1:5173] [--user admin] [--pass Kuboard123]
+ * 用法: node tools/kb_smoke.mjs [--base http://127.0.0.1:5173] [--user admin] （先设置 KB_PASS）
  *
  * 验收点:
  *  1. /login 可达且渲染出用户名/口令输入框
@@ -21,7 +21,7 @@ function arg(name, def) {
 
 const BASE = arg('base', 'http://127.0.0.1:5173');
 const USER = arg('user', 'admin');
-const PASS = arg('pass', 'Kuboard123');
+const PASS = process.env.KB_PASS;
 
 const consoleErrors = [];
 const failedRequests = [];

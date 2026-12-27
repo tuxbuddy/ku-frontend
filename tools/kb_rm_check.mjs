@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const c = {};
 for (const l of readFileSync(
-  '/Users/zhangyi/kuboard/.credentials/kubuddy-admin-k3s43',
+  '/Users/zhangyi/kubuddy/.credentials/kubuddy-admin-k3s43',
   'utf8',
 ).split('\n')) {
   if (l.startsWith('#') || !l.includes('=')) continue;
@@ -81,8 +81,8 @@ const snap = () =>
       nameFs: names[0] ? getComputedStyle(names[0]).fontSize : null,
       nsFs: ns[0] ? getComputedStyle(ns[0]).fontSize : null,
       nodeCount: rects.length,
-      mode: localStorage.getItem('kuboard-resource-map-viewport-mode'),
-      miniKey: localStorage.getItem('kuboard-resource-map-minimap'),
+      mode: localStorage.getItem('kubuddy-resource-map-viewport-mode'),
+      miniKey: localStorage.getItem('kubuddy-resource-map-minimap'),
       firstNodeX: rects[0]?.getAttribute('x'),
       firstNodeY: rects[0]?.getAttribute('y'),
     };
@@ -143,7 +143,7 @@ check(
   'tree ' + s3.treeW + 'px, canvas ' + before + '→' + s3.canvasW,
 );
 await p.screenshot({
-  path: '/Users/zhangyi/kuboard/work/rm-p0p1-collapsed.png',
+  path: '/Users/zhangyi/kubuddy/work/rm-p0p1-collapsed.png',
 });
 await p.locator('.tree-toggle').click();
 await p.waitForTimeout(400);
@@ -175,7 +175,7 @@ await p
   .catch(() => {});
 await p.waitForTimeout(500);
 const modeAfter = await p.evaluate(() =>
-  localStorage.getItem('kuboard-resource-map-viewport-mode'),
+  localStorage.getItem('kubuddy-resource-map-viewport-mode'),
 );
 await p.reload({ waitUntil: 'domcontentloaded' });
 // 等画布真正出节点 + 自动适配落地（zoom 初始值是 0.8，读太早会误判）
@@ -193,7 +193,7 @@ check(
   modeAfter === '100%' && s6.zoomText === '100%',
   'mode=' + modeAfter + ' zoom=' + s6.zoomText,
 );
-await p.screenshot({ path: '/Users/zhangyi/kuboard/work/rm-p0p1-after.png' });
+await p.screenshot({ path: '/Users/zhangyi/kubuddy/work/rm-p0p1-after.png' });
 
 /* ===================== P2 五条（2026-12-08 追加） ===================== */
 
@@ -231,7 +231,7 @@ checkKnown(
 
 // P2-2 v1beta1 回退：43 是 v1.32（无 v1beta1）⇒ 只能做代码级断言
 const src = readFileSync(
-  '/Users/zhangyi/kuboard/kuboard-web-vben/apps/web-ele/src/views/k8s/resourceMap/index.vue',
+  '/Users/zhangyi/kubuddy/kubuddy-web-vben/apps/web-ele/src/views/k8s/resourceMap/index.vue',
   'utf8',
 );
 const hasFallback =

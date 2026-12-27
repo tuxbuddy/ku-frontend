@@ -7,7 +7,7 @@ import { convertKubuddyMenu } from '../menu-adapter';
 /**
  * B7：侧栏「只有一个可见子项的分组被该子项替换」。
  *
- * 原版口径（legacy kuboard-web/src/stores/menu.ts 的 collapse）：
+ * 原版口径（legacy kubuddy-web/src/stores/menu.ts 的 collapse）：
  *   「集群资源」(仅可见子项「集群 RBAC」) ⇒ 顶层显示「集群 RBAC」；
  *   「名称空间」(4 个可见子项) 保持分组。
  */

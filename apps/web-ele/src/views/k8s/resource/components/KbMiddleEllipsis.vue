@@ -2,7 +2,7 @@
 /**
  * 名称「中段省略」—— 逐字复刻原版 \`KbMiddleEllipsis\`。
  *
- * 取证基准：原版 dist \`js/K8sObjectName-t1T7HMMO.js\`（Java Kuboard v4.3.7.1）：
+ * 取证基准：原版 dist \`js/K8sObjectName-t1T7HMMO.js\`（Java Kubuddy v4.3.7.1）：
  *
  *   const w = 18, O = 4;                  // tailMaxLen 默认 18，head 最小长度 4
  *   function R(e, l = w) {                // 拆分 head / tail

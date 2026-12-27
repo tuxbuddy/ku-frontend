@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * 500 页 —— 对齐原版 Kuboard v4.3.7.1（与 403/404 同款版式）。
+ * 500 页 —— 对齐原版 Kubuddy v4.3.7.1（与 403/404 同款版式）。
  *
  * 上游真相源（产物反查，`frontend/dist/assets/js/500-CAkCTbxj.js`）：
  *

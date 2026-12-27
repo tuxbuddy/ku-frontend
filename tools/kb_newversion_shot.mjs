@@ -29,16 +29,14 @@ const ctx = await browser.newContext({
 });
 const page = await ctx.newPage();
 
-await page.route(
-  '**/repos/yi-nology/kubuddy-service/releases/latest',
-  (route) =>
-    route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        tag_name: FAKE,
-        html_url: `https://github.com/yi-nology/kubuddy-service/releases/tag/${FAKE}`,
-      }),
+await page.route('**/repos/tuxbuddy/kubuddy-service/releases/latest', (route) =>
+  route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({
+      tag_name: FAKE,
+      html_url: `https://github.com/tuxbuddy/kubuddy-service/releases/tag/${FAKE}`,
     }),
+  }),
 );
 
 const fs = await import('node:fs');

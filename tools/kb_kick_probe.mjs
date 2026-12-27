@@ -138,7 +138,7 @@ async function login() {
   await page.goto(BASE + '/login', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     try {
-      localStorage.setItem('kuboard-global.language', 'zh');
+      localStorage.setItem('kubuddy-global.language', 'zh');
     } catch {}
   });
   await page

@@ -113,7 +113,7 @@ const router = useRouter();
 /**
  * 画布渲染的崩溃安全阀（超出按关联度裁剪，并如实回报裁掉的数量）。
  *
- * 注意：上游 Kuboard v4 原版**没有**这个截断，全量交给 elkjs 布局。这里的
+ * 注意：上游 Kubuddy v4 原版**没有**这个截断，全量交给 elkjs 布局。这里的
  * 4000 是复刻端为防浏览器卡死/worker 内存爆掉的**有意偏差**——正常集群规模
  * 不会碰到；真触发时画布会显示「另有 N 个未渲染」的提示。
  */
@@ -156,7 +156,7 @@ const MIN_ZOOM = 0.1;
  * 首屏直接给 100%。实测 43 · 7 命名空间 · 257 节点时数学 fit 只有 13–14%（节点 26×6px、
  * 12px 字降成 1.6px），原版没有「小到看不清也硬塞」的默认值，我们也不塞。
  */
-const VIEWPORT_MODE_KEY = 'kuboard-resource-map-viewport-mode';
+const VIEWPORT_MODE_KEY = 'kubuddy-resource-map-viewport-mode';
 /**
  * 适应屏幕时内容四周留白比例（对齐 vue-flow `fitView` 的 padding 语义）。
  *
@@ -3002,7 +3002,7 @@ onBeforeUnmount(() => {
               <!--
                 原版副标题的 title 是 DOM **属性**（`title="Service / argocd"`），
                 不是子元素 ⇒ 此处不放 SVG `<title>` 子节点：它会被算进节点 textContent，
-                让节点文字变成「Service / kuboardService / kuboardkb-chartrepo」。
+                让节点文字变成「Service / kubuddyService / kubuddykb-chartrepo」。
                 悬停提示改由 NodeGlance 速览卡承担（与原版一致）。
               -->
               <!--

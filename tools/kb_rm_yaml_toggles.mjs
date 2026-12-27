@@ -32,7 +32,7 @@ await p.goto(
   BASE +
     '/k8s/resource-map?clusterId=' +
     process.env.CLUSTER +
-    '&namespaces=kuboard&sources=pods,configmaps,services&relCats=owner,selector,reference',
+    '&namespaces=kubuddy&sources=pods,configmaps,services&relCats=owner,selector,reference',
   { waitUntil: 'domcontentloaded' },
 );
 await p.waitForTimeout(18000);

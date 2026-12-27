@@ -61,10 +61,7 @@ const showMfa = computed(() => menuStore.enableMfa);
 /**
  * 修改密码表单。
  *
- * ⚠️ 只有「新密码 / 确认密码」两个字段：后端
- * `POST /api/login.kubuddy.cn/v4/login-update-password` 只接**一个** query 参数
- * `password`（Base64），没有任何「当前密码」入参（原版 `LoginServiceUserInfo`
- * 也是直接按登录态改）。
+ * 在本地核对两次输入，提交一次新密码。
  */
 const passwordForm = ref({
   confirmPassword: '',
@@ -143,7 +140,7 @@ function expiryType(value?: string): 'danger' | 'info' | 'success' | 'warning' {
 
 /**
  * 「权限」tab 的数据源 = 后端 login-menu 下发的 accessRules，
- * 与原版同构：作用域分组（Kuboard / 集群 / 名称空间）→ 规则行
+ * 与原版同构：作用域分组（Kubuddy / 集群 / 名称空间）→ 规则行
  * （资源分组 / 资源名称 / 授权操作标签）。
  */
 const VERB_TAGS: Record<
@@ -163,7 +160,7 @@ const SCOPE_META: Record<
   { label: string; tag: 'danger' | 'success' | 'warning' }
 > = {
   cluster: { label: '集群', tag: 'warning' },
-  kuboard: { label: 'KuBuddy', tag: 'danger' },
+  kubuddy: { label: 'KuBuddy', tag: 'danger' },
   namespace: { label: '名称空间', tag: 'success' },
 };
 

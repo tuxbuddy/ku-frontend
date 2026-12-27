@@ -1,7 +1,7 @@
 <!--
   「失效时间」筛选控件（对齐原版 DeleteTimePicker）。
 
-  原版口径（kuboard:v4.3.7.2 产物 DeleteTimePicker-Z_GS-tbp.js 反查）：
+  原版口径（kubuddy:v4.3.7.2 产物 DeleteTimePicker-Z_GS-tbp.js 反查）：
   · 存活 / 已失效 两态单选（后端 aliveType 只有 alive|dead，没有「全部」）；
   · 「已失效」带 tooltip「已经在 Kubernetes 集群中删除，但是缓存中仍然保留的对象」；
   · 右侧「失效时间:」+ datetimerange（value-format YYYY-MM-DD HH:mm:ss）；

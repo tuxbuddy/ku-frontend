@@ -9,7 +9,7 @@ import KubuddyHeader from './KubuddyHeader.vue';
 /**
  * 应用基础布局。
  *
- * 顶栏由 KubuddyHeader 完全接管（对齐原版 Kuboard 顶栏 DOM/交互）；
+ * 顶栏由 KubuddyHeader 完全接管（对齐原版 Kubuddy 顶栏 DOM/交互）；
  * 其余壳层（侧栏、主内容滚动、页脚、响应式断点）沿用 @kubuddy/layouts。
  */
 const authStore = useAuthStore();

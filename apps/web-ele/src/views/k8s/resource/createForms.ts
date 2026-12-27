@@ -2,7 +2,7 @@
  * 「从表单创建」资源的对象构建与校验（纯函数，可单测）。
  *
  * 覆盖 StatefulSet / DaemonSet / Job / CronJob / Service / ConfigMap 六类，
- * 字段、页签、默认值与文案的真相源是原版 Kuboard v4.3.7.1 构建产物 + prod-home 实测：
+ * 字段、页签、默认值与文案的真相源是原版 Kubuddy v4.3.7.1 构建产物 + prod-home 实测：
  *
  *   · StatefulSetSpec-08KttrEG.js / zh-C-ii66SG.js
  *   · DaemonSetSpec.vue_*.js / zh-4M8PlB3f.js
@@ -705,7 +705,7 @@ function volumeClaimTemplateSpec(
     kind: 'PersistentVolumeClaim',
     metadata: {
       name: template.name.trim(),
-      annotations: { 'k8s.kuboard.cn/pvcType': 'Dynamic' },
+      annotations: { 'k8s.kubuddy.cn/pvcType': 'Dynamic' },
     },
     spec: {
       accessModes: template.accessModes,

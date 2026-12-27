@@ -7,7 +7,7 @@
  *     读 `window.location.hash` 里的 `token` ⇒ setToken ⇒ 拉用户信息 ⇒ 跳落地页；
  *     `route.query.oidcError` ⇒ 换回 `/login?oidcError=<code>`；
  *     没有 token ⇒ 回 `/login`。
- *   - 后端侧对应：cn/kuboard/auth/oidc/OidcLoginController.java:167-173
+ *   - 后端侧对应：cn/kubuddy/auth/oidc/OidcLoginController.java:167-173
  *     —— 302 到 `<origin>/login/oidc-callback#token=<accessToken>`。
  *
  * ⚠️ 为什么 token 走 URL 片段（#）而不是 query：片段不会随 302 上送给服务端，

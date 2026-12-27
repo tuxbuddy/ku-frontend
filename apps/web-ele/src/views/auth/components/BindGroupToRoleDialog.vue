@@ -5,7 +5,7 @@
  *
  * 上游语义：
  *   · 表单 = `{groups[], clusterId, namespace}`；作用域字段**跟着角色自己的
- *     `spec.scopeType` 走**（角色是 kuboard 作用域就没有作用域块，cluster 只要集群，
+ *     `spec.scopeType` 走**（角色是 kubuddy 作用域就没有作用域块，cluster 只要集群，
  *     namespace 要集群 + 名称空间）；
  *   · 用户组下拉的 `exclude-role` 只在**非 namespace** 作用域下传
  *     （上游 `e.role.spec.scopeType==namespace ? undefined : role.uid`），
@@ -24,7 +24,7 @@ defineOptions({ name: 'BindGroupToRoleDialog' });
 
 const props = defineProps<{
   modelValue: boolean;
-  /** 目标角色（KuboardRole：metadata.uid / metadata.name / spec.scopeType）。 */
+  /** 目标角色（KubuddyRole：metadata.uid / metadata.name / spec.scopeType）。 */
   role?: any;
 }>();
 
@@ -45,13 +45,13 @@ const STAR_NAMESPACE_TIP =
 
 const SCOPE_TEXT: Record<string, string> = {
   cluster: '集群',
-  kuboard: 'KuBuddy',
+  kubuddy: 'KuBuddy',
   namespace: '名称空间',
 };
 
 const SCOPE_TAG: Record<string, 'danger' | 'success' | 'warning'> = {
   cluster: 'warning',
-  kuboard: 'danger',
+  kubuddy: 'danger',
   namespace: 'success',
 };
 
@@ -257,7 +257,7 @@ async function submit() {
         </el-descriptions-item>
 
         <el-descriptions-item
-          v-if="scopeType && scopeType !== 'kuboard'"
+          v-if="scopeType && scopeType !== 'kubuddy'"
           label="绑定作用域"
         >
           <el-form-item label="关联集群" required>

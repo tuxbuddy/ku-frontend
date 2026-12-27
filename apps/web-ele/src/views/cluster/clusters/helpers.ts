@@ -1,10 +1,10 @@
 /**
  * 集群列表页的取值 / 文案口径（与视图分离，便于单测取证）。
  *
- * 文案来源：原版 Kuboard v4.3.7.1 前端 bundle
+ * 文案来源：原版 Kubuddy v4.3.7.1 前端 bundle
  *   app-extracted/public/assets/js/index-8E-ewyVQ.js 里的
- *   KuboardClusterImportTypeEnumWrapper / KuboardClusterImportStatusEnumWrapper /
- *   KuboardClusterHealthStatusEnumWrapper 的 localeDict.zh 与 tagTypeDict（逐字对齐）。
+ *   KubuddyClusterImportTypeEnumWrapper / KubuddyClusterImportStatusEnumWrapper /
+ *   KubuddyClusterHealthStatusEnumWrapper 的 localeDict.zh 与 tagTypeDict（逐字对齐）。
  */
 
 export type TagType = 'danger' | 'info' | 'success' | 'warning';

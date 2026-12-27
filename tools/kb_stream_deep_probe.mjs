@@ -37,7 +37,7 @@ const arg = (n, d) => {
 };
 const BASE = arg('base', 'http://10.60.226.43:30893');
 const USER = arg('user', 'admin');
-const PASS = arg('pass', 'Kuboard123');
+const PASS = process.env.KB_PASS;
 const CLUSTER = arg('cluster', 'a1nexfdjki68');
 const NS = arg('ns', 'kube-system');
 const POD = arg('pod', 'calico-node-ln597');
@@ -64,7 +64,7 @@ const out = { base: BASE, streamBase: STREAM, checks: {} };
 // ---- 登录换 JWT ----
 L('login');
 const pwB64 = Buffer.from(PASS, 'utf8').toString('base64');
-const loginRes = await fetch(`${BASE}/api/login.kuboard.cn/v4/login`, {
+const loginRes = await fetch(`${BASE}/api/login.kubuddy.cn/v4/login`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
@@ -171,7 +171,7 @@ const MARK = 'KB_DEEP_' + crypto.randomBytes(4).toString('hex');
     };
     ws.onmessage = (ev) => {
       const raw = String(ev.data);
-      // ⚠ 帧体是 base64（'1'+b64(stdout)），拿明文去 grep 'WelcomeKuboard' 永远是 false
+      // ⚠ 帧体是 base64（'1'+b64(stdout)），拿明文去 grep 'WelcomeKubuddy' 永远是 false
       //   ⇒ 必须解码后再比对，否则探针自带假阴性（把好代码判成坏）。
       const decoded = [];
       if (raw[0] === '1' && raw.length > 1) {
@@ -214,7 +214,7 @@ const MARK = 'KB_DEEP_' + crypto.randomBytes(4).toString('hex');
             ok: true,
             marker: MARK,
             sawWelcome: frames.some((f) =>
-              (f.decoded || '').includes('[WelcomeKuboard]'),
+              (f.decoded || '').includes('[WelcomeKubuddy]'),
             ),
             frames: frames.length,
             echo: txt.replace(/\r/g, '').trim().slice(0, 120),

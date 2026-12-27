@@ -3,7 +3,7 @@
  * 配置备份（路由 /config/backup）。
  *
  * 上游真相源：
- *   - cn/kuboard/backup/BackupController.java（GET 导出 / POST 导入）；
+ *   - cn/kubuddy/backup/BackupController.java（GET 导出 / POST 导入）；
  *   - KubuddyConfigSnapshot：metadata.sections / options / excludedSecrets，
  *     spec 下按 section 各存一份数据；
  *   - 导入请求体 {snapshot, mode, dryRun, overwrite}：
@@ -88,7 +88,7 @@ async function onExport() {
     for (const s of SENSITIVE_ITEMS)
       params[s.key] = sensitive.value.includes(s.key);
     const res: any = await requestClient.get<any>(
-      '/api/config.kuboard.cn/v4/backup',
+      '/api/config.kubuddy.cn/v4/backup',
       { params },
     );
     exportedSnapshot.value = res;
@@ -101,7 +101,7 @@ async function onExport() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kuboard-config-snapshot-${stamp}.${format.value}`;
+    a.download = `kubuddy-config-snapshot-${stamp}.${format.value}`;
     a.click();
     URL.revokeObjectURL(url);
     ElMessage.success('配置快照已导出');
@@ -145,7 +145,7 @@ async function runPrecheck() {
   prechecking.value = true;
   try {
     precheck.value = await requestClient.post<any>(
-      '/api/config.kuboard.cn/v4/backup',
+      '/api/config.kubuddy.cn/v4/backup',
       {
         snapshot: snapshot.value,
         mode: 'merge',
@@ -168,7 +168,7 @@ async function runImport() {
   importing.value = true;
   try {
     imported.value = await requestClient.post<any>(
-      '/api/config.kuboard.cn/v4/backup',
+      '/api/config.kubuddy.cn/v4/backup',
       {
         snapshot: snapshot.value,
         mode: 'merge',

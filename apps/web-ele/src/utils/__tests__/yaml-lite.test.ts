@@ -9,8 +9,8 @@ import { parseSnapshotText, toYaml } from '../yaml-lite';
  */
 describe('parseSnapshotText', () => {
   const snap = {
-    apiVersion: 'config.kuboard.cn/v1',
-    kind: 'KuboardConfigSnapshot',
+    apiVersion: 'config.kubuddy.cn/v1',
+    kind: 'KubuddyConfigSnapshot',
     metadata: { createTime: '2026-12-12T10:00:00Z', sections: ['users'] },
     spec: { users: [{ metadata: { name: 'admin' }, spec: { enabled: true } }] },
   };

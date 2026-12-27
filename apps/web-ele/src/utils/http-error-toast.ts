@@ -14,7 +14,7 @@
  *        你的账号没有执行此操作的权限。需要{作用域}{apiGroup}/{resource} {动词}权限
  *        {等价注}，请联系管理员在「认证管理 → 角色」中为你的角色添加。
  *        · 作用域（`jxe`）：
- *            scopeType==='kuboard' ⇒ 「Kuboard 作用域的 」（复刻品牌口径 ⇒
+ *            scopeType==='kubuddy' ⇒ 「Kubuddy 作用域的 」（复刻品牌口径 ⇒
  *              「KuBuddy 作用域的 」，见 pkg/middleware/permission_deny.go 头注）；
  *            'namespace' ⇒ 集群「{集群名}」/ 名称空间「{ns}」的（无集群名：「名称空间的」）;
  *            'cluster'   ⇒ 集群「{集群名}」的（无集群名：「集群作用域的」）；
@@ -88,7 +88,7 @@ function groupResource(req: { apiGroup?: string; resource?: string }): string {
 
 /** 原版 `jxe(e)`：作用域短语。 */
 function scopePhrase(req: RequiredPermission): string {
-  if (req.scopeType === 'kuboard') return 'KuBuddy 作用域的 ';
+  if (req.scopeType === 'kubuddy') return 'KuBuddy 作用域的 ';
   const cluster = req.cluster ? clusterNameOf(req.cluster) : '';
   if (req.scopeType === 'namespace') {
     const ns = req.namespace ? `名称空间「${req.namespace}」` : '名称空间的';

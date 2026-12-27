@@ -9,7 +9,7 @@
  *   · category ∈ owner/selector/reference/rbac/gateway/storage/config/webhook
  *     （默认启用前 7 类，webhook 不默认启用）
  *
- * 规则源自旧前端 kuboard-web 的 views/k8s/resourceMap/relations.ts
+ * 规则源自旧前端 kubuddy-web 的 views/k8s/resourceMap/relations.ts
  * （由原版前端产物自动生成），此处按 vben 工程规范重排格式并补上可读注释。
  */
 

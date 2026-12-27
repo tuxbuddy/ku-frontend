@@ -1,19 +1,4 @@
-/**
- * 集群监控取数（对齐原版 metrics-server-controller-CJMjB2QQ.js + MetricsPanel 内的 q 对象）。
- *
- * 路由前缀取自后端 canonical 路由
- * （/Users/zhangyi/kuboard/kubuddy-service/router/routes.golden.txt:51,56）：
- *   GET /api/cluster.kuboard.cn/v4/cluster-cache/metrics-server/nodes
- *   GET .../metrics-server/pods
- *   GET .../metrics-server/dashboard
- *   GET .../prometheus/location
- *   GET .../prometheus/query-range
- * （kubuddy.cn 是后端 alias 中间件映射的别名域，canonical 仍是 kuboard.cn。）
- *
- * 后端失败时**仍是 HTTP 200**，错误装在 data.errorCode 里
- * （MS_NOT_FOUND / MS_FORBIDDEN / MS_QUERY_ERROR / PROM_NOT_FOUND / PROM_UNREACHABLE /
- * PROM_QUERY_ERROR）⇒ 调用方必须自己判 errorCode，不能只 try/catch。
- */
+/** 集群监控由 KuBuddy 转发到 Metrics Server 或 Prometheus。 */
 import type {
   MetricsMetric,
   MetricsSample,
@@ -23,7 +8,7 @@ import type {
 import { requestClient } from '#/api/request';
 import { parseCPU, parseMemory } from '#/utils/quantity';
 
-const BASE = '/api/cluster.kuboard.cn/v4/cluster-cache';
+const BASE = '/api/cluster.kubuddy.cn/v4/cluster-cache';
 
 /** 后端错误体（HTTP 200 + data.errorCode）。 */
 export interface MetricsErrorPayload {

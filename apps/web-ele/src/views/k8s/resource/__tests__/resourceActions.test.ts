@@ -119,7 +119,7 @@ describe('同名对象与行内操作', () => {
         expect.objectContaining({
           metadata: {
             annotations: {
-              'k8s.kuboard.cn/copied-from': `${id}/default/Deployment/demo`,
+              'k8s.kubuddy.cn/copied-from': `${id}/default/Deployment/demo`,
             },
             name: 'demo-copy',
             namespace: 'default',

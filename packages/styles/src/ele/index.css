@@ -1,8 +1,8 @@
 /*
- * ── 与原版 Kuboard v4.3.7.1 对齐的全局基线 ────────────────────────────────
+ * ── 与原版 Kubuddy v4.3.7.1 对齐的全局基线 ────────────────────────────────
  *
  * 取数依据（2026-12-04 实测，非推测）：
- *   ① 原版全局 chunk `assets/css/index-BE1sUuAM.css` 里带着 Kuboard 自己的
+ *   ① 原版全局 chunk `assets/css/index-BE1sUuAM.css` 里带着 Kubuddy 自己的
  *      EP 覆盖规则，EP 2.14 的 theme-chalk 里没有对应声明；
  *   ② 两侧 DOM 的 getComputedStyle 对拍（同一选择器、同一元素）。
  *
@@ -103,7 +103,7 @@ html .el-loading-mask {
  * 原版有 48 条直接以 .el- 开头、引用 --kb-* 的规则，绝大多数是配色/主题
  * （--kb-color-* 与 dark 调色板、表头底色、tag 前景色）；复刻已有自己的调色板并经
  * useElementPlusDesignTokens 映射进 EP 变量，移植那部分会打架 ⇒ 不移植。
- * 这里只移植两侧实测有差的度量规则（合成结构同法对量，见 kuboard-web/tools/_kb_geom.mjs）：
+ * 这里只移植两侧实测有差的度量规则（合成结构同法对量，见 kubuddy-web/tools/_kb_geom.mjs）：
  *   small 表头 25→36 / small 行 26→36 / small 行字号 12→13 / large 表头 44→48
  *   small 控件最小高 24→28 / large 控件最小高 40→36 / .el-empty 内边距 40→32
  * 数值与原版逐字一致。明确不移植 .el-main{height:100%;overflow:hidden;padding:16px 20px}

@@ -102,7 +102,7 @@ describe('logRequestOutcome —— 集群代理失败的静默口径', () => {
   it('目标集群拒绝文案只在 403 时豁免（同样文案配 500 仍记 error）', () => {
     logRequestOutcome(
       outcome(
-        '/api/cluster.kuboard.cn/v4/cluster-cache/direct',
+        '/api/cluster.kubuddy.cn/v4/cluster-cache/direct',
         500,
         '无权限访问集群 c1 的资源 x',
       ),

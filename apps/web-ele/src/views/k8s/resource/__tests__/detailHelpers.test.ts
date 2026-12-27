@@ -19,7 +19,7 @@ import {
 } from '../detailHelpers';
 
 /**
- * 详情页判据 —— 用例直接来自原版前端 bundle（kuboard v4.3.7.1，
+ * 详情页判据 —— 用例直接来自原版前端 bundle（kubuddy v4.3.7.1，
  * `K8sPageFormView-CPmXjxrf.js`）与语言包（`index-BKoGh5c-.js`）的实证：
  *
  *  · 页签集合 `["detail","yaml","relation"]`，URL 参数名 `kb-tab-name`；
@@ -304,9 +304,9 @@ describe('ownerRefs / kindToResource / ownerDetailRoute · 归属链接', () => 
     expect(
       ownerApiPath(
         { apiVersion: 'apps/v1', kind: 'ReplicaSet', name: 'rs-1', uid: 'u' },
-        'kuboard',
+        'kubuddy',
       ),
-    ).toBe('/apis/apps/v1/namespaces/kuboard/replicasets/rs-1');
+    ).toBe('/apis/apps/v1/namespaces/kubuddy/replicasets/rs-1');
     expect(
       ownerApiPath({ apiVersion: 'v1', kind: 'Pod', name: 'p', uid: 'u' }, ''),
     ).toBe('/api/v1/pods/p');

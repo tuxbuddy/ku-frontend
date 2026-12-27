@@ -40,7 +40,7 @@ const formRef = ref<any>();
 
 const form = reactive<any>({
   metadata: { name: '', uid: '' },
-  spec: { description: '', scopeType: 'kuboard' },
+  spec: { description: '', scopeType: 'kubuddy' },
   meta: { createTime: '', updateTime: '' },
 });
 
@@ -60,7 +60,7 @@ watch(visible, async (open) => {
   formRef.value?.clearValidate?.();
   if (!props.uid) {
     form.metadata = { name: '', uid: '' };
-    form.spec = { description: '', scopeType: 'kuboard' };
+    form.spec = { description: '', scopeType: 'kubuddy' };
     form.meta = { createTime: '', updateTime: '' };
     return;
   }
@@ -74,7 +74,7 @@ watch(visible, async (open) => {
     };
     form.spec = {
       description: detail?.spec?.description ?? '',
-      scopeType: detail?.spec?.scopeType ?? 'kuboard',
+      scopeType: detail?.spec?.scopeType ?? 'kubuddy',
     };
     form.meta = {
       createTime: detail?.metadata?.createTime ?? '',
@@ -101,7 +101,7 @@ async function submit() {
   submitting.value = true;
   try {
     const body = {
-      apiVersion: 'auth.kuboard.cn/v4',
+      apiVersion: 'auth.kubuddy.cn/v4',
       kind: 'Role',
       metadata: { ...form.metadata },
       spec: {
@@ -173,7 +173,7 @@ async function submit() {
       </el-form-item>
       <el-form-item label="作用域类型" prop="spec.scopeType">
         <el-select v-model="form.spec.scopeType" style="width: 220px">
-          <el-option label="KuBuddy" value="kuboard" />
+          <el-option label="KuBuddy" value="kubuddy" />
           <el-option label="集群" value="cluster" />
         </el-select>
       </el-form-item>

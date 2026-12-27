@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * KuBuddy 首页 / 集群总览（逐结构对齐原版 Kuboard v4.3.7.1 的 home/index）。
+ * KuBuddy 首页 / 集群总览（逐结构对齐原版 Kubuddy v4.3.7.1 的 home/index）。
  *
  * 原版结构（assets/js/index-BvW7psOp.js）：
  *
@@ -161,7 +161,7 @@ let sampleTimer: ReturnType<typeof setInterval> | undefined;
  * 可访问集群。
  *
  * 原版口径：授权规则里 scopeType ∈ {cluster, namespace} 且 scopeCluster 为 '*'
- * 或命中该集群 id；scopeType='kuboard' 的规则不算集群授权。
+ * 或命中该集群 id；scopeType='kubuddy' 的规则不算集群授权。
  */
 const accessibleClusters = computed<ClusterBrief[]>(() => {
   const rules = (menuStore.accessRules ?? []) as Array<{
@@ -171,7 +171,7 @@ const accessibleClusters = computed<ClusterBrief[]>(() => {
   let wildcard = false;
   const allowed = new Set<string>();
   for (const r of rules) {
-    if (r.scopeType === 'kuboard') continue;
+    if (r.scopeType === 'kubuddy') continue;
     if (r.scopeType !== 'cluster' && r.scopeType !== 'namespace') continue;
     if (!r.scopeCluster) continue;
     if (r.scopeCluster === '*') wildcard = true;

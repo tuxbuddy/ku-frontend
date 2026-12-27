@@ -97,7 +97,7 @@ export function sourceMeta(
 /* ------------------------------------------------------------------ *
  * 「未缓存」判定的真口径：cluster-cache/cache-status（按 Kind 逐个）
  *
- * 2026-12-10 在 demo.kuboard.cn（v4.3.7.2）实测取到的上游行为：
+ * 2026-12-10 在 demo.kubuddy.cn（v4.3.7.2）实测取到的上游行为：
  *   GET cache-status?apiGroup=&resource=pods
  *     ⇒ { items: [ { clusterId: '1ud3RKl8LG8', healthStatus: 'ready', … } ] }
  *   GET cache-status?apiGroup=apps&resource=replicasets

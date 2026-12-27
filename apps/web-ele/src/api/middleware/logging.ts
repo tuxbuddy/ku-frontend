@@ -49,7 +49,7 @@ function responseBodyMessage(error: unknown): string {
  * 前端已按「无权限」分类并降级（禁用该数据源），页面本身是好的。
  *
  * 判据用**响应体文案**而不是路径：路径判据会把同族的
- * `/api/cluster.kuboard.cn/v4/cluster-cache/**` 全部吞掉（那里面混着真正的后端故障），
+ * `/api/cluster.kubuddy.cn/v4/cluster-cache/**` 全部吞掉（那里面混着真正的后端故障），
  * 文案判据只认「目标集群拒绝」这一种，不会误伤。
  */
 function isTargetClusterDenial(status: number, error: unknown): boolean {

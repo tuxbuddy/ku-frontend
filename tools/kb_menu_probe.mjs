@@ -38,9 +38,9 @@ await page.waitForTimeout(2000);
 const api = await page.evaluate(async () => {
   const out = {};
   for (const p of [
-    '/api/menu.kuboard.cn/v4/menus',
     '/api/menu.kubuddy.cn/v4/menus',
-    '/api/auth.kuboard.cn/v4/menus',
+    '/api/menu.kubuddy.cn/v4/menus',
+    '/api/auth.kubuddy.cn/v4/menus',
   ]) {
     try {
       const r = await fetch(p);

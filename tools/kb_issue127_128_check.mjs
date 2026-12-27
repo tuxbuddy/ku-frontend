@@ -82,7 +82,7 @@ page.on('request', (r) => {
 });
 
 async function apiToken() {
-  const res = await page.request.post(BASE + '/api/login.kuboard.cn/v4/login', {
+  const res = await page.request.post(BASE + '/api/login.kubuddy.cn/v4/login', {
     data: {
       username: creds.KUBUDDY_ADMIN_USER,
       password: Buffer.from(creds.KUBUDDY_ADMIN_PASSWORD, 'utf8').toString(
@@ -182,7 +182,7 @@ let createdBindingUid = '';
   await page.waitForTimeout(1500);
 
   const before = await apiGet(
-    '/api/auth.kuboard.cn/v4/group-role?groupUid=' +
+    '/api/auth.kubuddy.cn/v4/group-role?groupUid=' +
       GROUP_UID +
       '&pageSize=100',
     token,
@@ -272,7 +272,7 @@ let createdBindingUid = '';
 
   // 表里应多出一行
   const after = await apiGet(
-    '/api/auth.kuboard.cn/v4/group-role?groupUid=' +
+    '/api/auth.kubuddy.cn/v4/group-role?groupUid=' +
       GROUP_UID +
       '&pageSize=100',
     token,
@@ -313,7 +313,7 @@ let createdBindingUid = '';
   // 清理：删掉测试行
   if (createdBindingUid) {
     const del = await page.request.delete(
-      BASE + '/api/auth.kuboard.cn/v4/group-role?uid=' + createdBindingUid,
+      BASE + '/api/auth.kubuddy.cn/v4/group-role?uid=' + createdBindingUid,
       { headers: { Authorization: 'Bearer ' + token } },
     );
     note(
@@ -321,7 +321,7 @@ let createdBindingUid = '';
       'HTTP ' + del.status() + ' uid=' + createdBindingUid,
     );
     const final = await apiGet(
-      '/api/auth.kuboard.cn/v4/group-role?groupUid=' +
+      '/api/auth.kubuddy.cn/v4/group-role?groupUid=' +
         GROUP_UID +
         '&pageSize=100',
       token,
@@ -393,7 +393,7 @@ let createdBindingUid = '';
 
   // 标签对话框：候选键值对应与 list-nodes 返回逐项对账
   const nodesResp = await apiGet(
-    '/api/k8s.kuboard.cn/v4/list-nodes?clusterId=' +
+    '/api/k8s.kubuddy.cn/v4/list-nodes?clusterId=' +
       CLUSTER_UID +
       '&namespace=default&resource=replicasets&resourceName=kb-issue127-probe',
     token,

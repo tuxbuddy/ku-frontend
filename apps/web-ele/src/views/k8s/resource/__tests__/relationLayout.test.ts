@@ -25,8 +25,8 @@ function must<T>(value: T | undefined, what: string): T {
 /**
  * 金标准：原版 `RelationGraphCanvas` 线上实测坐标。
  *
- * 采集口径（2026-12-06）：http://kb-orig…/k8s/a2os0vi1dzwg/api/v1/namespaces/kuboard/
- * pods/kuboard-go-857ffbb5c9-twgqm?kb-tab-name=relation，节点 220×76，深度 2，
+ * 采集口径（2026-12-06）：http://kb-orig…/k8s/a2os0vi1dzwg/api/v1/namespaces/kubuddy/
+ * pods/kubuddy-go-857ffbb5c9-twgqm?kb-tab-name=relation，节点 220×76，深度 2，
  * 从 `.vue-flow__node` 的 `style.transform: translate(Xpx, Ypx)` 读的**布局坐标**
  * （不是屏幕坐标，viewport 缩放不影响它）。
  */
@@ -36,11 +36,11 @@ function node(id: string, kind: string, name: string): GraphNode {
     clusterId: 'c1',
     id,
     kind,
-    kubeObject: { kind, metadata: { name, namespace: 'kuboard', uid: id } },
+    kubeObject: { kind, metadata: { name, namespace: 'kubuddy', uid: id } },
     label: name,
-    namespace: 'kuboard',
+    namespace: 'kubuddy',
     sourceId: kind.toLowerCase(),
-    subtitle: `${kind} / kuboard`,
+    subtitle: `${kind} / kubuddy`,
     weight: 500,
   } as GraphNode;
 }
@@ -57,13 +57,13 @@ function edge(source: string, target: string): GraphEdge {
 
 /** 原版的 7 个节点，**顺序即原版返回顺序**（列内顺序由它决定）。 */
 const ORIGINAL_NODES = [
-  node('pod', 'Pod', 'kuboard-go-857ffbb5c9-twgqm'),
-  node('rs', 'ReplicaSet', 'kuboard-go-857ffbb5c9'),
-  node('dep', 'Deployment', 'kuboard-go'),
-  node('svc', 'Service', 'kuboard'),
-  node('eps', 'EndpointSlice', 'kuboard-v4m7p'),
+  node('pod', 'Pod', 'kubuddy-go-857ffbb5c9-twgqm'),
+  node('rs', 'ReplicaSet', 'kubuddy-go-857ffbb5c9'),
+  node('dep', 'Deployment', 'kubuddy-go'),
+  node('svc', 'Service', 'kubuddy'),
+  node('eps', 'EndpointSlice', 'kubuddy-v4m7p'),
   node('sa', 'ServiceAccount', 'default'),
-  node('pvc', 'PersistentVolumeClaim', 'kuboard-app'),
+  node('pvc', 'PersistentVolumeClaim', 'kubuddy-app'),
 ];
 
 /** 跳数：pod 0；rs/svc/sa/pvc 1；dep（经 rs）、eps（经 svc）2。 */

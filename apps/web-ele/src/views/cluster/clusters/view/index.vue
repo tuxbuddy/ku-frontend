@@ -3,7 +3,7 @@
  * 集群详情（结构对齐原版 v4.3.7.1 /cluster/clusters/:uid）。
  *
  * 版式：标题「Kubernetes 集群详情」+ 集群名 + 编辑 / 自动刷新；
- * 五个 tab：基本信息 / 同步状态 / 证书 / Kuboard 套件 / 扩展（集群级别）。
+ * 五个 tab：基本信息 / 同步状态 / 证书 / Kubuddy 套件 / 扩展（集群级别）。
  * 基本信息里的 NodePort 端口范围可原地编辑（写回 spec.serviceNodePortRange）。
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
@@ -339,7 +339,7 @@ onUnmounted(() => {
           <el-button
             link
             type="primary"
-            @click="router.push('/cluster/kuboard-addon/market')"
+            @click="router.push('/cluster/kubuddy-addon/market')"
           >
             前往套件市场
           </el-button>

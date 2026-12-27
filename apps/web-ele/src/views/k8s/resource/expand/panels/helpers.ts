@@ -1,7 +1,7 @@
 /**
  * 行展开面板的**纯函数层** —— 19 类面板共用的取值 / 归一 / 格式化逻辑。
  *
- * 口径逐字照抄原版 kuboard v4.3.7.1 前端 bundle（chunk 见 /tmp/kb20/expand-spec.md 附录 A）：
+ * 口径逐字照抄原版 kubuddy v4.3.7.1 前端 bundle（chunk 见 /tmp/kb20/expand-spec.md 附录 A）：
  *   · ConfigMap 大小        ← ConfigMapExpandedRow-gtTpN9U_.js 的 `T()`
  *   · Secret 长度           ← SecretPreviewRow-CH590_lW.js 的 `S()`
  *   · Job 时长              ← JobExpandedRow-D3qH2L2z.js 的 `pe()` / `ue()`

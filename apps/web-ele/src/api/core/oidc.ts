@@ -2,26 +2,7 @@ import { listUsers } from '#/api/core/auth';
 import { requestClient } from '#/api/request';
 import { OIDC_LOGIN_URL_DEFAULT } from '#/constants/oidc';
 
-/**
- * OIDC 单点登录（对齐上游 Kuboard v4.3.7.1 auth/oidc 模块）。
- *
- * 上游真相源：
- *   - cn/kuboard/auth/oidc/OidcLoginController.java:82-226
- *     （login-start / callback / finish / logout 四条）；
- *   - cn/kuboard/auth/UserController.java:81-85（prebind-oidc）；
- *   - cn/kuboard/auth/model/KuboardOidcPrebindRequest.java
- *     （email 必填 / ≤180 / @Email；fullName 可选 / ≤120）；
- *   - 原版 SPA bundle：LoginForm-Cj97bi5r.js（登录表单的 OIDC 入口）、
- *     index-DtXdn2mk.js（落地页 /login/oidc-callback 读 #token=）。
- *
- * ⚠️ 域名段用 **kuboard.cn**（与本前端其它模块惯用的 kubuddy.cn 不同）：
- *   1. 上游把 IdP 的 redirect_uri 硬编码成
- *      `<frontendOrigin>/api/anonymous.kuboard.cn/v4/oidc/callback`
- *      （OidcLoginController.java:94）⇒ 整条 OIDC 链必须同段；
- *   2. 原版实例**只注册 kuboard.cn**：实测 19080 的
- *      `/api/anonymous.kubuddy.cn/v4/login-config` 落进鉴权兜底返 401，
- *      而 kuboard.cn 版返 200 ⇒ 用 kubuddy.cn 会与上游不一致。
- */
+/** OIDC 登录、回调和背通道登出使用匿名 API。终止已登录会话需要登录令牌。 */
 
 /**
  * 登录配置（对应上游 anonymous/login-config 的 data）。
@@ -57,7 +38,7 @@ export interface LoginConfig {
   allowMultipleLogins?: boolean;
   /** OIDC 按钮上的展示名（上游默认 "OIDC"）。 */
   oidcDisplayName?: string;
-  /** OIDC 登录入口 URL（上游默认 "/api/anonymous.kuboard.cn/v4/oidc/login-start"）。 */
+  /** OIDC 登录入口 URL（上游默认 "/api/anonymous.kubuddy.cn/v4/oidc/login-start"）。 */
   oidcLoginUrl?: string;
   /** 是否启用静默续期。 */
   oidcSilentRefreshEnabled?: boolean;
@@ -75,7 +56,7 @@ export interface OidcLogoutResult {
   jti?: string;
 }
 
-/** OIDC 预绑定请求体（对应上游 KuboardOidcPrebindRequest）。 */
+/** OIDC 预绑定请求体（对应上游 KubuddyOidcPrebindRequest）。 */
 export interface OidcPrebindRequest {
   /** 用户 email（必填；后端 trim + lower-case 归一化）。 */
   email: string;
@@ -84,14 +65,14 @@ export interface OidcPrebindRequest {
 }
 
 /**
- * 登录配置（GET /api/anonymous.kuboard.cn/v4/login-config）。
+ * 登录配置（GET /api/anonymous.kubuddy.cn/v4/login-config）。
  *
  * 上游匿名可读；未配置 OIDC 时响应里**没有** oidcDisplayName / oidcLoginUrl
  * （原版 AnonymousController.getLoginConfig 只在 enableOidc 时输出这两项）。
  */
 export function getLoginConfig() {
   return requestClient.get<LoginConfig>(
-    '/api/anonymous.kuboard.cn/v4/login-config',
+    '/api/anonymous.kubuddy.cn/v4/login-config',
   );
 }
 
@@ -115,41 +96,41 @@ export function oidcLoginStartUrl(origin: string, loginUrl?: string) {
 }
 
 /**
- * OIDC 静默续期（POST /api/auth.kuboard.cn/v4/oidc/silent-refresh，需 JWT）。
+ * OIDC 静默续期（POST /api/auth.kubuddy.cn/v4/oidc/silent-refresh，需 JWT）。
  *
  * 上游语义：能续期才返回新令牌；**不能续期时 data 为 null 且不报错**
  * （实测 19080：200 {"code":200,"timestamp":"..."}，整个 data 键缺席）。
  */
 export function oidcSilentRefresh() {
   return requestClient.post<null | { accessToken?: string }>(
-    '/api/auth.kuboard.cn/v4/oidc/silent-refresh',
+    '/api/auth.kubuddy.cn/v4/oidc/silent-refresh',
   );
 }
 
 /**
- * OIDC 登出（POST /api/auth.kuboard.cn/v4/oidc/logout，需 JWT）。
+ * OIDC 登出（POST /api/auth.kubuddy.cn/v4/oidc/logout，需 JWT）。
  *
  * 上游语义：删除 OIDC 会话行并返回 IdP 登出 URL（拼不出来时该字段缺席）。
  */
 export function oidcLogout() {
   return requestClient.post<OidcLogoutResult>(
-    '/api/auth.kuboard.cn/v4/oidc/logout',
+    '/api/auth.kubuddy.cn/v4/oidc/logout',
   );
 }
 
 /**
- * 预创建 OIDC 占位用户（POST /api/auth.kuboard.cn/v4/users/prebind-oidc）。
+ * 预创建 OIDC 占位用户（POST /api/auth.kubuddy.cn/v4/users/prebind-oidc）。
  *
- * ⚠️ **请求体是扁平的 `{email, fullName}`**，不是 `{kuboardOidcPrebindRequest:{...}}`。
+ * ⚠️ **请求体是扁平的 `{email, fullName}`**，不是 `{kubuddyOidcPrebindRequest:{...}}`。
  *
  * 上游生成式 SDK（PrebindOidcUserDialog）发的是**包裹式**
- * （`prebindOidcUser({kuboardOidcPrebindRequest:{email,fullName}})`），但上游后端
- * `@RequestBody KuboardOidcPrebindRequest` 是**扁平**绑定 ⇒ 包裹式会被 Spring 判成
+ * （`prebindOidcUser({kubuddyOidcPrebindRequest:{email,fullName}})`），但上游后端
+ * `@RequestBody KubuddyOidcPrebindRequest` 是**扁平**绑定 ⇒ 包裹式会被 Spring 判成
  * 「Invalid request content.」（实测两侧一致：19080/19090 都返 400 ProblemDetail）。
  * ⇒ 上游那个「预创建」按钮**在原版上是坏的**；复刻端必须发扁平体才真正可用。
  */
 export function prebindOidcUser(data: OidcPrebindRequest) {
-  return requestClient.post('/api/auth.kuboard.cn/v4/users/prebind-oidc', data);
+  return requestClient.post('/api/auth.kubuddy.cn/v4/users/prebind-oidc', data);
 }
 
 /**
@@ -179,9 +160,9 @@ export async function findOidcUserByEmail(email: string) {
   return target ?? null;
 }
 
-/** OIDC finish 的响应（对齐后端 `KuboardLoginResponse` 的三个字段）。 */
+/** OIDC finish 的响应（对齐后端 `KubuddyLoginResponse` 的三个字段）。 */
 export interface OidcFinishResult {
-  /** 签发的 Kuboard 访问令牌。 */
+  /** 签发的 Kubuddy 访问令牌。 */
   accessToken?: string;
   /** 令牌 id（复刻侧恒为空串，保持字段存在以对齐形态）。 */
   tokenId?: string;
@@ -190,7 +171,7 @@ export interface OidcFinishResult {
 }
 
 /**
- * SPA 侧完成 OIDC 登录（POST /api/anonymous.kuboard.cn/v4/oidc/finish）。
+ * SPA 侧完成 OIDC 登录（POST /api/anonymous.kubuddy.cn/v4/oidc/finish）。
  *
  * 与 `/oidc/callback` 的分工（上游 OidcLoginController）：
  *   - `callback`：IdP 的 redirect_uri 指向**后端**时用 —— 后端 302 到
@@ -203,7 +184,7 @@ export interface OidcFinishResult {
  */
 export function oidcFinish(params: { code: string; state: string }) {
   return requestClient.post<OidcFinishResult>(
-    '/api/anonymous.kuboard.cn/v4/oidc/finish',
+    '/api/anonymous.kubuddy.cn/v4/oidc/finish',
     undefined,
     { params },
   );

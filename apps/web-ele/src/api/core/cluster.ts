@@ -240,7 +240,7 @@ export function getNodeSummary(params: {
   includeNodes?: boolean;
 }) {
   return requestClient.get<NodeSummary>(
-    '/api/cluster.kuboard.cn/v4/cluster-cache/node-summary',
+    '/api/cluster.kubuddy.cn/v4/cluster-cache/node-summary',
     { params },
   );
 }
@@ -255,7 +255,7 @@ export function getLabelKeys(params: {
   resource?: string;
 }) {
   return requestClient.get<{ keys?: string[] }>(
-    '/api/cluster.kuboard.cn/v4/cluster-cache/label-keys',
+    '/api/cluster.kubuddy.cn/v4/cluster-cache/label-keys',
     { params },
   );
 }
@@ -263,6 +263,6 @@ export function getLabelKeys(params: {
 /** 重启集群全量同步（POST .../cluster/{uid}/restart-full-sync）。 */
 export function restartFullSync(uid: string) {
   return requestClient.post<any>(
-    `/api/cluster.kuboard.cn/v4/cluster/${encodeURIComponent(uid)}/restart-full-sync`,
+    `/api/cluster.kubuddy.cn/v4/cluster/${encodeURIComponent(uid)}/restart-full-sync`,
   );
 }

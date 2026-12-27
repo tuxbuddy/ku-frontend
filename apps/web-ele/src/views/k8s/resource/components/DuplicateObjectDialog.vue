@@ -12,7 +12,7 @@ import { stringify } from 'yaml';
  *        的 集群 / 名称空间 / 名称（名称是**筛选式 select**，选项来自该资源的对象列表）
  *     ② 目标   —— 同上三字段，名称是**输入框**
  *   下面一个 el-checkbox（默认勾选）`记录复制来源注解` +
- *   说明 `写入 k8s.kuboard.cn/copied-from，便于溯源与审计（可在 YAML 预览中删除）` +
+ *   说明 `写入 k8s.kubuddy.cn/copied-from，便于溯源与审计（可在 YAML 预览中删除）` +
  *   结尾说明 `下一步会打开 YAML 预览，确认后才真正创建对象`
  *   页脚：`取消` / `下一步（预览 YAML）`（未选完时 disabled）
  *
@@ -355,7 +355,7 @@ function next() {
       <div class="dup__options">
         <el-checkbox v-model="annotateSource">记录复制来源注解</el-checkbox>
         <div class="dup__hint">
-          写入 k8s.kuboard.cn/copied-from，便于溯源与审计（可在 YAML
+          写入 k8s.kubuddy.cn/copied-from，便于溯源与审计（可在 YAML
           预览中删除）
         </div>
         <div class="dup__hint">

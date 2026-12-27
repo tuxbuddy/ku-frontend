@@ -266,13 +266,13 @@ export const CONFIG_FIELD_SPECS: Record<string, FieldSpec[]> = {
       key: 'oidcIssuerUri',
       label: '后端 Issuer URI',
       kind: 'text',
-      placeholder: 'http://keycloak:8080/realms/kuboard',
+      placeholder: 'http://keycloak:8080/realms/kubuddy',
     },
     {
       key: 'oidcIssuerExternalUri',
       label: '浏览器 Issuer URI',
       kind: 'text',
-      placeholder: 'https://sso.example.com/realms/kuboard',
+      placeholder: 'https://sso.example.com/realms/kubuddy',
     },
     {
       // 后端 ConfigLogin.OidcAllowedOrigins 是 []string（config_login.go:60）：
@@ -280,7 +280,7 @@ export const CONFIG_FIELD_SPECS: Record<string, FieldSpec[]> = {
       key: 'oidcAllowedOrigins',
       label: '前端 Origin 白名单',
       kind: 'string-list',
-      placeholder: '每行一个 Origin，如 https://kuboard.example.com',
+      placeholder: '每行一个 Origin，如 https://kubuddy.example.com',
     },
     { key: 'oidcClientId', label: 'Client ID', kind: 'text' },
     { key: 'oidcClientSecret', label: 'Client Secret', kind: 'text' },

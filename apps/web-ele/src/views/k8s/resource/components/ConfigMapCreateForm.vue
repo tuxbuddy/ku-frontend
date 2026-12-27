@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * 配置字典「从表单创建」页 —— 对齐原版 Kuboard v4.3.7.1。
+ * 配置字典「从表单创建」页 —— 对齐原版 Kubuddy v4.3.7.1。
  *
  *   创建页 URL  /k8s/{clusterId}/api/v1/namespaces/{namespace}/configmaps
  *   页签        基本信息 / 条目模式 / 标签页模式

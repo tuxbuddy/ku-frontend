@@ -102,8 +102,8 @@ async function submit() {
   submitting.value = true;
   try {
     const body = {
-      apiVersion: 'auth.kuboard.cn/v4',
-      kind: 'KuboardGroup',
+      apiVersion: 'auth.kubuddy.cn/v4',
+      kind: 'KubuddyGroup',
       metadata: { ...form.metadata },
       spec: { description: form.spec.description ?? '' },
       status: { status: form.status.status },

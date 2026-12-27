@@ -12,10 +12,10 @@
  *     \`/[a-zA-Z][a-zA-Z0-9-_.][a-zA-Z0-9]+$/\`，**编辑态禁用**）/ 姓名（必填）/
  *     邮箱（必填 + 邮箱格式）/ 失效日期（必填）/ 仅编辑态：用户状态开关 ＋
  *     最近登录时间、密码尝试时间、尝试次数、创建时间、更新时间；
- *   - 提交体就是整条 \`KuboardUser\`（生成式 SDK 的 \`{kuboardUser}\` 包装由 façade 拆掉）。
+ *   - 提交体就是整条 \`KubuddyUser\`（生成式 SDK 的 \`{kubuddyUser}\` 包装由 façade 拆掉）。
  *
  * 后端契约：
- *   - \`POST /users\` ⇒ 返回新 uid；\`spec.password\` 不传则用默认口令 \`Kuboard123\`；
+ *   - 新建本地用户后，管理员可在详情页为其设置初始密码。
  *   - \`PUT /users/{uid}\` ⇒ 必须带 \`metadata.resourceVersion\`（缺了 500「空版本号」），
  *     且只写非 null 字段 ⇒ 没带的列保持原值；
  *   - 系统内置用户（uid 以 \`000000\` 开头）不接受状态与有效期修改（后端会忽略）。
@@ -87,7 +87,7 @@ const rules = {
 async function hydrate() {
   if (props.isAdd) {
     form.metadata = { name: '', uid: '' };
-    // ⚠️ `spec.source` 必须带上：后端 `KuboardUserSpec` 的 4 个 @NotNull 是
+    // ⚠️ `spec.source` 必须带上：后端 `KubuddyUserSpec` 的 4 个 @NotNull 是
     // fullName / email / **source** / userExpiryDate（`auth.go` 的
     // `authUserSpecNotNullFields`）⇒ 漏了 source 会被 400
     // ProblemDetail「Invalid request content.」（本轮 43 实测踩到）。
@@ -138,7 +138,7 @@ async function submit() {
   try {
     const expiry = form.spec.userExpiryDate;
     const body: any = {
-      apiVersion: 'auth.kuboard.cn/v4',
+      apiVersion: 'auth.kubuddy.cn/v4',
       kind: 'User',
       metadata: { ...form.metadata },
       spec: {

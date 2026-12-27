@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { KuboardProxyDiscovery, ProxyMethod } from '#/api/core/k8s-proxy';
+import type { KubuddyProxyDiscovery, ProxyMethod } from '#/api/core/k8s-proxy';
 
 import { computed, ref, watch } from 'vue';
 
 /**
- * KuboardProxy 端口代理对话框。
+ * KubuddyProxy 端口代理对话框。
  *
  * 覆盖上游 6 条端点：
  *   GET …/proxy-discover/{port}  （取签名与代理配置）
  *   GET/POST/PUT/PATCH/DELETE …/{protocol}:{name}:{port}/proxy/{*path}
  *
- * 原版对应 chunk：KuboardProxy-4sR22e5z.js（对话框）、
- * kuboard-proxy-DP7Y9RI7.js（客户端 lib，负责 discover + 写 cookie）。
+ * 原版对应 chunk：KubuddyProxy-4sR22e5z.js（对话框）、
+ * kubuddy-proxy-DP7Y9RI7.js（客户端 lib，负责 discover + 写 cookie）。
  *
  * ⚠️ 为什么不直接 window.open 代理 URL：
  *   转发路由在命名空间级鉴权里读 auth context（Bearer 令牌），而浏览器
@@ -58,7 +58,7 @@ const loading = ref(false);
 const error = ref('');
 const ports = ref<{ label: string; value: number }[]>([]);
 const port = ref<null | number>(null);
-const discovery = ref<KuboardProxyDiscovery | null>(null);
+const discovery = ref<KubuddyProxyDiscovery | null>(null);
 const discovering = ref(false);
 
 const method = ref<ProxyMethod>('GET');

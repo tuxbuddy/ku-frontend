@@ -211,7 +211,7 @@ const FAQ_ITEMS = [
   },
   {
     cause:
-      '授权结果被缓存在 KuboardUserAuthority，默认有效期到下一次重新登录。',
+      '授权结果被缓存在 KubuddyUserAuthority，默认有效期到下一次重新登录。',
     fix: '在本页点「清理授权缓存」，当前用户的菜单与权限会立即重建。',
     symptom: '改了角色权限，用户侧没变化',
   },
@@ -390,7 +390,7 @@ async function onFindingFix(finding: DiagnosticsFinding) {
         ElMessage.info(
           result?.scope === 'shared'
             ? '本次清理已对所有实例生效（共享缓存）。'
-            : '本次清理只影响当前实例（本地缓存）。多副本部署请设置 KUBOARD_CACHE_PROVIDER=redis 以全实例生效。',
+            : '本次清理只影响当前实例（本地缓存）。多副本部署请设置 KUBUDDY_CACHE_PROVIDER=redis 以全实例生效。',
         );
       }
       await load();

@@ -9,7 +9,7 @@ const BASE = arg('base'),
 const EXE =
   '/Users/zhangyi/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
 const NS =
-  'alert-platform,argocd,argus,bianque,deepflow,deepflow-ingress-demo,default,ework,filecodebox,fuxi,iam,ingress-nginx,insights-catalog,jumpserver-system,kafka,kube-node-lease,kube-public,kube-system,kubesphere-controls-system,kubesphere-devops-system,kubesphere-devops-worker,kubesphere-system,kuboard,kylin-delivery-copilot,kylin-delivery-copilot-dev,kylin-insights,kynet-press,manage,monitoring,mysql,n8n-dev,n8n-prod,octopus,oekit-docs,open-telemetry,rainbow-bridge,rb-sidecar-20261101-01,rb-web-20261030-01,review-service,zeus';
+  'alert-platform,argocd,argus,bianque,deepflow,deepflow-ingress-demo,default,ework,filecodebox,fuxi,iam,ingress-nginx,insights-catalog,jumpserver-system,kafka,kube-node-lease,kube-public,kube-system,kubesphere-controls-system,kubesphere-devops-system,kubesphere-devops-worker,kubesphere-system,kubuddy,kylin-delivery-copilot,kylin-delivery-copilot-dev,kylin-insights,kynet-press,manage,monitoring,mysql,n8n-dev,n8n-prod,octopus,oekit-docs,open-telemetry,rainbow-bridge,rb-sidecar-20261101-01,rb-web-20261030-01,review-service,zeus';
 const SRC =
   'pods,deployments,statefulsets,daemonsets,replicasets,persistentvolumeclaims,services,ingresses,configmaps,secrets';
 const REL = 'owner,selector,reference,rbac,gateway,storage,config';

@@ -5,12 +5,12 @@ import { requestClient } from '#/api/request';
  *
  * ⚠️ 这条接口**不是 KuBuddy 响应信封**：响应体是 CSV 文件流
  *    （Content-Type: text/csv;charset=UTF-8），提示信息在响应头里
- *    （X-Kuboard-Exported-Rows / X-Kuboard-Truncated / X-Kuboard-Skipped-Scopes）。
+ *    （X-Kubuddy-Exported-Rows / X-Kubuddy-Truncated / X-Kubuddy-Skipped-Scopes）。
  *    ⇒ 必须走 responseReturn:'raw' + responseType:'blob'，
  *      否则统一响应拦截器会把这坨 CSV 当 JSON 信封拆（拆不出来 ⇒ 页面拿到 undefined）。
  */
 
-/** 导出列（对应 KuboardExportRequest.Column）。 */
+/** 导出列（对应 KubuddyExportRequest.Column）。 */
 export interface ExportColumn {
   /** 表头文案（按界面语言下发，服务端原样写进 CSV 首行）。 */
   header?: string;
@@ -18,7 +18,7 @@ export interface ExportColumn {
   key: string;
 }
 
-/** 导出筛选条件（对应 KuboardExportRequest.Filters，与列表请求同名同义）。 */
+/** 导出筛选条件（对应 KubuddyExportRequest.Filters，与列表请求同名同义）。 */
 export interface ExportFilters {
   createTimeEnd?: string;
   createTimeStart?: string;
@@ -29,7 +29,7 @@ export interface ExportFilters {
   taintSelector?: string;
 }
 
-/** 导出请求体（对应 KuboardExportRequest）。 */
+/** 导出请求体（对应 KubuddyExportRequest）。 */
 export interface ExportRequest {
   /** API 组（core 组为空串）。 */
   apiGroup: string;
@@ -59,15 +59,15 @@ export interface ExportRequest {
 export interface ExportCsvResult {
   /** CSV 文件内容。 */
   blob: Blob;
-  /** 实际导出行数（X-Kuboard-Exported-Rows）。 */
+  /** 实际导出行数（X-Kubuddy-Exported-Rows）。 */
   exportedRows: number;
   /** 服务端下发的文件名（Content-Disposition）。 */
   fileName: string;
-  /** 因无权限被跳过的 scope 数（X-Kuboard-Skipped-Scopes）。 */
+  /** 因无权限被跳过的 scope 数（X-Kubuddy-Skipped-Scopes）。 */
   skippedScopes: number;
-  /** 被跳过 scope 的明细（X-Kuboard-Skipped-Scopes-Detail，可空）。 */
+  /** 被跳过 scope 的明细（X-Kubuddy-Skipped-Scopes-Detail，可空）。 */
   skippedScopesDetail: string;
-  /** 是否因超限被截断（X-Kuboard-Truncated）。 */
+  /** 是否因超限被截断（X-Kubuddy-Truncated）。 */
   truncated: boolean;
 }
 
@@ -130,7 +130,7 @@ export async function exportClusterCacheCsv(
   let response: RawCsvResponse;
   try {
     response = (await requestClient.post(
-      '/api/cluster.kuboard.cn/v4/cluster-cache/export',
+      '/api/cluster.kubuddy.cn/v4/cluster-cache/export',
       body,
       { responseReturn: 'raw', responseType: 'blob' },
     )) as unknown as RawCsvResponse;
@@ -155,9 +155,9 @@ export async function exportClusterCacheCsv(
   }
 
   const headers = response.headers ?? {};
-  const exportedRows = Number(headerOf(headers, 'X-Kuboard-Exported-Rows'));
-  const truncated = headerOf(headers, 'X-Kuboard-Truncated') === 'true';
-  const skippedScopes = Number(headerOf(headers, 'X-Kuboard-Skipped-Scopes'));
+  const exportedRows = Number(headerOf(headers, 'X-Kubuddy-Exported-Rows'));
+  const truncated = headerOf(headers, 'X-Kubuddy-Truncated') === 'true';
+  const skippedScopes = Number(headerOf(headers, 'X-Kubuddy-Skipped-Scopes'));
 
   return {
     blob: response.data,
@@ -167,7 +167,7 @@ export async function exportClusterCacheCsv(
       `${body.resource}-export.csv`,
     ),
     skippedScopes: Number.isFinite(skippedScopes) ? skippedScopes : 0,
-    skippedScopesDetail: headerOf(headers, 'X-Kuboard-Skipped-Scopes-Detail'),
+    skippedScopesDetail: headerOf(headers, 'X-Kubuddy-Skipped-Scopes-Detail'),
     truncated,
   };
 }

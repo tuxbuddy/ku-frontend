@@ -137,7 +137,7 @@ const coreRoutes: RouteRecordRaw[] = [
   },
   /**
    * 原版 dist 里的**纯重定向路由**：
-   *   `{path:"/kuboard/settings/support", redirect:"/config/license"}`（无 name / meta）。
+   *   `{path:"/kubuddy/settings/support", redirect:"/config/license"}`（无 name / meta）。
    *
    * 后端菜单树里没有它（原版也不是菜单项），但运行态路由表里存在 ⇒ 直接访问要落到
    * 授权文件页。原版全量路由里这类 redirect-only 路由只有这一条。
@@ -152,8 +152,8 @@ const coreRoutes: RouteRecordRaw[] = [
       hideInTab: true,
       title: '支持',
     },
-    name: 'KuboardSettingsSupport',
-    path: '/kuboard/settings/support',
+    name: 'KubuddySettingsSupport',
+    path: '/kubuddy/settings/support',
     redirect: '/config/license',
   },
   /**

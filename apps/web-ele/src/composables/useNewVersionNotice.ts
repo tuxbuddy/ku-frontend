@@ -11,13 +11,12 @@ const components = {
   console: {
     ignoredKey: 'kubuddy-ignored-console-version',
     label: '控制台',
-    repo: 'yi-nology/kubuddy-frontend',
+    repo: 'tuxbuddy/kubuddy-frontend',
   },
   service: {
-    // 旧版只查询服务端 Release，已忽略的版本也只适用于服务端。
-    ignoredKey: 'kubuddy-ignored-version',
+    ignoredKey: 'kubuddy-ignored-service-version',
     label: '服务端',
-    repo: 'yi-nology/kubuddy-service',
+    repo: 'tuxbuddy/kubuddy-service',
   },
 } as const;
 

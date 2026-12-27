@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * 服务「从表单创建」页 —— 对齐原版 Kuboard v4.3.7.1。
+ * 服务「从表单创建」页 —— 对齐原版 Kubuddy v4.3.7.1。
  *
  *   创建页 URL  /k8s/{clusterId}/api/v1/namespaces/{namespace}/services
  *   页签        基本信息 / 基本配置 / 高级配置
@@ -182,7 +182,7 @@ async function submit() {
 
 /** 控制器维护的标签：不参与「从 Pod 导入」。 */
 const CONTROLLER_LABEL_RE =
-  /^(apps\.kubernetes\.io\/|batch\.kubernetes\.io\/|controller-revision-hash|controller-uid|job-name|k8s\.kuboard\.cn\/|pod-template-hash|statefulset\.kubernetes\.io\/)/;
+  /^(apps\.kubernetes\.io\/|batch\.kubernetes\.io\/|controller-revision-hash|controller-uid|job-name|k8s\.kubuddy\.cn\/|pod-template-hash|statefulset\.kubernetes\.io\/)/;
 
 function importLabels() {
   const pod = pods.value.find((item) => item.name === importPod.value);

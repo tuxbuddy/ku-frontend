@@ -25,7 +25,7 @@ await page
   .locator('input[type="text"], input:not([type])')
   .first()
   .fill('admin');
-await page.locator('input[type="password"]').first().fill('Kuboard123');
+await page.locator('input[type="password"]').first().fill(process.env.KB_PASS);
 await page
   .locator('button[type="submit"], button:has-text("登录")')
   .first()

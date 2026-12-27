@@ -66,11 +66,11 @@ describe('403 权限提示（原版 qxe/Gxe/Wxe 对齐）', () => {
     );
   });
 
-  it('kuboard 作用域用复刻品牌口径「KuBuddy 作用域的」', () => {
+  it('kubuddy 作用域用复刻品牌口径「KuBuddy 作用域的」', () => {
     const body = {
       data: {
         required: {
-          scopeType: 'kuboard',
+          scopeType: 'kubuddy',
           apiGroup: 'auth.kubuddy.cn',
           resource: 'users',
           verb: 'create',

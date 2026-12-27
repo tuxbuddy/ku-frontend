@@ -2,7 +2,7 @@
 /**
  * 删除 K8s 对象（对齐原版 HandleDeleteDialog）。
  *
- * 原版真相源（kuboard v4.3.7.1 bundle，index-BKoGh5c-.js）：
+ * 原版真相源（kubuddy v4.3.7.1 bundle，index-BKoGh5c-.js）：
  *  · 标题「删除 K8S 对象」+ 提示「请确认是否删除这个 Kubernetes 对象」；
  *  · 身份块：Api Version / Resource / 所属集群ID / 所属集群名称 / 所属名称空间 / 对象名称；
  *  · 二次确认：输入对象名（为空提示「请输入要删除对象的名称」，不匹配提示「输入内容必须为 <name>」）；

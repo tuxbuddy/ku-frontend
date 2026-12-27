@@ -2,7 +2,7 @@
 /**
  * 审批任务概览条（对齐上游 v4.3.7.1 的 TaskSummaryBar 组件）。
  *
- * 数据源：GET /api/mcp.kuboard.cn/v4/change-plans/task-summary
+ * 数据源：GET /api/mcp.kubuddy.cn/v4/change-plans/task-summary
  *   ⚠️ 上游这条接口返回**裸 JSON 数组**（不是 KuBuddy 响应信封），
  *      元素按 clientTaskId 聚合：待批数 / 已批准数 / 未决数 / 冲突数 /
  *      最早过期时间 / planId 列表。

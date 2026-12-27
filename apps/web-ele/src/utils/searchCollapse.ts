@@ -16,7 +16,7 @@
 /**
  * 视口宽 ⇒ searchCol 列数（**原版 ProTable Grid 的断点表**）。
  *
- * 原版产物（kuboard:v4 的 ProTable chunk）按 window.innerWidth 分档：
+ * 原版产物（kubuddy:v4 的 ProTable chunk）按 window.innerWidth 分档：
  *   <768 → xs(1) ｜ 768–991 → sm(2) ｜ 992–1199 → md(2) ｜ 1200–1919 → lg(3) ｜ ≥1920 → xl(4)
  * ⚠️ md（992–1199）是 **2** 不是 3 —— 原版 chunk 里 md 的 cols 就是 2，
  *    早期实现写成 3（与本文件抬头注释自相矛盾），会让 992–1199 视口多露一项。

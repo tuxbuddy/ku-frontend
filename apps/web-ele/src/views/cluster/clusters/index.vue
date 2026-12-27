@@ -4,9 +4,9 @@ import type { ClusterRow } from './helpers';
 /**
  * Kubernetes 集群列表。
  *
- * 列口径 / 状态文案 / 展开详情对齐原版 Kuboard v4.3.7.1（2026-12-03）：
+ * 列口径 / 状态文案 / 展开详情对齐原版 Kubuddy v4.3.7.1（2026-12-03）：
  *   - 列：编号 / 集群名称 / 描述 / 集群版本 / 导入方式 / 导入状态 / 集群状态 / 创建时间 / 操作
- *   - 状态用中文标签，文案与配色逐字取自原版 bundle 的 KuboardCluster*EnumWrapper
+ *   - 状态用中文标签，文案与配色逐字取自原版 bundle 的 KubuddyCluster*EnumWrapper
  *     （见 ./helpers.ts 顶部的取证说明）
  *   - 创建时间显示相对时间，排序仍按真实时间戳
  *   - 行可展开出「集群信息」卡片（4 列栅格，字段与顺序同原版）

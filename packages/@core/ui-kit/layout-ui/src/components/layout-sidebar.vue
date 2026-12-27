@@ -177,7 +177,7 @@ const contentStyle = computed((): CSSProperties => {
 
   return {
     height: `calc(100% - ${headerHeight + collapseAreaHeight.value}px)`,
-    // 原版 Kuboard 侧栏：Logo 区高 56，菜单紧贴 Logo 区（无 8px 顶部内边距）
+    // 原版 Kubuddy 侧栏：Logo 区高 56，菜单紧贴 Logo 区（无 8px 顶部内边距）
     paddingTop: '0px',
     ...contentWidthStyle.value,
   };

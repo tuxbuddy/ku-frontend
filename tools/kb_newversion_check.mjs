@@ -55,13 +55,13 @@ page.on('requestfailed', (req) => {
 const MOCK = arg('mock', '1') !== '0';
 if (MOCK) {
   await page.route(
-    '**/repos/yi-nology/kubuddy-service/releases/latest',
+    '**/repos/tuxbuddy/kubuddy-service/releases/latest',
     (route) =>
       route.fulfill({
         contentType: 'application/json',
         body: JSON.stringify({
           tag_name: FAKE,
-          html_url: `https://github.com/yi-nology/kubuddy-service/releases/tag/${FAKE}`,
+          html_url: `https://github.com/tuxbuddy/kubuddy-service/releases/tag/${FAKE}`,
         }),
       }),
   );
@@ -123,7 +123,7 @@ const readNotify = () =>
 
 const first = await readNotify();
 const ignoredBefore = await page.evaluate(() =>
-  localStorage.getItem('kubuddy-ignored-version'),
+  localStorage.getItem('kubuddy-ignored-service-version'),
 );
 // 点「忽略此版本」
 const ignore = page
@@ -140,7 +140,7 @@ const toast = await page.evaluate(() => {
   return t;
 });
 const ignoredAfter = await page.evaluate(() =>
-  localStorage.getItem('kubuddy-ignored-version'),
+  localStorage.getItem('kubuddy-ignored-service-version'),
 );
 
 // 刷新后应不再提示（同一版本被忽略）

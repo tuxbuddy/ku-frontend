@@ -3,9 +3,9 @@
  * 修改工作负载镜像 tag（对齐上游 CdController.updateImageTag）。
  *
  * 上游真相源：
- *   - cn/kuboard/k8s/cd/CdController.java:44-60
- *     （POST /api/cd.kuboard.cn/v4/update-image-tag，dryRun 是 query 参数）
- *   - cn/kuboard/k8s/cd/model/UpdateImageTagRequest.java
+ *   - cn/kubuddy/k8s/cd/CdController.java:44-60
+ *     （POST /api/cd.kubuddy.cn/v4/update-image-tag，dryRun 是 query 参数）
+ *   - cn/kubuddy/k8s/cd/model/UpdateImageTagRequest.java
  *     （images: Map<容器名, 新 tag>）
  *
  * 容器清单取自对象本身（spec.template.spec.containers），与原版一致：
@@ -60,7 +60,7 @@ const containers = computed(() => {
 /**
  * 拆镜像串 ⇒ { 仓库名, tag, digest }（见 imageRef.ts）。
  *
- * 上游真相源：cn/kuboard/k8s/cd/CdService.java:118-131
+ * 上游真相源：cn/kubuddy/k8s/cd/CdService.java:118-131
  *   for (Entry<String, String> entry : req.getImages().entrySet()) {
  *     if (image.startsWith(entry.getKey())) {
  *        container.put("image", entry.getValue());

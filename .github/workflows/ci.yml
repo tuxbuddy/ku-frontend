@@ -89,6 +89,9 @@ jobs:
       # CHANGELOG 是 tag 的纯函数 ⇒ 与 tag 对不上就是漂移，必须红。
       - name: Check CHANGELOG is in sync with tags
         run: node scripts/gen-changelog.mjs --check
+
+      - name: Verify API groups
+        run: node scripts/check-api-groups.mjs
       # 版本同步是发布约束，运行时分别比较控制台和服务端的实际版本。
       - name: Check version lockstep with kubuddy-service
         run: node scripts/check-version-lockstep.mjs

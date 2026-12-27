@@ -13,7 +13,7 @@
  *
  * 认证固定 `Authorization: Bearer <编号>.<密钥>` —— MCP 端点只认这种 AK 形式，不认 JWT。
  *
- * 服务名用品牌名 `kubuddy`（上游写的是 `kuboard`）：它只是客户端配置里的键名，
+ * 服务名用品牌名 `kubuddy`（上游写的是 `kubuddy`）：它只是客户端配置里的键名，
  * 不参与协议断言。
  */
 

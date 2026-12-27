@@ -4,7 +4,7 @@
  *
  * 覆盖两条端点：
  *   GET  /k8s-ws/request-size?pad=xxx          —— 免鉴权探针，2xx 即「这条链路放行」
- *   POST /api/health.kuboard.cn/v4/diagnostics/request-size-probe —— 上报本次结论
+ *   POST /api/health.kubuddy.cn/v4/diagnostics/request-size-probe —— 上报本次结论
  *
  * **探测策略是原版口径**（不是二分 1KiB–8MiB）：
  *   候选档 4/8/16/32/64/128 KiB 从下往上打，第一档被拒就停；随后只在
@@ -47,7 +47,7 @@ const MAX_BISECT = 4;
 /** 二分收敛宽度（原版 1KiB）。 */
 const BISECT_STEP = 1024;
 /** 上报端点（原版常量）。 */
-const REPORT_PATH = '/api/health.kuboard.cn/v4/diagnostics/request-size-probe';
+const REPORT_PATH = '/api/health.kubuddy.cn/v4/diagnostics/request-size-probe';
 
 const accessStore = useAccessStore();
 const running = ref(false);
@@ -276,7 +276,7 @@ async function runProbe() {
       </template>
       <div class="health-reqsize__alert-body">
         <p class="health-reqsize__alert-text">
-          调高服务端上限：环境变量 KUBOARD_MAX_HTTP_REQUEST_HEADER_SIZE（如
+          调高服务端上限：环境变量 KUBUDDY_MAX_HTTP_REQUEST_HEADER_SIZE（如
           32KB）。也可以先在列表页减少同时勾选的名称空间，或改用搜索模式逐个查看。
         </p>
         <p class="health-reqsize__alert-text">

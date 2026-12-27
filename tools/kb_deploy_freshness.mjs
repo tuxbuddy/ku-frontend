@@ -34,7 +34,7 @@ const PUBLIC = resolve(
   arg(
     'public',
     process.env.KUBUDDY_PUBLIC ??
-      process.env.KUBOARD_PUBLIC ??
+      process.env.KUBUDDY_PUBLIC ??
       resolve(SERVICE_DIR, 'public'),
   ),
 );

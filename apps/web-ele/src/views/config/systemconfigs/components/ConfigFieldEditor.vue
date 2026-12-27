@@ -4,7 +4,7 @@ import type { FieldSpec } from './fieldSpecs';
 /**
  * 系统设置字段编辑器（按原版页签的字段规格表渲染）。
  *
- * 上游口径：PUT /api/config.kuboard.cn/v4/system-config/{uid} 是**整体替换 spec.data**
+ * 上游口径：PUT /api/config.kubuddy.cn/v4/system-config/{uid} 是**整体替换 spec.data**
  * ⇒ 本组件「读出整份 → 改本块字段 → 整份写回」，不认识的字段原样带回。
  *
  * 标签 / 控件 / 占位来自 `fieldSpecs.ts`（逐项取自原版 chunk）；

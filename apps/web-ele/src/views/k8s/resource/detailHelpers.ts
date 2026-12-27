@@ -1,7 +1,7 @@
 /**
  * 资源详情页的纯函数层：路由解析 / 页签 / YAML / 结构化区块 / 删除参数。
  *
- * 原版口径（kuboard v4.3.7.1 前端 bundle 实证，非推测）：
+ * 原版口径（kubuddy v4.3.7.1 前端 bundle 实证，非推测）：
  *  · 页签集合 = ['detail','yaml','relation']，网络类资源另有 'network'
  *    （K8sPageFormView-CPmXjxrf.js：
  *     `const o = ["detail","yaml","relation"]; ea(apiGroup,resource) && o.push("network")`）；

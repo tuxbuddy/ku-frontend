@@ -6,16 +6,16 @@
  * （文案取自上游 zh 语言包 Qz）。
  *
  * 流程（上游逐字）：
- *   1. 提交前先查重：`GET /api/auth.kuboard.cn/v4/users?source=oidc&name=<email>&pageSize=5`
+ *   1. 提交前先查重：`GET /api/auth.kubuddy.cn/v4/users?source=oidc&name=<email>&pageSize=5`
  *      ⇒ 客户端再按 `spec.email.toLowerCase() === email` 收窄；
  *      命中 ⇒ 弹「已存在占位用户，是否继续并复用？」⇒ 复用（emit created）后关闭；
- *   2. 没命中 ⇒ `POST /api/auth.kuboard.cn/v4/users/prebind-oidc`；
+ *   2. 没命中 ⇒ `POST /api/auth.kubuddy.cn/v4/users/prebind-oidc`；
  *   3. 409 且 message 含 USER_EMAIL_EXISTS ⇒ 从消息里正则解析 uid= / source=
  *      ⇒ 弹「Email 被占用」，确认后跳原用户详情页；
  *   4. 其它失败 ⇒ 提示「预创建失败：{message}」。
  *
  * ⚠️ **请求体是扁平的 `{email, fullName}`**（上游生成式 SDK 发的是包裹式
- * `{kuboardOidcPrebindRequest:{...}}`，但上游后端 `@RequestBody` 是扁平绑定
+ * `{kubuddyOidcPrebindRequest:{...}}`，但上游后端 `@RequestBody` 是扁平绑定
  * ⇒ 包裹式直接 400「Invalid request content.」⇒ 上游那个按钮在原版上是坏的）。
  */
 import type { FormInstance, FormRules } from 'element-plus';
