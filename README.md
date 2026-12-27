@@ -1,12 +1,12 @@
 # KuBuddy Console
 
-KuBuddy v0.6.1 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/ku-service)。[官网](https://tuxbuddy.github.io/ku/)提供全新部署说明。
+KuBuddy v0.6.2 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/ku-service)。[官网](https://tuxbuddy.github.io/ku/)提供全新部署说明。
 
 ## 获取控制台
 
-> [同版制品、授权和回切实测](docs/browser-check.md) 记录了已知限制。0.6.0、0.6.1 暂限隔离可信环境试用，共享使用需等待服务端与 Web 同版修复并复验。
+> 0.6.2 在会话失效或资源身份变化时清除旧详情。请与同版服务端一起部署，清理代理缓存并重新登录。切换前复核受限用户的列表、详情和撤权结果。[历史验收与回切记录](docs/browser-check.md)
 
-官方服务端镜像内含相同版本的控制台。二进制部署请下载 [v0.6.1 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.1)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。
+官方服务端镜像内含相同版本的控制台。二进制部署请下载 [v0.6.2 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.2)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。
 
 ## 开发
 
