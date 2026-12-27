@@ -10,6 +10,7 @@ import {
 import { useRoute } from 'vue-router';
 
 import { k8sGetPath } from '#/api/core/k8s';
+import { getAllMenusApi } from '#/api/core/menu';
 
 import { monitorDetailAccess } from './detailAccess';
 import DetailBody from './detailBody.vue';
@@ -50,6 +51,12 @@ function track(uid: string) {
     },
     onMask: (value) => {
       masked.value = value;
+    },
+    // login-menu checks the current session against the database. A Kubernetes
+    // read on its own may still use a cached grant after a second login.
+    session: async () => {
+      const snapshot = await getAllMenusApi();
+      return Array.isArray(snapshot?.menus);
     },
     uid,
   });

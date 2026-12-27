@@ -3,6 +3,7 @@ export function monitorDetailAccess(options: {
   check: () => Promise<string | undefined>;
   onDenied: () => void;
   onMask: (masked: boolean) => void;
+  session: () => Promise<boolean>;
   uid: string;
 }) {
   let active = true;
@@ -33,7 +34,9 @@ export function monitorDetailAccess(options: {
     const run = ++generation;
     let observed: string | undefined;
     try {
-      observed = await options.check();
+      const valid = await options.session();
+      if (!active || run !== generation) return;
+      if (valid) observed = await options.check();
     } catch {
       // An expired session, revoked grant or failed read cannot attest ownership.
     }
