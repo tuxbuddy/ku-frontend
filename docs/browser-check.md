@@ -8,11 +8,13 @@
 
 在 Linux arm64 容器复核发行 ZIP 的校验文件，逐一比对解压后的相对路径、文件内容 SHA-256 和文件总数。两套新服务均内置同版静态包，根页禁用缓存后字节一致。旧入口用于回切，单独保留。
 
+表中的版本链接指向验收时使用的源码提交。镜像摘要仅用于核对当时的制品。当前安装包及适用范围见[版本说明](https://tuxbuddy.github.io/ku/guide/versions.html)。
+
 | Web | ZIP SHA-256 | 服务端与交付方式 | 比对 |
 | --- | --- | --- | --- |
-| [v0.6.0](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.0) | `cedac031ee7d87e7d406bd38733462d7427979b745dae94ba148f77024b3efd8` | 0.6.0 · `ghcr.io/tuxbuddy/kubuddy-service@sha256:4d2fb6c359dfb194b61b4bee39b42008c55b1bd2496a400ac2e84027be992581` | 595/595 |
-| [v0.6.1](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.1) | `755c417f9033f125424dc4f445e94dd47cf39bd5e5d4809d7dcf22abbfac9e11` | 0.6.1 · `ghcr.io/tuxbuddy/ku-service@sha256:c172c3abaff2924bdfccda5d3cc13f68ccb61bece746c25bf010e5aad42a336e` | 595/595 |
-| [v0.5.3](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.5.3) | `5d5d6a7b025ed25f4a9d535853eb7b0f67eea62159fdaa9ea1b45065f1649a8d` | 原 0.5.5 发行二进制与旧包本地装配，原镜像未测 | 593/593 |
+| [v0.6.0](https://github.com/tuxbuddy/ku-frontend/commit/5512871d2a237b596102b2de529b1363c7bd40fc) | `cedac031ee7d87e7d406bd38733462d7427979b745dae94ba148f77024b3efd8` | 0.6.0 · `sha256:4d2fb6c359dfb194b61b4bee39b42008c55b1bd2496a400ac2e84027be992581` | 595/595 |
+| [v0.6.1](https://github.com/tuxbuddy/ku-frontend/commit/75eb58817b550ca8c102aac25b85adc54c26fa2d) | `755c417f9033f125424dc4f445e94dd47cf39bd5e5d4809d7dcf22abbfac9e11` | 0.6.1 · `sha256:c172c3abaff2924bdfccda5d3cc13f68ccb61bece746c25bf010e5aad42a336e` | 595/595 |
+| [v0.5.3](https://github.com/tuxbuddy/ku-frontend/commit/486726019f40ff143c547e31807beddb64cf1b28) | `5d5d6a7b025ed25f4a9d535853eb7b0f67eea62159fdaa9ea1b45065f1649a8d` | 原 0.5.5 发行二进制与旧包本地装配，原镜像未测 | 593/593 |
 
 新入口各自使用独立空库。MySQL 8.0.46、PostgreSQL 16.16 均通过首次改密与移除初始化口令的重启。浏览器用 PostgreSQL 入口。切换版本时应整体切换服务、index.html 和散列资源，清理代理的旧入口页，使用全新浏览器上下文登录，不合并目录、不沿用旧会话。入口为站点根路径，未认证时转至 `/login`。每个来源独立登记客户端、允许来源和精确回调，0.6.x 为 `/api/anonymous.kubuddy.cn/v4/oidc/callback`，旧版为 `/api/anonymous.kuboard.cn/v4/oidc/callback`。本地模拟发现、授权跳转与用户取消通过，取消后回到本入口登录页，未验证企业单点登录。
 
