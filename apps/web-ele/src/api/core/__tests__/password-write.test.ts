@@ -6,7 +6,7 @@ import { encodePassword, resetUserPassword } from '../auth';
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock('#/api/request', () => ({ requestClient: { post } }));
 
-describe('KuBuddy password writes', () => {
+describe('account password writes', () => {
   beforeEach(() => post.mockReset());
 
   it('sends the new password in the JSON body for self-service', async () => {
