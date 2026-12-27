@@ -5,8 +5,8 @@ import { requestClient } from '#/api/request';
  *
  * 上游真相源（后端）：
  *   - cn/kubuddy/cluster/cache/ClusterCacheController.java（6 条 GET + 1 条 DELETE）
- *   - 复刻端实现：kubuddy-service/biz/service/cluster_cache2.go、biz/service/metrics_prometheus.go
- *   - 路由：kubuddy-service/router/cluster/cluster.go:54-66
+ *   - 复刻端实现：ku-service/biz/service/cluster_cache2.go、biz/service/metrics_prometheus.go
+ *   - 路由：ku-service/router/cluster/cluster.go:54-66
  *
  * 上游真相源（前端消费点，原版 bundle）：
  *   - kind-to-resource-name    ← RestartWorkload-Bdara1kF.js

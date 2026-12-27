@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 版本锁轨门禁：前端根 package.json 的 version **不得落后于** kubuddy-service 的最新 Release。
+ * 版本锁轨门禁：前端根 package.json 的 version **不得落后于** ku-service 的最新 Release。
  *
  * 这是发布策略。运行时控制台和服务端各自检查对应仓库的更新。
  *
@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SERVICE_REPO = 'tuxbuddy/kubuddy-service';
+const SERVICE_REPO = 'tuxbuddy/ku-service';
 const LATEST_URL = `https://api.github.com/repos/${SERVICE_REPO}/releases/latest`;
 
 /** 版本号归一：去 v 前缀与空白。 */

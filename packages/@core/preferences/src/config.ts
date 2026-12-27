@@ -43,7 +43,7 @@ const defaultPreferences: Preferences = {
   },
   copyright: {
     companyName: 'KuBuddy',
-    companySiteLink: 'https://tuxbuddy.github.io/kubuddy',
+    companySiteLink: 'https://tuxbuddy.github.io/ku',
     date: '2026',
     enable: true,
     icp: '',

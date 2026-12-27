@@ -1,8 +1,7 @@
 # Changelog
 
-## v0.6.0 - 2026-12-27
+## v0.6.1 - 2026-12-27
 
-- 配套 [KuBuddy 服务端 v0.6.0](https://github.com/tuxbuddy/kubuddy-service/releases/tag/v0.6.0)。请将控制台静态资源和服务端一起更新，并使用独立的新数据库。
-- 登录和 OIDC、集群、审计、权限、诊断、MCP、快照等接口统一使用 `*.kubuddy.cn`。浏览器不再读取旧版登录与版本提醒数据。
-- 项目源码、问题反馈、版本检测和[部署文档](https://tuxbuddy.github.io/kubuddy/)已迁至 tuxbuddy。
-- 管理员重置密码时需填写新密码。个人改密和管理操作都通过 JSON 请求体提交，密码不会进入地址栏。
+- 源码、问题反馈和版本提醒均使用 [ku-frontend](https://github.com/tuxbuddy/ku-frontend) 与 [ku-service](https://github.com/tuxbuddy/ku-service)。帮助和版本记录指向 [KuBuddy 官网](https://tuxbuddy.github.io/ku/)。
+- 配套 [服务端 v0.6.1](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.1)。服务端镜像已内置控制台。单独部署时，请校验 `ku-frontend-v0.6.1.zip.sha256` 后解压同版本 ZIP。
+- 控制台继续使用 `*.kubuddy.cn` 接口。管理员重置密码时须输入新密码，个人改密和管理员重置均通过 JSON 请求体提交。

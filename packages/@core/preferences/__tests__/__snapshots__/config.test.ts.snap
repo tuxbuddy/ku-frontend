@@ -44,7 +44,7 @@ exports[`defaultPreferences immutability test > should not modify the config obj
   },
   "copyright": {
     "companyName": "KuBuddy",
-    "companySiteLink": "https://tuxbuddy.github.io/kubuddy",
+    "companySiteLink": "https://tuxbuddy.github.io/ku",
     "date": "2026",
     "enable": true,
     "icp": "",

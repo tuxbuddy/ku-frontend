@@ -1,10 +1,10 @@
 # KuBuddy Console
 
-KuBuddy v0.6.0 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/kubuddy-service)。[官网](https://tuxbuddy.github.io/kubuddy/)提供全新部署说明。
+KuBuddy v0.6.1 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/ku-service)。[官网](https://tuxbuddy.github.io/ku/)提供全新部署说明。
 
 ## 获取控制台
 
-官方服务端镜像内含相同版本的控制台。二进制部署请下载 [v0.6.0 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.0)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。
+官方服务端镜像内含相同版本的控制台。二进制部署请下载 [v0.6.1 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.1)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。
 
 ## 开发
 

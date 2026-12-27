@@ -90,7 +90,7 @@ async function run(path) {
       headers: { 'access-control-allow-origin': '*' },
       body: JSON.stringify({
         tag_name: FAKE,
-        html_url: `https://github.com/tuxbuddy/kubuddy-service/releases/tag/${FAKE}`,
+        html_url: `https://github.com/tuxbuddy/ku-service/releases/tag/${FAKE}`,
       }),
     });
   });
