@@ -1,11 +1,11 @@
 {
   "name": "@kubuddy/layouts",
-  "version": "0.6.0",
-  "homepage": "https://tuxbuddy.github.io/kubuddy/",
-  "bugs": "https://github.com/tuxbuddy/kubuddy-frontend/issues",
+  "version": "0.6.1",
+  "homepage": "https://tuxbuddy.github.io/ku/",
+  "bugs": "https://github.com/tuxbuddy/ku-frontend/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tuxbuddy/kubuddy-frontend.git",
+    "url": "git+https://github.com/tuxbuddy/ku-frontend.git",
     "directory": "packages/effects/layouts"
   },
   "license": "MIT",

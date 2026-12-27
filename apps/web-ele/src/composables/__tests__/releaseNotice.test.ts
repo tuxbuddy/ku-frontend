@@ -33,9 +33,9 @@ function release(tag: unknown, fields = {}) {
 const request = vi.fn();
 
 beforeEach(() => {
-  request.mockReset().mockResolvedValue(release('v0.6.2'));
+  request.mockReset().mockResolvedValue(release('v0.6.3'));
   vi.stubGlobal('fetch', request);
-  vi.stubEnv('VITE_APP_VERSION', '0.6.0');
+  vi.stubEnv('VITE_APP_VERSION', '0.6.1');
   localStorage.clear();
 });
 
@@ -52,7 +52,7 @@ describe('控制台和服务端独立检查更新', () => {
     await useNewVersionNotice().checkLatestVersion();
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(
-      'https://api.github.com/repos/tuxbuddy/kubuddy-frontend/releases/latest',
+      'https://api.github.com/repos/tuxbuddy/ku-frontend/releases/latest',
       expect.objectContaining({
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
@@ -65,38 +65,38 @@ describe('控制台和服务端独立检查更新', () => {
     const el = document.createElement('div');
     render(message, el);
     expect(el.querySelector('a')?.href).toBe(
-      'https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.2',
+      'https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.3',
     );
     el.querySelector('button')?.click();
     expect(close).toHaveBeenCalledOnce();
     await useNewVersionNotice().checkLatestVersion();
     expect(notify).toHaveBeenCalledTimes(1);
-    await useNewVersionNotice().checkServerVersion('v0.6.1');
+    await useNewVersionNotice().checkServerVersion('v0.6.2');
     expect(notify.mock.calls[1]?.[0].title).toContain('服务端');
     render(null, el);
   });
 
   it('使用诊断结果里的服务端版本，轮询不重复检查', async () => {
     const { checkServerVersion } = useNewVersionNotice();
-    await checkServerVersion('v0.6.2');
-    await checkServerVersion('0.6.2');
+    await checkServerVersion('v0.6.3');
+    await checkServerVersion('0.6.3');
     expect(request).toHaveBeenCalledTimes(1);
     expect(request.mock.calls[0]?.[0]).toBe(
-      'https://api.github.com/repos/tuxbuddy/kubuddy-service/releases/latest',
+      'https://api.github.com/repos/tuxbuddy/ku-service/releases/latest',
     );
     expect(notify).not.toHaveBeenCalled();
   });
 
   it('不读取旧版共用的忽略记录', async () => {
-    localStorage.setItem('kubuddy-ignored-version', 'v0.6.2');
-    await useNewVersionNotice().checkServerVersion('v0.6.0');
+    localStorage.setItem('kubuddy-ignored-version', 'v0.6.3');
+    await useNewVersionNotice().checkServerVersion('v0.6.1');
     expect(notify).toHaveBeenCalledOnce();
   });
 
   it('服务端与控制台分别记住用户忽略的版本', async () => {
-    localStorage.setItem('kubuddy-ignored-service-version', 'v0.6.2');
+    localStorage.setItem('kubuddy-ignored-service-version', 'v0.6.3');
     const { checkLatestVersion, checkServerVersion } = useNewVersionNotice();
-    await checkServerVersion('v0.6.0');
+    await checkServerVersion('v0.6.1');
     expect(notify).not.toHaveBeenCalled();
     await checkLatestVersion();
     expect(notify).toHaveBeenCalledOnce();
@@ -104,7 +104,7 @@ describe('控制台和服务端独立检查更新', () => {
 
   it('未知、缺失或非正式的本地版本不查询', async () => {
     const { checkServerVersion } = useNewVersionNotice();
-    for (const value of [undefined, 5, '', 'dev', 'v1', '0.6.0-rc.1']) {
+    for (const value of [undefined, 5, '', 'dev', 'v1', '0.6.1-rc.1']) {
       await checkServerVersion(value);
     }
     expect(request).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe('控制台和服务端独立检查更新', () => {
     const { checkLatestVersion, checkServerVersion } = useNewVersionNotice();
     await checkLatestVersion();
     expect(vi.getTimerCount()).toBe(0);
-    await checkServerVersion('0.6.1');
+    await checkServerVersion('0.6.2');
     expect(notify).toHaveBeenCalledOnce();
   });
 
@@ -150,8 +150,8 @@ describe('控制台和服务端独立检查更新', () => {
   it('切换服务端版本时丢弃上一次检查的结果', async () => {
     const { checkServerVersion } = useNewVersionNotice();
     await Promise.all([
-      checkServerVersion('v0.6.0'),
-      checkServerVersion('v0.6.2'),
+      checkServerVersion('v0.6.1'),
+      checkServerVersion('v0.6.3'),
     ]);
     expect(notify).not.toHaveBeenCalled();
   });

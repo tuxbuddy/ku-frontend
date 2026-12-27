@@ -159,7 +159,7 @@ export function apiVersionOf(target: DetailTarget): string {
 /**
  * 对象 ⇒ YAML 文本（详情页 YAML 页签 / 编辑 YAML 弹窗 / 副本集 YAML 共用）。
  *
- * 原版口径（2026-12-17 43 双侧实测，Deployment kubuddy-service / Pod kb-chartrepo）：
+ * 原版口径（2026-12-17 43 双侧实测，Deployment ku-service / Pod kb-chartrepo）：
  *  - 先剔除顶层 status 与 metadata.managedFields，再 dump（只保留 kind/apiVersion/metadata/spec 等可编辑面）；
  *  - dump 风格 = yaml 库 stringify(obj, { indent: 2, lineWidth: 0 })，与原版逐字节一致。
  * 不修改传入对象（浅拷贝顶层与 metadata 后再删）。

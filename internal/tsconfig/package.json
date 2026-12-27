@@ -1,12 +1,12 @@
 {
   "name": "@kubuddy/tsconfig",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
-  "homepage": "https://tuxbuddy.github.io/kubuddy/",
-  "bugs": "https://github.com/tuxbuddy/kubuddy-frontend/issues",
+  "homepage": "https://tuxbuddy.github.io/ku/",
+  "bugs": "https://github.com/tuxbuddy/ku-frontend/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tuxbuddy/kubuddy-frontend.git",
+    "url": "git+https://github.com/tuxbuddy/ku-frontend.git",
     "directory": "internal/tsconfig"
   },
   "license": "MIT",

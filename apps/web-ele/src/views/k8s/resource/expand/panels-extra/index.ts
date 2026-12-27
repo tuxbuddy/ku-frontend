@@ -2,7 +2,7 @@
  * 19 类之外的 6 类资源行展开面板（键 = 资源名）。
  *
  * 原版 dist 里这 6 类同样有 type:"expand" 列（线索见 /tmp/kb20/expand-spec-extra6.md，
- * 实测证据见 kubuddy-service/docs/comparison-2026-12-09/evidence/orig-ab-ns.json）。
+ * 实测证据见 ku-service/docs/comparison-2026-12-09/evidence/orig-ab-ns.json）。
  * 契约与 panels/index.ts 一致：props row / resource / apiGroup / clusterId? / clusterVersion?。
  */
 import type { Component } from 'vue';

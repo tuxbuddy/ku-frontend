@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * B2 / B8 的源码级回归护栏。
  *
- * 原版取证见 kubuddy-service/docs/comparison-2026-12-09/README.md 的 B2 / B8 两条，
+ * 原版取证见 ku-service/docs/comparison-2026-12-09/README.md 的 B2 / B8 两条，
  * 以及 evidence/orig-expand2.json（点「展开」后 formLabels 由「名称 / 创建时间」
  * 变成「名称 / 创建时间 / 时区 / 异常负载优先显示」，按钮文案 展开 → 合并）。
  *

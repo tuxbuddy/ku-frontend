@@ -54,16 +54,14 @@ page.on('requestfailed', (req) => {
 // --mock=0 时不拦截 ⇒ 走真实 GitHub Releases ⇒ 验证「版本相同不误报 / 网络失败静默」。
 const MOCK = arg('mock', '1') !== '0';
 if (MOCK) {
-  await page.route(
-    '**/repos/tuxbuddy/kubuddy-service/releases/latest',
-    (route) =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify({
-          tag_name: FAKE,
-          html_url: `https://github.com/tuxbuddy/kubuddy-service/releases/tag/${FAKE}`,
-        }),
+  await page.route('**/repos/tuxbuddy/ku-service/releases/latest', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        tag_name: FAKE,
+        html_url: `https://github.com/tuxbuddy/ku-service/releases/tag/${FAKE}`,
       }),
+    }),
   );
 }
 

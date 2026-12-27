@@ -13,7 +13,7 @@ import {
   toPosixPath,
 } from '@kubuddy/node-utils';
 
-const CODE_WORKSPACE_FILE = join('kubuddy-frontend.code-workspace');
+const CODE_WORKSPACE_FILE = join('ku-frontend.code-workspace');
 
 interface CodeWorkspaceCommandOptions {
   autoCommit?: boolean;
