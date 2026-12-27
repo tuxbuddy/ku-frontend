@@ -33,8 +33,7 @@ export const KUBUDDY_SITE_URL = `${KUBUDDY_SITE_ORIGIN}${KUBUDDY_SITE_BASE}`;
 /**
  * @zh_CN 前端仓库地址
  */
-export const KUBUDDY_GITHUB_URL =
-  'https://github.com/tuxbuddy/ku-frontend';
+export const KUBUDDY_GITHUB_URL = 'https://github.com/tuxbuddy/ku-frontend';
 
 /**
  * @zh_CN 服务端仓库地址
