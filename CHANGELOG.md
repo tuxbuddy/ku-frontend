@@ -1,7 +1,13 @@
 # Changelog
 
+## v0.6.2 - 2026-12-28
+
+- 资源详情页会在会话失效、授权变化或目标对象被替换时停止展示旧数据。切换页面后，迟到的响应不会覆盖当前对象。详见[控制台修复 #122](https://github.com/tuxbuddy/ku-frontend/pull/122)。
+- 使用[同版服务端](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.2)按当前授权过滤缓存列表与总数。单独升级控制台无法修复服务端的权限判断。
+- 镜像已内置同版控制台。分开部署时请核验 `ku-frontend-v0.6.2.zip.sha256`，解压到空目录，整体替换入口页与静态资源。清理代理缓存，重新登录并复核受限账号。
+
 ## v0.6.1 - 2026-12-27
 
 - 源码、问题反馈和版本提醒均使用 [ku-frontend](https://github.com/tuxbuddy/ku-frontend) 与 [ku-service](https://github.com/tuxbuddy/ku-service)。帮助和版本记录指向 [KuBuddy 官网](https://tuxbuddy.github.io/ku/)。
-- 配套 [服务端 v0.6.1](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.1)。服务端镜像已内置控制台。单独部署时，请校验 `ku-frontend-v0.6.1.zip.sha256` 后解压同版本 ZIP。
+- 配套 [服务端 v0.6.1](https://github.com/tuxbuddy/ku-service/commit/bff2fa10f3f9571ea06f5075d4b9657e3b13113e)。服务端镜像已内置控制台。历史版本仅限隔离试用。
 - 控制台继续使用 `*.kubuddy.cn` 接口。管理员重置密码时须输入新密码，个人改密和管理员重置均通过 JSON 请求体提交。
