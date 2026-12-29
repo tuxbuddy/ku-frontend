@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; form-action 'none'; base-uri 'none'"
+    />
+    <title>工作负载与主机证据 · KuBuddy 离线演练</title>
+    <link rel="stylesheet" href="review.css" />
+    <script src="fixture.js" defer></script>
+    <script src="flow.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="row">
+          <strong class="brand">KuBuddy</strong><span>工作负载</span>
+        </div>
+        <span class="tag">C07　离线演练</span>
+      </div>
+    </header>
+    <main>
+      <div class="spread">
+        <div>
+          <p class="eyebrow">DEPLOYMENT　/　PHASE-B</p>
+          <h1>panel-api</h1>
+          <p>从两站同名的 Pod 中选择一次观察，核对主机证据的归属。</p>
+        </div>
+        <label class="preset"
+          >演练条件
+          <select id="preset">
+            <option value="off">联动关闭</option>
+            <option value="allowed">双端授权有效</option>
+            <optgroup label="拒绝与不可用" id="denied"></optgroup>
+            <optgroup label="状态变化">
+              <option value="back-revoke">回程前撤权</option>
+              <option value="back-rebuild">回程前重建</option>
+              <option value="slow">响应延迟</option>
+            </optgroup>
+          </select>
+        </label>
+      </div>
+      <div class="layout">
+        <aside>
+          <div class="spread">
+            <h2>观察窗口</h2>
+            <span class="small">UTC</span>
+          </div>
+          <div class="clusters" role="group" aria-label="选择集群">
+            <button id="a">集群 A</button>
+            <button id="b">集群 B</button>
+          </div>
+          <div id="windows"></div>
+        </aside>
+        <article>
+          <div class="spread">
+            <div class="row">
+              <span id="site" class="tag"></span>
+              <h2 id="heading" tabindex="-1"></h2>
+            </div>
+            <span class="small">只读</span>
+          </div>
+          <div id="context"></div>
+          <div id="detail"></div>
+          <div id="actions" class="row"></div>
+          <p role="status" id="message"></p>
+        </article>
+      </div>
+      <footer>
+        仅回放脱敏记录。演练条件由本页模拟，未连接集群或 Manage
+        服务。时间区间包含起点，不含终点。
+      </footer>
+    </main>
+  </body>
+</html>

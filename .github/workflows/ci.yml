@@ -60,6 +60,10 @@ jobs:
         uses: ./.github/actions/setup-node
       - name: Vitest
         run: pnpm run test:unit
+      - name: Replay C07 offline in Chromium
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          node tools/c07/check.mjs
 
   build:
     name: Build
