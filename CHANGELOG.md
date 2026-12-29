@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.3 - 2026-12-29
+
+- 此版本配套 [KuBuddy 服务端 v0.6.3](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.3) 的 ReplicaSet 缓存。控制台业务逻辑和权限要求保持不变。查看资源前，请确认集群同步任务成功，当前用户拥有对应命名空间的列表权限。
+- 官方镜像已配套打包控制台。分开部署时请核验 `ku-frontend-v0.6.3.zip.sha256`，解压到空目录，一起更新入口页和静态资源。
+
 ## v0.6.2 - 2026-12-28
 
 - 资源详情页会在会话失效、授权变化或目标对象被替换时停止展示旧数据。切换页面后，迟到的响应不会覆盖当前对象。详见[控制台修复 #122](https://github.com/tuxbuddy/ku-frontend/pull/122)。
