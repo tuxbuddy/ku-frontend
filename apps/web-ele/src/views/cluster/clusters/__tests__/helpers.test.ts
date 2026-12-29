@@ -8,6 +8,7 @@ import {
   importTypeText,
   infoItems,
   k8sVersionText,
+  syncScopeText,
   toRow,
 } from '../helpers';
 
@@ -278,5 +279,36 @@ describe('healthReasonOf', () => {
         status: { healthStatusReason: 'DialFailed', status: 'error' },
       }).text,
     ).toBe('DialFailed');
+  });
+});
+
+describe('连接缓存范围', () => {
+  it('保留默认自动发现，不猜测资源类型', () => {
+    expect(syncScopeText()).toBe('');
+    expect(syncScopeText({ importStatus: 'success' })).toBe('');
+  });
+  it('仅实时访问与连接异常可以同时展示', () => {
+    const row = toRow({
+      status: { importStatus: 'live', status: 'error', syncMode: 'live' },
+    });
+    expect(importStatusOf(row.importStatus)?.text).toBe('仅实时访问');
+    expect(row.status).toBe('error');
+    expect(row.syncScope).toContain('不创建资源缓存');
+    expect(infoItems(row).find((item) => item.label === '缓存范围')?.text).toBe(
+      row.syncScope,
+    );
+  });
+  it('选定范围的任务失败仍展示失败与完整清单', () => {
+    const row = toRow({
+      status: {
+        importStatus: 'failed',
+        syncMode: 'selected',
+        syncResources: ['apps/replicasets', 'core/pods'],
+      },
+    });
+    expect(importStatusOf(row.importStatus)?.text).toBe('导入失败');
+    expect(row.syncScope).toBe(
+      '指定资源（2 种） · apps/replicasets、core/pods',
+    );
   });
 });

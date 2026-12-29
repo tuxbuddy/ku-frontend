@@ -34,6 +34,7 @@ export const IMPORT_STATUS_MAP: Record<
 > = {
   failed: { tagType: 'danger', text: '导入失败' },
   importing: { tagType: 'warning', text: '正在导入' },
+  live: { tagType: 'info', text: '仅实时访问' },
   success: { tagType: 'success', text: '导入成功' },
 };
 
@@ -92,6 +93,22 @@ export function k8sVersionText(value: unknown): string {
   return v.gitVersion ?? v.version ?? '';
 }
 
+/** 同步范围独立于集群健康状态。未配置的连接沿用自动发现。 */
+export function syncScopeText(status?: {
+  importStatus?: string;
+  syncMode?: string;
+  syncResources?: string[];
+}): string {
+  if (status?.syncMode === 'live' || status?.importStatus === 'live') {
+    return '仅实时访问，不创建资源缓存和同步任务';
+  }
+  if (status?.syncMode !== 'selected') return '';
+  const resources = status.syncResources;
+  return Array.isArray(resources) && resources.length > 0
+    ? `指定资源（${resources.length} 种） · ${resources.join('、')}`
+    : '指定资源';
+}
+
 /** 列表行（扁平化后供 vxe 列渲染与展开卡片共用）。 */
 export interface ClusterRow {
   __raw?: any;
@@ -106,6 +123,7 @@ export interface ClusterRow {
   lastCheckTime: string;
   name: string;
   status: string;
+  syncScope?: string;
   timeZone: string;
   uid: string;
 }
@@ -125,6 +143,7 @@ export function toRow(c: any): ClusterRow {
     lastCheckTime: c?.status?.healthStatusLastCheckTime ?? '',
     name: c?.metadata?.name ?? '',
     status: c?.status?.status ?? '',
+    syncScope: syncScopeText(c?.status),
     timeZone: c?.spec?.timeZone ?? '',
     uid: c?.metadata?.uid ?? '',
   };
@@ -186,6 +205,9 @@ export function infoItems(row: ClusterRow): InfoItem[] {
           text: imported.text,
         }
       : { label: '导入状态', text: '-' },
+    ...(row.syncScope
+      ? [{ label: '缓存范围', span: 4 as const, text: row.syncScope }]
+      : []),
     { label: 'API Server', mono: true, span: 4, text: row.apiServerUrl || '-' },
     { label: '时区', mono: true, text: row.timeZone || '-' },
     { label: '检查时间', mono: true, text: row.lastCheckTime || '-' },

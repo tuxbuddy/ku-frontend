@@ -201,12 +201,12 @@ const SNAPSHOT_TIME = computed(() =>
     : '-',
 );
 
-/** 常见问题（原版 faq* 文案逐字）。 */
+/** 按当前诊断动作给出处理建议。 */
 const FAQ_ITEMS = [
   {
     cause:
-      'CRD 子菜单依赖集群缓存里已同步的 CRD 数据；集群缓存不健康时菜单不会生成。',
-    fix: '先看「问题检测」里是否有集群缓存不健康 / 同步失败，点「重启全量同步」后再刷新菜单。',
+      'CRD 子菜单依赖资源缓存。仅实时访问或缓存范围不含 CRD 时，菜单不会生成。',
+    fix: '先核对缓存范围和读取权限。修复同步错误后点「重试异常任务」，等待同步成功再刷新菜单。',
     symptom: '左侧「定制资源」下没有新装的 CRD',
   },
   {
@@ -217,12 +217,12 @@ const FAQ_ITEMS = [
   },
   {
     cause: '增量同步（watch）已断开，或集群 apiserver 不可达导致同步任务堆积。',
-    fix: '在「集群」区块对该集群点「重启全量同步」；apiserver 不可达时先点「检测连通性」。',
+    fix: '先点「检测连通性」并检查缓存范围。解决网络或权限问题后，点「重试异常任务」。',
     symptom: '列表页数据很久没变',
   },
   {
     cause: '数据库连接池接近饱和，或同步任务占满了数据库连接。',
-    fix: '看「平台自身」里的连接池数字；连接池饱和时重启全量同步通常能立刻缓解。',
+    fix: '查看「平台自身」中的连接池指标，检查耗时查询和等待连接数。连接池饱和时，先排查数据库负载。',
     symptom: '整个平台响应变慢',
   },
   {
@@ -279,12 +279,15 @@ async function confirmClusterSyncRestart(
   clusterUid?: string,
 ): Promise<boolean> {
   try {
+    const name = clusterName && clusterName !== '-' ? clusterName : '';
+    const target =
+      name && clusterUid ? `${name}（${clusterUid}）` : name || clusterUid;
     await ElMessageBox.confirm(
-      `将对集群 ${clusterName && clusterName !== '-' ? `${clusterName}（${clusterUid || '-'}）` : '（未知）'}重试异常的同步任务：只有失败 / 受限 / 卡死的资源会被重新同步，健康的资源及其缓存不受影响，列表数据不会整体抖动。若当前没有需要重试的任务，会直接提示「无需重试」。确认继续？`,
-      '重启全量同步',
+      `将重新排队处理集群「${target || '未知'}」中失败、受限或停滞的同步任务。健康任务不受影响。确认继续？`,
+      '重试异常任务',
       {
         cancelButtonText: '取消',
-        confirmButtonText: '确认重启',
+        confirmButtonText: '确认重试',
         type: 'warning',
       },
     );
@@ -314,8 +317,16 @@ async function confirmCacheEvict(actionText: string): Promise<boolean> {
 
 /** 集群行动作（原版 `G`）。 */
 async function onClusterAction(kind: string, clusterId: string) {
-  if (kind === 'cluster-sync-restart' && !(await confirmClusterSyncRestart())) {
-    return;
+  if (kind === 'cluster-sync-restart') {
+    const row = diagnostics.value?.clusters?.find(
+      (item) => item.uid === clusterId,
+    );
+    if (
+      row?.importStatus === 'live' ||
+      !(await confirmClusterSyncRestart(row?.name, clusterId))
+    ) {
+      return;
+    }
   }
   runningClusterId.value = clusterId;
   runningAction.value = kind;
@@ -327,9 +338,7 @@ async function onClusterAction(kind: string, clusterId: string) {
           confirmButtonText: '确定',
         });
       } else if (result?.data?.nothingToDo) {
-        ElMessage.info(
-          '该集群当前没有需要重试的同步任务：所有资源都在正常同步，缓存保持原样。',
-        );
+        ElMessage.info('当前没有需要重试的资源任务。');
       } else {
         ElMessage.success(result?.message || '已生效');
       }
@@ -363,7 +372,9 @@ async function onFindingFix(finding: DiagnosticsFinding) {
     kind === 'cluster-sync-restart' &&
     !(await confirmClusterSyncRestart(
       String(finding.evidence?.clusterName ?? ''),
-      String(finding.evidence?.clusterUid ?? ''),
+      String(
+        finding.action?.params?.clusterId ?? finding.evidence?.clusterUid ?? '',
+      ),
     ))
   ) {
     return;
@@ -380,9 +391,7 @@ async function onFindingFix(finding: DiagnosticsFinding) {
     const result: any = await runDiagnosticsAction(body);
     if (result?.success) {
       if (kind === 'cluster-sync-restart' && result?.data?.nothingToDo) {
-        ElMessage.info(
-          '该集群当前没有需要重试的同步任务：所有资源都在正常同步，缓存保持原样。',
-        );
+        ElMessage.info('当前没有需要重试的资源任务。');
       } else {
         ElMessage.success(result?.message || '已生效');
       }

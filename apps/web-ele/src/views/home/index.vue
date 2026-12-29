@@ -101,6 +101,7 @@ const SAMPLE_CAPACITY = 30;
 
 interface ClusterBrief {
   healthStatus?: string;
+  healthStatusReason?: string;
   id: string;
   importStatus?: string;
   name: string;
@@ -344,6 +345,7 @@ async function loadClusters() {
     clusters.value = Array.isArray(res)
       ? res.map((c: any) => ({
           healthStatus: c?.healthStatus ?? '',
+          healthStatusReason: c?.healthStatusReason ?? '',
           id: c?.id ?? c?.uid ?? '',
           importStatus: c?.importStatus ?? '',
           name: c?.name ?? '',
@@ -546,6 +548,11 @@ function pushSample() {
 }
 
 async function loadAll(clusterId: string) {
+  if (
+    accessibleClusters.value.find((c) => c.id === clusterId)?.importStatus ===
+    'live'
+  )
+    return;
   await Promise.allSettled([
     loadCounts(clusterId),
     loadNodePods(clusterId),
@@ -765,9 +772,19 @@ onBeforeUnmount(() => {
           </el-button>
         </div>
 
-        <!-- 集群不健康 ⇒ 问题面板替代 KPI / 资源用量 -->
+        <el-empty
+          v-if="selectedCluster?.importStatus === 'live'"
+          :description="HOME_TEXT.liveHint"
+        >
+          <p v-if="selectedCluster.healthStatus === 'error'">
+            {{ selectedCluster.healthStatusReason || HOME_TEXT.unhealthy }}
+          </p>
+          <el-button link type="primary" @click="goCluster(selectedId)">
+            {{ HOME_TEXT.viewCluster }}
+          </el-button>
+        </el-empty>
         <ClusterProblemPanel
-          v-if="!selectedHealthy && selectedCluster"
+          v-else-if="!selectedHealthy && selectedCluster"
           :cluster="selectedCluster"
           :resource-problems="resourceProblems"
           @updated="refreshSelected"

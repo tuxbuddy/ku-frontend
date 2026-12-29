@@ -69,7 +69,7 @@ export const FINDING_DETAIL: Record<string, string> = {
   'sync-watch-stuck':
     '集群 {clusterName} 的 {apiGroup}/{resource} 增量同步仍处于 processing，但心跳已 {silentSeconds} 秒未更新，watch 很可能已断开。平台会在心跳停滞超过恢复窗口后自动重启该资源的全量同步；若长时间仍未恢复，可到该集群的「同步状态」页查看该任务的进度与日志。',
   'sync-incremental-stalled':
-    '集群 {clusterName} 的 {apiGroup}/{resource} 增量同步仍处于 processing，但真实进度（写入缓存的最后时间）已 {stalledSeconds} 秒没有推进（最近进度 {lastProgressAt}，watch 心跳 {lastHeartbeatAt}，已完成 {cycleCount} 轮，缓存对象 {objectCount} 个）。心跳仍在刷新说明进程没死，更可能是任务行记账写入失败 —— 平台会在进度停滞超过恢复窗口后自动重启全量同步，多数情况下会自行恢复。注意：「重启全量同步」只重试失败 / 受限 / 卡死的同步任务，对这类仍处于 processing 的增量任务不生效（会提示「无需重试」）；若多次自动恢复后仍无进展，请到该集群的「同步状态」页查看任务日志，或联系管理员排查。',
+    '集群 {clusterName} 的 {apiGroup}/{resource} 增量同步仍处于 processing，但真实进度（写入缓存的最后时间）已 {stalledSeconds} 秒没有推进（最近进度 {lastProgressAt}，watch 心跳 {lastHeartbeatAt}，已完成 {cycleCount} 轮，缓存对象 {objectCount} 个）。心跳仍在刷新说明进程没死，更可能是任务行记账写入失败 —— 平台会在进度停滞超过恢复窗口后自动重试异常任务，多数情况下会自行恢复。注意：「重试异常任务」只重试失败 / 受限 / 卡死的同步任务，对这类仍处于 processing 的增量任务不生效（会提示「无需重试」）；若多次自动恢复后仍无进展，请到该集群的「同步状态」页查看任务日志，或联系管理员排查。',
   'full-sync-slow':
     '集群 {clusterName} 的 {apiGroup}/{resource} 全量同步耗时 {durationSeconds} 秒。',
   'sync-degraded':
@@ -225,7 +225,7 @@ export function findingActionText(finding: {
   }
   const actions: Record<string, string> = {
     'cluster-ping': '检测连通性',
-    'cluster-sync-restart': '重启全量同步',
+    'cluster-sync-restart': '重试异常任务',
   };
   return actions[kind] ?? '执行修复';
 }

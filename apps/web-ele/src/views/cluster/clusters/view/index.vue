@@ -15,6 +15,7 @@ import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
 import { getCluster } from '#/api/core/cluster';
 import { requestClient } from '#/api/request';
 
+import { importStatusOf, syncScopeText } from '../helpers';
 import CapabilityPanel from './components/CapabilityPanel.vue';
 
 defineOptions({ name: 'ClusterDetail' });
@@ -52,12 +53,10 @@ const importTypeText = computed(() =>
     ? 'Secret Token 导入'
     : 'kubeconfig 文件导入',
 );
-const importStatusText = computed(() => {
-  const s = detail.value?.status?.importStatus;
-  if (s === 'success') return '导入成功';
-  if (s === 'failed') return '导入失败';
-  return s ? String(s) : '-';
-});
+const importStatusText = computed(
+  () => importStatusOf(detail.value?.status?.importStatus)?.text ?? '-',
+);
+const syncScope = computed(() => syncScopeText(detail.value?.status));
 const healthText = computed(() => {
   const s = detail.value?.status?.status;
   if (s === 'ready') return '就绪';
@@ -187,7 +186,19 @@ onUnmounted(() => {
               <span>基本信息</span>
               <span>
                 <el-button link type="primary" @click="load">刷新</el-button>
-                <el-button link type="danger" @click="onDelete">删除</el-button>
+                <el-tooltip
+                  v-if="syncScope"
+                  content="请先在服务端移除此连接的同步范围配置并重启服务"
+                >
+                  <span
+                    ><el-button disabled link type="danger"
+                      >删除</el-button
+                    ></span
+                  >
+                </el-tooltip>
+                <el-button v-else link type="danger" @click="onDelete"
+                  >删除</el-button
+                >
               </span>
             </div>
           </template>
@@ -262,6 +273,9 @@ onUnmounted(() => {
             <el-descriptions-item label="同步状态">
               {{ importStatusText }}
             </el-descriptions-item>
+            <el-descriptions-item v-if="syncScope" :span="2" label="缓存范围">
+              {{ syncScope }}
+            </el-descriptions-item>
             <el-descriptions-item label="连通状态">
               {{ healthText }}
             </el-descriptions-item>
@@ -300,6 +314,9 @@ onUnmounted(() => {
           <el-descriptions :column="2" border size="small">
             <el-descriptions-item label="同步状态">
               {{ importStatusText }}
+            </el-descriptions-item>
+            <el-descriptions-item v-if="syncScope" :span="2" label="缓存范围">
+              {{ syncScope }}
             </el-descriptions-item>
             <el-descriptions-item label="连通状态">
               {{ healthText }}

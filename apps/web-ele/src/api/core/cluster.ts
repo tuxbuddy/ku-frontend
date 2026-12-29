@@ -20,6 +20,8 @@ export interface Cluster {
     healthStatusReason?: string;
     importStatus?: string;
     status?: string;
+    syncMode?: 'live' | 'selected';
+    syncResources?: string[];
   };
 }
 
