@@ -7,7 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 UPSTREAM = {
     "deploy/scripts/ci/b08/sample.json": "0694c69a83ac4f808800117e246048a320480ad33a374c58fd6eea4db68f5646",
-    "ku-service/scripts/review/c04/handoffs.json": "c2c2e683690bed5b7acfbde2194cfadba3940c071e4d8ab792f8c97204794b52",
+    "kubuddy-service/scripts/review/c04/handoffs.json": "c2c2e683690bed5b7acfbde2194cfadba3940c071e4d8ab792f8c97204794b52",
     "manage-service/scripts/review/c04/result.json": "b6df19a9e0d8ea6270daa564b8a45061ec21c96db71c5f47bae428b5d61b054e",
 }
 DENIALS = {

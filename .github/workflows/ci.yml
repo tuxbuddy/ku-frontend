@@ -97,7 +97,7 @@ jobs:
       - name: Verify API groups
         run: node scripts/check-api-groups.mjs
       # 版本同步是发布约束，运行时分别比较控制台和服务端的实际版本。
-      - name: Check version lockstep with ku-service
+      - name: Check version lockstep with kubuddy-service
         run: node scripts/check-version-lockstep.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

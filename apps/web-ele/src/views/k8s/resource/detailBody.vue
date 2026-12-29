@@ -1173,7 +1173,7 @@ function onMoreCommand(command: string) {
       break;
     }
     case 'docs': {
-      window.open('https://tuxbuddy.github.io/ku/docs', '_blank');
+      window.open('https://tuxbuddy.github.io/kubuddy/docs', '_blank');
       break;
     }
     case 'meta': {

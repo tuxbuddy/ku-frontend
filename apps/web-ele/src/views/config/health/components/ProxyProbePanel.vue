@@ -45,7 +45,7 @@ const PROBE_WS_PATH = '/k8s-ws/probe';
 const REACHABILITY_PATH = '/k8s-ws/reachability';
 const PROBE_MESSAGE_TYPE = 'kubuddy-probe-ok';
 const PROBE_TIMEOUT_MS = 8000;
-const DOC_URL = 'https://tuxbuddy.github.io/ku/zh/install/reverse-proxy';
+const DOC_URL = 'https://tuxbuddy.github.io/kubuddy/zh/install/reverse-proxy';
 
 const probing = ref(false);
 

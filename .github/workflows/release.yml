@@ -94,7 +94,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           set -euo pipefail
-          archive="ku-frontend-${TAG}.zip"
+          archive="kubuddy-frontend-${TAG}.zip"
           out="$RUNNER_TEMP/console-release"
           mkdir "$out"
           cd apps/web-ele/dist
@@ -107,11 +107,16 @@ jobs:
           cd "$out"
           unzip -tq "$archive"
           sha256sum "$archive" > "$archive.sha256"
+          # Keep scripted downloads working. Each checksum names its own file.
+          legacy="ku-frontend-${TAG}.zip"
+          cp "$archive" "$legacy"
+          sha256sum "$legacy" > "$legacy.sha256"
+          cmp "$archive" "$legacy"
 
       - name: Upload dist
         uses: actions/upload-artifact@v7
         with:
-          name: ku-frontend-dist
+          name: kubuddy-frontend-dist
           path: apps/web-ele/dist
           if-no-files-found: error
           retention-days: 30
@@ -128,6 +133,8 @@ jobs:
           fail_on_unmatched_files: true
           overwrite_files: false
           files: |
+            ${{ runner.temp }}/console-release/kubuddy-frontend-${{ steps.version.outputs.tag }}.zip
+            ${{ runner.temp }}/console-release/kubuddy-frontend-${{ steps.version.outputs.tag }}.zip.sha256
             ${{ runner.temp }}/console-release/ku-frontend-${{ steps.version.outputs.tag }}.zip
             ${{ runner.temp }}/console-release/ku-frontend-${{ steps.version.outputs.tag }}.zip.sha256
         env:

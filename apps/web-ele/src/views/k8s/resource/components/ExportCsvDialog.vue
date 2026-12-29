@@ -13,7 +13,7 @@
  *
  * 实现差异（有意为之，已记档）：
  *   原版的前两档（已选 / 当前页）是**前端拼 CSV**；复刻端改成**服务端**按 id / 页码切片
- *   （ku-service 的 cluster-cache/export 新增 rowIds / pageNum / pageSize）——
+ *   （kubuddy-service 的 cluster-cache/export 新增 rowIds / pageNum / pageSize）——
  *   列序与取值仍由服务端白名单投影 ⇒ CSV 内容与原版等价。
  */
 import type { ExportColumn, ExportFilters } from '#/api/core/cluster-export';
