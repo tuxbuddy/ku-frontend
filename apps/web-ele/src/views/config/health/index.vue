@@ -327,9 +327,7 @@ async function onClusterAction(kind: string, clusterId: string) {
           confirmButtonText: '确定',
         });
       } else if (result?.data?.nothingToDo) {
-        ElMessage.info(
-          '该集群当前没有需要重试的同步任务：所有资源都在正常同步，缓存保持原样。',
-        );
+        ElMessage.info('当前没有需要重试的资源任务。');
       } else {
         ElMessage.success(result?.message || '已生效');
       }
@@ -380,9 +378,7 @@ async function onFindingFix(finding: DiagnosticsFinding) {
     const result: any = await runDiagnosticsAction(body);
     if (result?.success) {
       if (kind === 'cluster-sync-restart' && result?.data?.nothingToDo) {
-        ElMessage.info(
-          '该集群当前没有需要重试的同步任务：所有资源都在正常同步，缓存保持原样。',
-        );
+        ElMessage.info('当前没有需要重试的资源任务。');
       } else {
         ElMessage.success(result?.message || '已生效');
       }

@@ -54,6 +54,9 @@ const pill = computed<{
   if (props.healthStatus === 'error') {
     return { label: HOME_TEXT.unhealthy, tone: 'danger' };
   }
+  if (props.importStatus === 'live' && props.healthStatus === 'ready') {
+    return { label: HOME_TEXT.live, tone: 'neutral' };
+  }
   if (props.healthStatus === 'ready') {
     return { label: HOME_TEXT.healthy, tone: 'success' };
   }

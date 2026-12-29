@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.4 - 2026-12-29
+
+- 集群列表、详情和诊断页显示仅实时访问的连接。选定缓存范围的连接可在列表展开卡片及详情查看资源种类。连接健康状态单独展示。
+- 首页对仅实时访问的连接显示说明，不发起资源统计请求。诊断页保留连通性检测，重试按钮仅用于有缓存的连接。
+- 请配合 [KuBuddy 服务端 v0.6.4](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.4) 使用。单独部署控制台时请校验 `ku-frontend-v0.6.4.zip.sha256`，将完整 ZIP 解压到空目录。
+
 ## v0.6.3 - 2026-12-29
 
 - 此版本配套 [KuBuddy 服务端 v0.6.3](https://github.com/tuxbuddy/ku-service/releases/tag/v0.6.3) 的 ReplicaSet 缓存。控制台业务逻辑和权限要求保持不变。查看资源前，请确认集群同步任务成功，当前用户拥有对应命名空间的列表权限。

@@ -20,6 +20,8 @@ export const HOME_TEXT = {
   clusterUsageCpu: 'CPU',
   clusterUsageMemory: '内存',
   importing: '导入中',
+  live: '仅实时访问',
+  liveHint: '此连接只按现有权限访问实时接口，不缓存资源，也不提供资源统计。',
   importFailed: '导入失败',
 
   // ===== 当前集群概览（KPI） =====

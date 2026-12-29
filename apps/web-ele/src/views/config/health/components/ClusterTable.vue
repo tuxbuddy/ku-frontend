@@ -131,12 +131,13 @@ function isRunning(cluster: any, kind: string): boolean {
       <template #default="{ row }">
         <div class="cluster-actions">
           <el-button
+            v-if="row.importStatus !== 'live'"
             :loading="isRunning(row, 'cluster-sync-restart')"
             size="small"
             text
             @click="emit('action', 'cluster-sync-restart', row.uid)"
           >
-            重启全量同步
+            重试异常任务
           </el-button>
           <el-button
             :loading="isRunning(row, 'cluster-ping')"

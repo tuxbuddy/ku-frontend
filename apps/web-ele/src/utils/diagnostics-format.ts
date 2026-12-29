@@ -88,6 +88,7 @@ export const HEALTH_STATUS_TEXT: Record<string, string> = {
 export const IMPORT_STATUS_TEXT: Record<string, string> = {
   failed: '导入失败',
   importing: '导入中',
+  live: '仅实时访问',
   success: '导入成功',
 };
 
