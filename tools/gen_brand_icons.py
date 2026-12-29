@@ -99,6 +99,7 @@ def main() -> int:
             # favicon.svg 的源是圆角母版 logo.svg（控制台 public 里另有一份去掉 a11y 属性的同名文件）
             pairs = {name: PUBLIC / name for name in SITE_FILES}
             pairs["favicon.svg"] = ROUNDED_SVG
+            pairs["logo.svg"] = ROUNDED_SVG
             for name, src in pairs.items():
                 shutil.copy2(src, site_dir / name)
             for name, src in pairs.items():
