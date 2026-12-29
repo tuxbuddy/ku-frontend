@@ -29,12 +29,12 @@ const ctx = await browser.newContext({
 });
 const page = await ctx.newPage();
 
-await page.route('**/repos/tuxbuddy/ku-service/releases/latest', (route) =>
+await page.route('**/repos/tuxbuddy/kubuddy-service/releases/latest', (route) =>
   route.fulfill({
     contentType: 'application/json',
     body: JSON.stringify({
       tag_name: FAKE,
-      html_url: `https://github.com/tuxbuddy/ku-service/releases/tag/${FAKE}`,
+      html_url: `https://github.com/tuxbuddy/kubuddy-service/releases/tag/${FAKE}`,
     }),
   }),
 );

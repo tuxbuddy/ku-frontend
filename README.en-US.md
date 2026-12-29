@@ -4,9 +4,9 @@
 
 **KuBuddy** is the web console for a multi-cluster Kubernetes management platform.
 
-This repository holds the console front end: Vue 3 + Vite + TypeScript + Element Plus, driven by the routing, menu and resource model exposed by [ku-service](https://github.com/tuxbuddy/ku-service).
+This repository holds the console front end: Vue 3 + Vite + TypeScript + Element Plus, driven by the routing, menu and resource model exposed by [kubuddy-service](https://github.com/tuxbuddy/kubuddy-service).
 
-[Website & docs](https://tuxbuddy.github.io/ku/) · [Changelog](https://tuxbuddy.github.io/ku/changelog/) · [Server repository](https://github.com/tuxbuddy/ku-service)
+[Website & docs](https://tuxbuddy.github.io/kubuddy/) · [Changelog](https://tuxbuddy.github.io/kubuddy/changelog/) · [Server repository](https://github.com/tuxbuddy/kubuddy-service)
 
 </div>
 
@@ -14,9 +14,9 @@ This repository holds the console front end: Vue 3 + Vite + TypeScript + Element
 
 | Repository | Contents |
 | --- | --- |
-| [tuxbuddy/ku-service](https://github.com/tuxbuddy/ku-service) | Go server (Hertz): menus, routing, cluster access, resource model |
-| **tuxbuddy/ku-frontend** (this repo) | Console front end |
-| [tuxbuddy/ku](https://github.com/tuxbuddy/ku) | Website, docs, changelog, K8s deployment manifests |
+| [tuxbuddy/kubuddy-service](https://github.com/tuxbuddy/kubuddy-service) | Go server (Hertz): menus, routing, cluster access, resource model |
+| **tuxbuddy/kubuddy-frontend** (this repo) | Console front end |
+| [tuxbuddy/kubuddy](https://github.com/tuxbuddy/kubuddy) | Website, docs, changelog, K8s deployment manifests |
 
 All three repositories ship on the **same version line** (currently `v0.1.0`).
 

@@ -10,7 +10,7 @@
  *   · 时区默认值 = 集群时区（search 模式）或浏览器时区 `tz.guess()`。
  *
  * 后端 query spec 的日期布局是 `2006-01-02T15:04:05.000Z07:00`
- * （ku-service/biz/service/query_spec_gen.go），所以这里输出同形态。
+ * （kubuddy-service/biz/service/query_spec_gen.go），所以这里输出同形态。
  *
  * 不引 dayjs 时区插件：Intl.DateTimeFormat 已能给出任意 IANA 时区在某一瞬间的偏移，
  * 且没有额外依赖面。

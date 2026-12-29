@@ -1,6 +1,6 @@
 # C07 · 工作负载与主机证据离线核对
 
-[浏览器任务 #120](https://github.com/tuxbuddy/ku-frontend/issues/120) · [两站记录与验收 #34](https://github.com/tuxbuddy/deploy/issues/34) · [L2 评审 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47)
+[浏览器任务 #120](https://github.com/tuxbuddy/kubuddy-frontend/issues/120) · [两站记录与验收 #34](https://github.com/tuxbuddy/deploy/issues/34) · [L2 评审 #47](https://github.com/tuxbuddy/TuxBuddy/issues/47)
 
 本目录不接入发布应用。直接用 Chromium 打开本目录的 `index.html`。默认关闭，所有内容均在本地，无需凭据。静态样本随文件公开，不能用它保存受限数据或证明服务器鉴权。没有登录、交换票据、真实跳站、运行时遥测或网络请求。
 
@@ -31,4 +31,4 @@ REVIEW_OUT="$(mktemp -d)" node tools/c07/check.mjs
 python3 -B tools/c07/prepare.py ..
 ```
 
-最后一条为可选的离线跨仓核对。父目录需含 [deploy 的 B08 样本](https://github.com/tuxbuddy/deploy/blob/e24f4a341b906a82491f5e984f1968c95b9b1002/scripts/ci/b08/sample.json)、[ku-service 来源选择](https://github.com/tuxbuddy/ku-service/blob/6970ddad925185fd47fcac007ea6f43b12593319/scripts/review/c04/handoffs.json) 和 [manage-service 回执](https://github.com/tuxbuddy/manage-service/blob/edd63b9a4d2660989dc51519125440931f91f93d/scripts/review/c04/result.json)。先校验文件摘要，再逐项按审计引用连接。仅核准更新后使用 `--write` 重建静态文件。
+最后一条为可选的离线跨仓核对。父目录需含 [deploy 的 B08 样本](https://github.com/tuxbuddy/deploy/blob/e24f4a341b906a82491f5e984f1968c95b9b1002/scripts/ci/b08/sample.json)、[kubuddy-service 来源选择](https://github.com/tuxbuddy/kubuddy-service/blob/6970ddad925185fd47fcac007ea6f43b12593319/scripts/review/c04/handoffs.json) 和 [manage-service 回执](https://github.com/tuxbuddy/manage-service/blob/edd63b9a4d2660989dc51519125440931f91f93d/scripts/review/c04/result.json)。先校验文件摘要，再逐项按审计引用连接。仅核准更新后使用 `--write` 重建静态文件。

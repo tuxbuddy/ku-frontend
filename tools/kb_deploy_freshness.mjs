@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * 部署新鲜度对账：后端服务的静态目录（ku-service/public）是否与**最新构建**一致。
+ * 部署新鲜度对账：后端服务的静态目录（kubuddy-service/public）是否与**最新构建**一致。
  *
  * ⚠️ 为什么必须有这一步（2026-11-30 发现）：
- *   · 后端服务的是 ku-service/public（不是 apps/web-ele/dist）；
+ *   · 后端服务的是 kubuddy-service/public（不是 apps/web-ele/dist）；
  *   · 前端门禁的浏览器步骤测的是**服务里那份**资产；
  *   · 而门禁只做「构建」不做「部署」（部署是 tools/deploy_fe.sh 的职责）
  *     ⇒ 源码改了但没部署 ⇒ 门禁全绿，测的却是**旧资产** ⇒ **假绿**。
@@ -27,7 +27,7 @@ function arg(name, def) {
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKSPACE = process.env.KUBUDDY_WORKSPACE ?? resolve(REPO_ROOT, '..');
 const SERVICE_DIR =
-  process.env.KUBUDDY_SERVICE_DIR ?? resolve(WORKSPACE, 'ku-service');
+  process.env.KUBUDDY_SERVICE_DIR ?? resolve(WORKSPACE, 'kubuddy-service');
 
 const DIST = resolve(arg('dist', resolve(REPO_ROOT, 'apps/web-ele/dist')));
 const PUBLIC = resolve(

@@ -5,11 +5,11 @@ checkPullRequestTemplate: true
 
 contact_links:
   - name: ❓ 使用问题
-    url: https://github.com/tuxbuddy/ku/discussions
+    url: https://github.com/tuxbuddy/kubuddy/discussions
     about: 部署、配置、使用类问题请到 Discussions 提问，便于沉淀为文档。
 
   - name: 🐛 服务端缺陷
-    url: https://github.com/tuxbuddy/ku-service/issues
+    url: https://github.com/tuxbuddy/kubuddy-service/issues
     about: 接口、数据库、部署清单相关缺陷请提在服务端仓。
 
 # 首次贡献者的 PR 欢迎语

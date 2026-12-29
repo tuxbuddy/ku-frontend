@@ -1,11 +1,11 @@
 {
   "name": "@kubuddy/locales",
-  "version": "0.6.5",
-  "homepage": "https://tuxbuddy.github.io/ku/",
-  "bugs": "https://github.com/tuxbuddy/ku-frontend/issues",
+  "version": "0.6.6",
+  "homepage": "https://tuxbuddy.github.io/kubuddy/",
+  "bugs": "https://github.com/tuxbuddy/kubuddy-frontend/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tuxbuddy/ku-frontend.git",
+    "url": "git+https://github.com/tuxbuddy/kubuddy-frontend.git",
     "directory": "packages/locales"
   },
   "license": "MIT",

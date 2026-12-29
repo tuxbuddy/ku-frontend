@@ -15,7 +15,7 @@
  *   3) icons-unused/ 备查目录不得与打包目录有交集（防重复打包）。
  *
  * 用法: node tools/kb_icon_registry_check.mjs
- *   环境变量: KB_GO_DIR（后端仓根，默认为 ../ku-service）
+ *   环境变量: KB_GO_DIR（后端仓根，默认为 ../kubuddy-service）
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,8 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 // 菜单跟随服务端发布。允许从环境指定独立检出的服务端目录。
-const GO_DIR = process.env.KB_GO_DIR || path.resolve(ROOT, '../ku-service');
+const GO_DIR =
+  process.env.KB_GO_DIR || path.resolve(ROOT, '../kubuddy-service');
 const MENU_DIR = path.join(GO_DIR, 'pkg/resources/menu');
 const ICONS_DIR = path.join(ROOT, 'packages/icons/src/svg/icons');
 const UNUSED_DIR = path.join(ROOT, 'packages/icons/src/svg/icons-unused');

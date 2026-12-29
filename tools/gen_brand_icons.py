@@ -71,7 +71,7 @@ def render(svg: Path, px: int, out: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--site-dir", default=None, help="官网 public 目录（默认 ../ku/src/.vuepress/public）")
+    parser.add_argument("--site-dir", default=None, help="官网 public 目录（默认 ../kubuddy/src/.vuepress/public）")
     parser.add_argument("--no-site", action="store_true", help="不写官网副本")
     parser.add_argument("--emit-data-uri", default=None, help="把 512 图标写成 data URI 文本（品牌配置用）")
     args = parser.parse_args()
@@ -90,7 +90,7 @@ def main() -> int:
         site_dir = (
             Path(args.site_dir)
             if args.site_dir
-            else REPO_ROOT.parent / "ku" / "src" / ".vuepress" / "public"
+            else REPO_ROOT.parent / "kubuddy" / "src" / ".vuepress" / "public"
         )
         if not site_dir.is_dir():
             print(f"!! 官网 public 目录不存在，跳过：{site_dir}")

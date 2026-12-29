@@ -9,9 +9,9 @@ import { KUBUDDY_SITE_BASE, KUBUDDY_SITE_ORIGIN } from '@kubuddy/constants';
 /**
  * 站点源（host 根，无尾斜杠）。
  *
- * ⚠️ 与 SITE_URL 分开：SITE_URL 是**首页全址**（默认已含子路径 /ku/），
+ * ⚠️ 与 SITE_URL 分开：SITE_URL 是**首页全址**（默认已含子路径 /kubuddy/），
  * 而拼站内路径需要的是「源 + 子路径」。若拿首页全址再拼一次子路径，
- * 会得到 /ku/ku/ ⇒ 404（实测过）。
+ * 会得到 /kubuddy/kubuddy/ ⇒ 404（实测过）。
  */
 const SITE_ORIGIN = (
   import.meta.env.VITE_APP_SITE_ORIGIN ?? KUBUDDY_SITE_ORIGIN
@@ -30,9 +30,9 @@ export const SITE_URL = (
 ).replace(/\/$/, '');
 
 /**
- * 拼站点内路径：sitePath('changelog/') → 'https://tuxbuddy.github.io/ku/changelog/'
+ * 拼站点内路径：sitePath('changelog/') → 'https://tuxbuddy.github.io/kubuddy/changelog/'
  *
- * ⚠️ SITE_URL 默认**已经含**子路径 ⇒ 不能无条件再拼一次（那是 /ku/ku/）。
+ * ⚠️ SITE_URL 默认**已经含**子路径 ⇒ 不能无条件再拼一次（那是 /kubuddy/kubuddy/）。
  * 故按「SITE_URL 是否已以子路径结尾」判：已含则直接用，否则补上。
  */
 export const sitePath = (path: string): string => {

@@ -69,7 +69,7 @@ describe('详情抽屉 YAML 键序（ISSUE-170）', () => {
   it('顶层保持传入对象的键序（metadata → apiVersion → kind → spec → status）', () => {
     const text = detailYaml(
       {
-        metadata: { name: 'ku-service', namespace: 'kubuddy' },
+        metadata: { name: 'kubuddy-service', namespace: 'kubuddy' },
         apiVersion: 'apps/v1',
         kind: 'Deployment',
         spec: { replicas: 1 },

@@ -52,7 +52,7 @@ describe('控制台和服务端独立检查更新', () => {
     await useNewVersionNotice().checkLatestVersion();
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(
-      'https://api.github.com/repos/tuxbuddy/ku-frontend/releases/latest',
+      'https://api.github.com/repos/tuxbuddy/kubuddy-frontend/releases/latest',
       expect.objectContaining({
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
@@ -65,7 +65,7 @@ describe('控制台和服务端独立检查更新', () => {
     const el = document.createElement('div');
     render(message, el);
     expect(el.querySelector('a')?.href).toBe(
-      'https://github.com/tuxbuddy/ku-frontend/releases/tag/v0.6.3',
+      'https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.6.3',
     );
     el.querySelector('button')?.click();
     expect(close).toHaveBeenCalledOnce();
@@ -82,7 +82,7 @@ describe('控制台和服务端独立检查更新', () => {
     await checkServerVersion('0.6.3');
     expect(request).toHaveBeenCalledTimes(1);
     expect(request.mock.calls[0]?.[0]).toBe(
-      'https://api.github.com/repos/tuxbuddy/ku-service/releases/latest',
+      'https://api.github.com/repos/tuxbuddy/kubuddy-service/releases/latest',
     );
     expect(notify).not.toHaveBeenCalled();
   });

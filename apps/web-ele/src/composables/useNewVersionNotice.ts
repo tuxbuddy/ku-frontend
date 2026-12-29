@@ -11,12 +11,12 @@ const components = {
   console: {
     ignoredKey: 'kubuddy-ignored-console-version',
     label: '控制台',
-    repo: 'tuxbuddy/ku-frontend',
+    repo: 'tuxbuddy/kubuddy-frontend',
   },
   service: {
     ignoredKey: 'kubuddy-ignored-service-version',
     label: '服务端',
-    repo: 'tuxbuddy/ku-service',
+    repo: 'tuxbuddy/kubuddy-service',
   },
 } as const;
 

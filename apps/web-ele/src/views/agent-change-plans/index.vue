@@ -131,7 +131,7 @@ async function copyMcpConfig() {
 /** 原版这三个按钮的落点：文档站 v4/mcp/、个人信息里的访问密钥页。 */
 function openMcpDoc() {
   window.open(
-    'https://tuxbuddy.github.io/ku/v4/mcp/',
+    'https://tuxbuddy.github.io/kubuddy/v4/mcp/',
     '_blank',
     'noopener,noreferrer',
   );
