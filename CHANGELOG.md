@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.7 - 2026-12-30
+
+### 配套服务端滚动升级
+
+本版供 KuBuddy 服务端 v0.6.7 镜像打包使用，延续 v0.6.6 的页面、接口和依赖。独立部署可下载 `kubuddy-frontend-v0.6.7.zip` 和同名校验文件。
+
 ## v0.6.6 - 2026-12-29
 
 - 控制台、帮助链接和版本提醒统一指向 [KuBuddy](https://tuxbuddy.github.io/kubuddy/) 与 `kubuddy-frontend`、`kubuddy-service`。保留原有偏好键、登录回调和 API 地址。
