@@ -1,6 +1,6 @@
 {
   "name": "@kubuddy/web-ele",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "KuBuddy 控制台前端（Element Plus 版）",
   "homepage": "https://tuxbuddy.github.io/kubuddy/",
   "bugs": "https://github.com/tuxbuddy/kubuddy-frontend/issues",
