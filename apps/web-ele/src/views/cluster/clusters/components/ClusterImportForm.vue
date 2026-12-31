@@ -18,6 +18,8 @@ import { parse as parseYaml } from 'yaml';
 import { ElMessage } from '#/adapter/element-plus';
 import KbTimeZonePicker from '#/views/k8s/resource/components/KbTimeZonePicker.vue';
 
+import { buildKubeconfigImportSecret } from './kubeconfigImport';
+
 const props = withDefaults(
   defineProps<{
     initial?: Cluster | null;
@@ -132,12 +134,7 @@ function applyContext(ctxName: string) {
     (u: any) => u?.name === ctx?.context?.user,
   );
   apiServerUrl.value = clusterEntry?.cluster?.server ?? '';
-  importSecret.value = JSON.stringify({
-    certificateAuthorityData:
-      clusterEntry?.cluster?.['certificate-authority-data'] ?? '',
-    clientCertificateData: userEntry?.user?.['client-certificate-data'] ?? '',
-    clientKeyData: userEntry?.user?.['client-key-data'] ?? '',
-  });
+  importSecret.value = buildKubeconfigImportSecret(clusterEntry, userEntry);
 }
 
 /** kubeconfig 导入方式下要提交的 importSecretInfo。 */

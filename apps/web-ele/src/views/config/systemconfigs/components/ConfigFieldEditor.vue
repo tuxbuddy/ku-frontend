@@ -16,6 +16,7 @@ import { ElMessage } from '#/adapter/element-plus';
 import { getSystemConfig, updateSystemConfig } from '#/api/core/system-config';
 
 import { CONFIG_FIELD_SPECS, CONFIG_LABEL_WIDTH } from './fieldSpecs';
+import { buildSystemConfigUpdateBody } from './systemConfigUpdate';
 
 defineOptions({ name: 'ConfigFieldEditor' });
 
@@ -36,6 +37,8 @@ const saving = ref(false);
 const data = ref<Record<string, any>>({});
 /** 未识别的字段/结构原样保留。 */
 let rawSpec: Record<string, any> = {};
+/** 配置项 metadata（保存时必须带回 name，见 buildSystemConfigUpdateBody）。 */
+let rawMetadata: Record<string, any> = {};
 
 type FieldKind = 'bool' | 'json' | 'number' | 'string';
 
@@ -105,6 +108,7 @@ async function load() {
   try {
     const res: any = await getSystemConfig<Record<string, any>>(props.uid);
     rawSpec = (res?.spec ?? {}) as Record<string, any>;
+    rawMetadata = (res?.metadata ?? {}) as Record<string, any>;
     data.value = { ...res?.spec?.data };
     const text: Record<string, string> = {};
     for (const [key, value] of Object.entries(data.value)) {
@@ -145,10 +149,16 @@ async function save() {
         return;
       }
     }
-    await updateSystemConfig(props.uid, {
-      metadata: { uid: props.uid },
-      spec: { ...rawSpec, data: payload },
-    } as any);
+    await updateSystemConfig(
+      props.uid,
+      buildSystemConfigUpdateBody({
+        data: payload,
+        metadata: rawMetadata,
+        name: props.name,
+        spec: rawSpec,
+        uid: props.uid,
+      }) as any,
+    );
     ElMessage.success('已保存');
     await load();
   } catch (error: any) {
