@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.8 - 2026-12-31
+
+### 修复
+
+- 集群导入：kubeconfig 使用 Bearer Token 认证时透传 users[].user.token，不再以空凭据提交导致 500 I/O error（#136）。
+- 系统设置：保存请求携带 metadata.name，修复后端必填校验返回 400 Failed to read request（#137）。
+
+配套服务端 v0.6.8；控制台接口、依赖与页面结构不变，独立部署可下载 kubuddy-frontend-v0.6.8.zip 和同名校验文件。
+
 ## v0.6.7 - 2026-12-30
 
 ### 配套服务端滚动升级
