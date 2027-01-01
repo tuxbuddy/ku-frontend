@@ -1,6 +1,6 @@
 {
   "name": "@kubuddy/tailwind-config",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "homepage": "https://tuxbuddy.github.io/kubuddy/",
   "bugs": "https://github.com/tuxbuddy/kubuddy-frontend/issues",
