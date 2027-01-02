@@ -58,6 +58,8 @@ jobs:
           fetch-depth: 0
       - name: Setup Node
         uses: ./.github/actions/setup-node
+      - name: Verify console deployment and same-origin routing
+        run: python3 scripts/deploy/test_render.py
       - name: Vitest
         run: pnpm run test:unit
       - name: Replay C07 offline in Chromium

@@ -10,7 +10,7 @@ KuBuddy v0.11.0 控制台通过同源 API 连接 [KuBuddy 服务端](https://git
 
 新文件名为 `kubuddy-frontend-v0.11.0.zip`。旧脚本仍可下载同内容的 `ku-frontend-v0.11.0.zip`，请配套使用各自的校验文件。
 
-官方服务端镜像内置构建时配套的控制台。独立部署时请下载 [v0.11.0 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.11.0)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。保留上一版静态目录以便回切。
+从 v0.11.0 开始，请[独立部署控制台](scripts/deploy/README.md)。使用 `ghcr.io/tuxbuddy/kubuddy-frontend:v0.11.0`，或将经校验的 [v0.11.0 ZIP](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.11.0) 部署到静态服务器。入口按路径将页面和 API 分发到各自的服务。
 
 ## 开发
 
@@ -38,4 +38,4 @@ pnpm run build:ele
 
 ## 发布
 
-同步所有工作区的版本，编写 `docs/releases/vX.Y.Z.md`，执行 `pnpm run gen:changelog`。在通过检查的提交上推送匹配的 `vX.Y.Z` 标签。发布工作流会生成 ZIP 和校验文件，服务端镜像按标签获取并验证该归档。
+同步所有工作区的版本，编写 `docs/releases/vX.Y.Z.md`，执行 `pnpm run gen:changelog`。在通过检查的提交上推送匹配的 `vX.Y.Z` 标签。发布工作流会生成 ZIP 和校验文件，再从同一份校验通过的归档发布控制台镜像。
