@@ -18,13 +18,15 @@ import { requestClient } from '#/api/request';
 
 import MatchLabelsDialog from './components/MatchLabelsDialog.vue';
 import NodeSelectionDialog from './components/NodeSelectionDialog.vue';
+import ResourceObjectForm from './components/ResourceObjectForm.vue';
+import { parseDetailTarget } from './detailHelpers';
+import { formFor } from './formDefinitions';
 import {
   currentNodeName,
   currentNodeSelector,
   insertNodeName,
   insertNodeSelector,
 } from './nodeScheduling';
-
 defineOptions({ name: 'K8sResourceEdit' });
 
 const route = useRoute();
@@ -52,21 +54,12 @@ const schedulingCtx = ref<null | {
 }>(null);
 
 /** 资源定位信息（params 优先，path 兜底）。 */
-const info = computed(() => {
-  const p = route.params as Record<string, string>;
-  const segs = route.path.split('/').filter(Boolean);
-  // /k8s/{group|api}/{version}[/namespaces/{ns}]/{resource}/{name}/edit
-  const groupSeg = p.group ?? segs[1] ?? 'api';
-  const apiGroup = groupSeg === 'api' ? '' : groupSeg;
-  const version = p.version ?? segs[2] ?? 'v1';
-  const ns = p.namespace ?? '';
-  const resource = p.resource ?? segs[segs.length - 3] ?? '';
-  const name = p.name ?? segs[segs.length - 2] ?? '';
-  const clusterId = p.clusterId ?? segs[0] ?? '';
-  return { apiGroup, clusterId, name, namespace: ns, resource, version };
-});
-
-/** 对象在 apiserver 里的绝对路径（不含 /k8s-api 前缀）。 */
+const info = computed(() =>
+  parseDetailTarget(route.path, route.params as Record<string, string>),
+);
+const structured = computed(
+  () => !!formFor(info.value.resource, info.value.apiGroup),
+);
 const objectPath = computed(() => {
   const { apiGroup, clusterId, name, namespace, resource, version } =
     info.value;
@@ -168,11 +161,19 @@ function applyNodeSelector(selector: Record<string, string>) {
   }
 }
 
-onMounted(load);
+onMounted(() => {
+  if (!structured.value) void load();
+});
 </script>
 
 <template>
-  <div v-loading="loading" class="resource-edit">
+  <ResourceObjectForm
+    v-if="structured"
+    :key="route.fullPath"
+    :info="info"
+    editing
+  />
+  <div v-else v-loading="loading" class="resource-edit">
     <el-descriptions :column="4" border size="small">
       <el-descriptions-item label="集群">
         {{ info.clusterId }}

@@ -11,11 +11,13 @@
  * ⚠️ 这组接口**无信封**：成功返回 { success, planId, approvalToken, status, plan }，
  *    失败返回 { success:false, message }（HTTP 仍是 200）⇒ 必须自己判 success。
  */
+import type { AgentImpact } from '#/api/core/agent-governance';
 import type { ChangePlan, ChangePlanStep } from '#/api/core/change-plan';
 
 import { computed, ref, watch } from 'vue';
 
 import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
+import { getAgentImpact } from '#/api/core/agent-governance';
 import {
   approveChangePlan,
   deleteChangePlan,
@@ -23,6 +25,8 @@ import {
   rejectChangePlan,
   rollbackChangePlan,
 } from '#/api/core/change-plan';
+
+import AgentImpactPanel from './AgentImpactPanel.vue';
 
 defineOptions({ name: 'TaskApproveDialog' });
 
@@ -35,6 +39,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** 计划状态发生变化（父组件据此刷新列表）。 */
   changed: [];
+  open: [id: string];
   'update:modelValue': [boolean];
 }>();
 
@@ -71,6 +76,21 @@ const plan = ref<ChangePlan | null>(null);
 const selectedStepIds = ref<string[]>([]);
 const rejectReason = ref('');
 const approvalToken = ref('');
+const impact = ref<AgentImpact>();
+const canReject = computed(
+  () => canApprove.value || status.value === 'APPROVED',
+);
+const canExtend = computed(
+  () =>
+    canApprove.value &&
+    !!plan.value?.expiresAt &&
+    Date.parse(plan.value.expiresAt) > Date.now(),
+);
+let sequence = 0;
+function reload() {
+  emit('changed');
+  void load();
+}
 
 const steps = computed<ChangePlanStep[]>(() => plan.value?.steps ?? []);
 const status = computed(() => plan.value?.status ?? '');
@@ -94,10 +114,19 @@ function statusType(s?: string): string {
 /** 拉计划详情。 */
 async function load() {
   if (!props.planId) return;
+  const ticket = ++sequence;
+  plan.value = null;
+  impact.value = undefined;
+  approvalToken.value = '';
   loading.value = true;
   errorText.value = '';
   try {
-    const res = await getChangePlan(props.planId);
+    const [res, assessment] = await Promise.all([
+      getChangePlan(props.planId),
+      getAgentImpact(props.planId).catch(() => undefined),
+    ]);
+    if (ticket !== sequence) return;
+    impact.value = assessment;
     if (res?.success === false) {
       errorText.value = 'plan not found';
       plan.value = null;
@@ -110,7 +139,7 @@ async function load() {
   } catch (error: any) {
     errorText.value = error?.message ?? String(error);
   } finally {
-    loading.value = false;
+    if (ticket === sequence) loading.value = false;
   }
 }
 
@@ -128,6 +157,28 @@ function toggleStep(stepId: string, checked: boolean) {
 
 /** 批准（stepIds 为空 = 全部批准；非空 = 部分批准）。 */
 async function onApprove() {
+  const affected = impact.value?.rows.some(
+    (r) =>
+      r.state === 'changed' &&
+      (selectedStepIds.value.length === 0 ||
+        selectedStepIds.value.includes(r.stepId)),
+  );
+  if (affected || !impact.value || selectedStepIds.value.length === 0) {
+    const hint = affected
+      ? '目标对象已变化，执行将被拦截。'
+      : impact.value
+        ? ''
+        : '未能读取影响面。';
+    const scope = selectedStepIds.value.length > 0 ? '选中的步骤' : '全部步骤';
+    if (
+      !(await ElMessageBox.confirm(
+        `${hint}批准${scope}后，Agent 可立即尝试执行。`,
+        '确认批准',
+        { type: 'warning' },
+      ).catch(() => false))
+    )
+      return;
+  }
   submitting.value = true;
   try {
     const res: any = await approveChangePlan(
@@ -243,10 +294,17 @@ async function copyToken() {
 }
 
 watch(
-  () => props.modelValue,
-  (open) => {
-    if (open) load();
+  () => [props.modelValue, props.planId],
+  () => {
+    if (props.modelValue) void load();
+    else {
+      sequence++;
+      plan.value = null;
+      impact.value = undefined;
+      approvalToken.value = '';
+    }
   },
+  { immediate: true },
 );
 </script>
 
@@ -301,6 +359,20 @@ watch(
             {{ plan.description || '-' }}
           </el-descriptions-item>
         </el-descriptions>
+        <AgentImpactPanel
+          v-if="impact"
+          :impact="impact"
+          :id="planId"
+          :can-extend="canExtend"
+          @changed="reload"
+          @open="emit('open', $event)"
+        />
+        <el-alert
+          v-else
+          title="无法读取影响面，请刷新后重新核对。"
+          type="warning"
+          :closable="false"
+        />
 
         <div class="plan-dialog__section">
           <div class="plan-dialog__label">
@@ -343,7 +415,7 @@ watch(
           </el-checkbox>
         </div>
 
-        <div v-if="canApprove" class="plan-dialog__section">
+        <div v-if="canReject" class="plan-dialog__section">
           <div class="plan-dialog__label">拒绝原因（拒绝时必填）</div>
           <el-input
             v-model="rejectReason"
@@ -353,7 +425,10 @@ watch(
           />
         </div>
 
-        <div v-if="approvalToken" class="plan-dialog__section">
+        <div
+          v-if="approvalToken && status === 'APPROVED'"
+          class="plan-dialog__section"
+        >
           <div class="plan-dialog__label">
             审批 Token
             <el-button link type="primary" @click="copyToken">
@@ -380,7 +455,7 @@ watch(
         {{ selectedStepIds.length > 0 ? '批准选中' : '全部批准' }}
       </el-button>
       <el-button
-        v-if="canApprove"
+        v-if="canReject"
         :loading="submitting"
         type="warning"
         @click="onReject"

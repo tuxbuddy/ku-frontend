@@ -19,6 +19,8 @@ import type { ClusterKindInfo } from '#/api/core/cluster-cache-ext';
 
 import { mapResourceNameToKind } from '#/api/core/cluster-cache-ext';
 
+import { formDefinitions } from './formDefinitions';
+
 /** 资源定位信息（族 A / 族 B 通用）。 */
 export interface ResourceContext {
   /** API group（'' = core/v1）。 */
@@ -77,7 +79,8 @@ export function parseApiVersion(apiVersion?: string): {
  */
 function familyBResource(patternSegs: string[]): string {
   const nsIdx = patternSegs.indexOf('namespaces');
-  if (nsIdx !== -1) return patternSegs[nsIdx + 2] ?? '';
+  const scoped = patternSegs[nsIdx + 2];
+  if (nsIdx !== -1 && scoped) return scoped;
   return patternSegs[4] ?? '';
 }
 
@@ -339,24 +342,9 @@ export function objectDetailPath(params: {
  * 交给 create.vue 解析（resolveResourceContext 已覆盖族 B）。资源/集群缺失时
  * 返回 null，调用方回退到隐藏创建页。
  */
-/**
- * 前端**已落地表单组件**的资源（与服务端 `canCreateFromForm` 的 45 项不是同一口径）。
- *
- *   · 五类工作负载 → WorkloadCreateForm
- *   · Service / ConfigMap / IngressClass → 各自专用表单
- * 其余资源「从表单创建」在后端仍标记可用，但本仓只有通用 YAML 创建页 ⇒
- * 调用方需回退到 YAML 创建弹窗，而不是跳到一个没有表单的页面。
- */
-export const CREATE_FORM_RESOURCES: ReadonlySet<string> = new Set([
-  'configmaps',
-  'cronjobs',
-  'daemonsets',
-  'deployments',
-  'ingressclasses',
-  'jobs',
-  'services',
-  'statefulsets',
-]);
+export const CREATE_FORM_RESOURCES: ReadonlySet<string> = new Set(
+  Object.keys(formDefinitions),
+);
 
 /** 该资源是否已有前端创建表单（「从表单创建」必须落到真实表单）。 */
 export function hasCreateForm(resource?: string): boolean {

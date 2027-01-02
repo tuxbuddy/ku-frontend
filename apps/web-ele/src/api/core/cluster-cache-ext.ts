@@ -207,6 +207,12 @@ export interface NodeRequestOnNode {
   podCount: number;
 }
 
+export function getRequestsOnNodes(clusterId: string) {
+  return requestClient.get<NodeRequestOnNode[]>(`${BASE}/request-on-nodes`, {
+    params: { clusterId },
+  });
+}
+
 /**
  * 硬删除缓存项（DELETE .../cluster-cache/cluster-cache?ids=…），返回删除行数。
  *

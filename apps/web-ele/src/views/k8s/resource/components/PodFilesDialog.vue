@@ -25,6 +25,8 @@ import {
   uploadPodFile,
 } from '#/api/core/k8s-files';
 
+import PodDirectory from './PodDirectory.vue';
+
 defineOptions({ name: 'PodFilesDialog' });
 
 const props = defineProps<{
@@ -48,6 +50,12 @@ const visible = computed({
 /** 选中的容器（空串 = 不指定）。 */
 const container = ref('');
 /** 下载目标（容器内绝对路径）。 */
+const active = ref('transfer');
+const busy = ref(false);
+function downloadFromList(path: string) {
+  downloadPath.value = path;
+  void onDownload();
+}
 const downloadPath = ref('');
 const downloading = ref(false);
 /** 上传目标（容器内绝对路径，含文件名）。 */
@@ -60,6 +68,8 @@ const probing = ref(false);
 
 watch(visible, (open) => {
   if (open) {
+    active.value = 'transfer';
+    busy.value = false;
     probeText.value = '';
     // 原版的容器级入口会带上容器名 ⇒ 打开即选中该容器。
     container.value = props.initialContainer ?? '';
@@ -156,7 +166,16 @@ async function onUpload() {
 </script>
 
 <template>
-  <el-dialog v-model="visible" append-to-body title="容器文件" width="640px">
+  <el-dialog
+    v-model="visible"
+    append-to-body
+    title="容器文件"
+    width="min(1080px,95vw)"
+    :close-on-click-modal="false"
+    :show-close="!busy"
+    :close-on-press-escape="!busy"
+    destroy-on-close
+  >
     <el-alert
       :closable="false"
       show-icon
@@ -168,6 +187,7 @@ async function onUpload() {
       <el-form-item label="容器">
         <el-select
           v-model="container"
+          :disabled="busy || uploading || downloading"
           clearable
           placeholder="默认（Pod 的第一个容器）"
           style="width: 260px"
@@ -182,59 +202,80 @@ async function onUpload() {
       </el-form-item>
     </el-form>
 
-    <el-divider content-position="left">下载</el-divider>
-    <div class="row">
-      <el-input
-        v-model="downloadPath"
-        data-testid="input-download-path"
-        placeholder="/var/log/app.log"
-      />
-      <el-button
-        :loading="downloading"
-        data-testid="btn-download"
-        type="primary"
-        @click="onDownload"
+    <el-tabs v-model="active">
+      <el-tab-pane
+        label="目录浏览"
+        name="directory"
+        :disabled="downloading || uploading"
+        lazy
       >
-        下载
-      </el-button>
-      <el-button :loading="probing" @click="onProbe('download')">
-        预检
-      </el-button>
-    </div>
+        <PodDirectory
+          v-if="visible"
+          :key="JSON.stringify([clusterId, namespace, podName, container])"
+          :cluster-id="clusterId"
+          :namespace="namespace"
+          :pod-name="podName"
+          :container="container"
+          @busy="busy = $event"
+          @download="downloadFromList"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="上传与下载" name="transfer" :disabled="busy">
+        <el-divider content-position="left">下载</el-divider>
+        <div class="row">
+          <el-input
+            v-model="downloadPath"
+            data-testid="input-download-path"
+            placeholder="/var/log/app.log"
+          />
+          <el-button
+            :loading="downloading"
+            data-testid="btn-download"
+            type="primary"
+            @click="onDownload"
+          >
+            下载
+          </el-button>
+          <el-button :loading="probing" @click="onProbe('download')">
+            预检
+          </el-button>
+        </div>
 
-    <el-divider content-position="left">上传</el-divider>
-    <div class="row">
-      <el-input v-model="uploadTarget" placeholder="/tmp/app.jar" />
-      <el-button :loading="probing" @click="onProbe('upload')">
-        预检
-      </el-button>
-    </div>
-    <div class="row mt-2">
-      <el-upload
-        :auto-upload="false"
-        :limit="1"
-        :on-change="onFileChange"
-        :show-file-list="true"
-      >
-        <el-button>选择本地文件</el-button>
-      </el-upload>
-      <el-button
-        :loading="uploading"
-        data-testid="btn-upload"
-        type="primary"
-        @click="onUpload"
-      >
-        上传
-      </el-button>
-    </div>
+        <el-divider content-position="left">上传</el-divider>
+        <div class="row">
+          <el-input v-model="uploadTarget" placeholder="/tmp/app.jar" />
+          <el-button :loading="probing" @click="onProbe('upload')">
+            预检
+          </el-button>
+        </div>
+        <div class="row mt-2">
+          <el-upload
+            :auto-upload="false"
+            :limit="1"
+            :on-change="onFileChange"
+            :show-file-list="true"
+          >
+            <el-button>选择本地文件</el-button>
+          </el-upload>
+          <el-button
+            :loading="uploading"
+            data-testid="btn-upload"
+            type="primary"
+            @click="onUpload"
+          >
+            上传
+          </el-button>
+        </div>
 
-    <el-alert
-      v-if="probeText"
-      :closable="false"
-      :title="probeText"
-      class="mt-3"
-      type="success"
-    />
+        <el-alert
+          v-if="probeText"
+          :closable="false"
+          :title="probeText"
+          class="mt-3"
+          type="success"
+        />
+      </el-tab-pane>
+    </el-tabs>
   </el-dialog>
 </template>
 

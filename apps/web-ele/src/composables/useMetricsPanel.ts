@@ -246,7 +246,7 @@ export function useMetricsPanel(params: () => MetricsPanelParams) {
    * 探测 metrics-scraper（原版 `$`，返回「是否已处理完、无需再走 metrics-server」）。
    *
    * 语义：dashboard 有任一指标有序列 ⇒ 命中 metrics-scraper；
-   * 两个指标都 MS_NOT_FOUND ⇒ 返回 false 让上层继续用 metrics-server 原始点；
+   * 组件还没有历史样本或找不到 scraper 时，继续使用实时采样；
    * 其它 errorCode ⇒ 记错误并返回 true（不再回落）。
    */
   async function probeDashboard(input: MetricsPanelParams): Promise<boolean> {
@@ -300,7 +300,13 @@ export function useMetricsPanel(params: () => MetricsPanelParams) {
       return true;
     }
 
-    if (notFound) return false;
+    // A new scraper returns HTTP 200 with empty arrays until its first scrape.
+    // Keep real-time monitoring available while it collects its first point.
+    if (
+      notFound ||
+      (cpuData && memData && !cpuData.errorCode && !memData.errorCode)
+    )
+      return false;
 
     const code = cpuData?.errorCode || memData?.errorCode || 'MS_QUERY_ERROR';
     const message =

@@ -1,0 +1,66 @@
+// Only installed inside an opaque-origin, network-disabled Worker.
+const waiting=new Map();
+let index=0;
+let context,$cluster,$clusterId;
+let tasks=new Set();
+const send=(type,data={})=>postMessage({type,...data});
+const finish=(error,value)=>send('done',{error:error?String(error):'',value});
+class KuboardProxy{
+  constructor(target){this.target=target}
+  execute({url,method}){
+    if(String(method||'get').toLowerCase()!=='get')return Promise.reject(Error('插件只允许读取服务'));
+    return new Promise((resolve,reject)=>{
+      const id=++index;
+      waiting.set(id,{resolve,reject});
+      send('read',{id,target:this.target,url});
+    })
+  }
+}
+const KubuddyProxy=KuboardProxy;
+function openUrlInBlank(url){send('open',{url})}
+function startInitTasks(items){
+  if(!Array.isArray(items)||items.length>48)return finish('初始化任务数量无效');
+  tasks=new Set(items.map(x=>x.name));
+  send('tasks',{items});
+  if(!tasks.size)finish();
+}
+function completeInitTask(name){
+  if(!tasks.delete(name))return finish('初始化任务未登记 '+name);
+  send('completed',{name});
+  if(!tasks.size)finish();
+}
+function failInitTask(name,error){
+  send('failed',{name});
+  finish(name+' · '+String(error||'初始化失败'));
+}
+self.addEventListener('unhandledrejection',e=>finish(e.reason||'插件未处理的错误'));
+self.onmessage=async ({data})=>{
+  try{
+    if(data.type==='response'){
+      const entry=waiting.get(data.id);
+      waiting.delete(data.id);
+      if(data.error)entry?.reject(Error(data.error));
+      else entry?.resolve({data:data.body,status:data.status});
+      return;
+    }
+    context=data.context;
+    $cluster=$clusterId=data.cluster;
+    await importExtension(context,data.mode);
+  }catch(e){finish(e.message||String(e))}
+}
+async function importExtension(ctx,mode){
+  const src=URL.createObjectURL(new Blob([extensionSource],{type:'text/javascript'}));
+  try{
+    const plugin=await import(src);
+    if(mode==='enabled')return finish(null,Boolean(await plugin.isEnabledFor(ctx)));
+    if(mode==='initialize'){
+      await plugin.initializeKuboardAddon(ctx);
+      if(!tasks.size)finish();
+    }else{
+      await plugin.onClick({context:ctx,callback:finish});
+    }
+  }finally{URL.revokeObjectURL(src)}
+}
+Object.assign(self,{KuboardProxy,KubuddyProxy,openUrlInBlank,startInitTasks,completeInitTask,failInitTask});
+Object.defineProperty(self,'$cluster',{get:()=>$cluster});
+Object.defineProperty(self,'$clusterId',{get:()=>$clusterId});

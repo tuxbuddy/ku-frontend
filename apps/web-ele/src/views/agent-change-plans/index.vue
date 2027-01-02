@@ -14,13 +14,15 @@
 import type { ChangePlanTaskSummary } from '#/api/core/change-plan';
 
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getAgentImpact } from '#/api/core/agent-governance';
 import {
   approveChangePlan,
   deleteChangePlan,
+  getChangePlan,
   getChangePlanTaskSummary,
   listChangePlans,
   rejectChangePlan,
@@ -29,6 +31,8 @@ import {
 import { listClusters, unwrapList } from '#/api/core/cluster';
 import { k8sNamespaces } from '#/api/core/k8s';
 
+import AgentCenter from './components/AgentCenter.vue';
+import ReviewGroups from './components/ReviewGroups.vue';
 import TaskApproveDialog from './components/TaskApproveDialog.vue';
 import TaskSummaryBar from './components/TaskSummaryBar.vue';
 
@@ -38,6 +42,30 @@ const loading = ref(false);
 /** 视图：工作台（原版默认）/ 全部记录。 */
 const view = ref<'all' | 'desk'>('desk');
 const router = useRouter();
+const route = useRoute();
+const sections = [
+  { name: 'plans', label: '审批' },
+  { name: 'groups', label: '变更集' },
+  { name: 'overview', label: '治理总览' },
+  { name: 'tools', label: '工具预览' },
+  { name: 'connect', label: '接入与自检' },
+  { name: 'policy', label: '审批策略' },
+];
+const section = computed(
+  () => sections.find((it) => it.name === route.query.section)?.name ?? 'plans',
+);
+function goSection(name: string) {
+  void router.replace({
+    query: { ...route.query, section: name === 'plans' ? undefined : name },
+  });
+}
+function openById(id: string) {
+  approvePlanId.value = id;
+  approveVisible.value = true;
+}
+watch(section, (next) => {
+  if (next === 'plans' || next === 'groups') void refreshAll();
+});
 
 /** 工作台的段选（原版四个计数按钮）：pending / running / attention / 全部。 */
 const seg = ref<'' | 'attention' | 'pending' | 'running'>('');
@@ -330,7 +358,7 @@ async function load() {
 /** 拉任务分组摘要（裸数组）。 */
 async function loadTaskGroups() {
   try {
-    const res: any = await getChangePlanTaskSummary();
+    const res: any = await getChangePlanTaskSummary({ groupBy: 'changeSet' });
     taskGroups.value = Array.isArray(res) ? res : [];
   } catch {
     taskGroups.value = [];
@@ -422,7 +450,14 @@ async function onRollback(row: any) {
       ElMessage.error(res?.message || '回滚失败');
       return;
     }
-    ElMessage.success('已回滚');
+    if (res?.failed || !res?.rolledBack)
+      ElMessage.warning(
+        `回滚了 ${res?.rolledBack ?? 0} 步，失败 ${res?.failed ?? 0} 步，跳过 ${res?.skipped ?? 0} 步。请核对每步结果。`,
+      );
+    else
+      ElMessage.success(
+        `已回滚 ${res.rolledBack} 步，跳过 ${res.skipped ?? 0} 步`,
+      );
     await refreshAll();
   } catch (error: any) {
     ElMessage.error(`回滚失败：${error?.message ?? String(error)}`);
@@ -432,16 +467,41 @@ async function onRollback(row: any) {
 /** 批量批准：任务分组条上的「批准」按钮，作用于该分组下所有待批计划。 */
 async function onBatchApprove(group: any) {
   const ids: string[] = group?.planIds ?? [];
-  const rows = allRows.value.filter(
-    (r) => ids.includes(r.planId) && r.state === 'PENDING',
-  );
+  const rows: { planId: string }[] = [];
+  if (ids.length === 0 || !group.pendingCount) return;
+  loading.value = true;
+  try {
+    for (const id of ids) {
+      const item = await getChangePlan(id);
+      if (!item?.plan) throw new Error('未能读取全部计划');
+      if (item.plan.status !== 'PENDING') continue;
+      const impact = await getAgentImpact(id);
+      if (impact.changed || impact.decision.decision === 'deny') {
+        ElMessage.warning(
+          `计划 ${id} 的目标已变化或策略禁止批准，请逐个核对。`,
+        );
+        return;
+      }
+      rows.push({ planId: id });
+    }
+  } catch {
+    ElMessage.error('未能完成整组检查，未批准任何计划');
+    return;
+  } finally {
+    loading.value = false;
+  }
+  if (rows.length !== group.pendingCount) {
+    ElMessage.warning('待批计划已变化，请刷新后重试');
+    await refreshAll();
+    return;
+  }
   if (rows.length === 0) {
     ElMessage.warning('该任务下没有待批准的变更计划');
     return;
   }
   try {
     await ElMessageBox.confirm(
-      `将批准 ${rows.length} 个计划的全部步骤，批准后 Agent 可立即执行。是否继续？`,
+      `${group.conflictCount ? '有计划可能操作同一对象。' : ''}${group.declarationMismatch ? '任务声明不一致。' : ''}将批准 ${rows.length} 个计划的全部步骤，批准后 Agent 可立即执行。是否继续？`,
       '再次确认批量批准',
       { type: 'warning' },
     );
@@ -498,252 +558,284 @@ onMounted(async () => {
       <span class="page-title">Agent 变更审批</span>
     </div>
 
-    <div class="view-bar">
-      <div class="view-seg" role="tablist">
-        <button
-          type="button"
-          class="view-btn"
-          role="tab"
-          :aria-selected="view === 'desk'"
-          :class="{ 'is-active': view === 'desk' }"
-          @click="view = 'desk'"
-        >
-          工作台
-        </button>
-        <button
-          type="button"
-          class="view-btn"
-          role="tab"
-          :aria-selected="view === 'all'"
-          :class="{ 'is-active': view === 'all' }"
-          @click="view = 'all'"
-        >
-          全部记录
-        </button>
-      </div>
-      <span class="live-chip">
-        <span class="live-chip__dot"></span>
-        实时同步
-      </span>
-    </div>
-
-    <div v-if="view === 'desk'" class="workbench">
-      <div class="filters">
-        <div class="filter-seg">
+    <nav class="review-tabs">
+      <button
+        v-for="tab in sections"
+        :key="tab.name"
+        type="button"
+        :aria-current="section === tab.name ? 'page' : undefined"
+        @click="goSection(tab.name)"
+      >
+        {{ tab.label }}
+      </button>
+    </nav>
+    <ReviewGroups
+      v-if="section === 'groups'"
+      :groups="taskGroups"
+      :rows="allRows"
+      @open="openById"
+      @refresh="refreshAll"
+      @approve="onBatchApprove"
+    />
+    <AgentCenter
+      v-else-if="section !== 'plans'"
+      :section="section"
+      @section="goSection"
+    />
+    <template v-else>
+      <div class="view-bar">
+        <div class="view-seg" role="tablist">
           <button
             type="button"
-            :class="{ 'is-active': seg === 'pending' }"
-            @click="seg = seg === 'pending' ? '' : 'pending'"
+            class="view-btn"
+            role="tab"
+            :aria-selected="view === 'desk'"
+            :class="{ 'is-active': view === 'desk' }"
+            @click="view = 'desk'"
           >
-            待审批
-            <span class="filter-seg__count is-warn">{{ counts.pending }}</span>
+            工作台
           </button>
           <button
             type="button"
-            :class="{ 'is-active': seg === 'running' }"
-            @click="seg = seg === 'running' ? '' : 'running'"
+            class="view-btn"
+            role="tab"
+            :aria-selected="view === 'all'"
+            :class="{ 'is-active': view === 'all' }"
+            @click="view = 'all'"
           >
-            执行中 <span class="filter-seg__count">{{ counts.applying }}</span>
-          </button>
-          <button
-            type="button"
-            :class="{ 'is-active': seg === 'attention' }"
-            @click="seg = seg === 'attention' ? '' : 'attention'"
-          >
-            需要关注
-            <span class="filter-seg__count is-danger">{{
-              counts.attention
-            }}</span>
-          </button>
-          <button
-            type="button"
-            :class="{ 'is-active': seg === '' }"
-            @click="onResetSeg()"
-          >
-            全部 <span class="filter-seg__count">{{ counts.all }}</span>
+            全部记录
           </button>
         </div>
+        <span class="live-chip">
+          <span class="live-chip__dot"></span>
+          实时同步
+        </span>
+      </div>
 
-        <div class="filters__right">
-          <el-select
-            v-model="clusterId"
-            class="filters__select"
+      <div v-if="view === 'desk'" class="workbench">
+        <div class="filters">
+          <div class="filter-seg">
+            <button
+              type="button"
+              :class="{ 'is-active': seg === 'pending' }"
+              @click="seg = seg === 'pending' ? '' : 'pending'"
+            >
+              待审批
+              <span class="filter-seg__count is-warn">{{
+                counts.pending
+              }}</span>
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-active': seg === 'running' }"
+              @click="seg = seg === 'running' ? '' : 'running'"
+            >
+              执行中
+              <span class="filter-seg__count">{{ counts.applying }}</span>
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-active': seg === 'attention' }"
+              @click="seg = seg === 'attention' ? '' : 'attention'"
+            >
+              需要关注
+              <span class="filter-seg__count is-danger">{{
+                counts.attention
+              }}</span>
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-active': seg === '' }"
+              @click="onResetSeg()"
+            >
+              全部 <span class="filter-seg__count">{{ counts.all }}</span>
+            </button>
+          </div>
+
+          <div class="filters__right">
+            <el-select
+              v-model="clusterId"
+              class="filters__select"
+              clearable
+              filterable
+              placeholder="集群"
+              @change="onClusterChange"
+            >
+              <el-option
+                v-for="opt in clusters"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+            </el-select>
+            <el-select
+              v-model="namespace"
+              class="filters__select"
+              clearable
+              filterable
+              :loading="nsLoading"
+              placeholder="命名空间"
+              @change="load"
+            >
+              <el-option
+                v-for="ns in namespaces"
+                :key="ns"
+                :label="ns"
+                :value="ns"
+              />
+            </el-select>
+            <el-input
+              v-model="keyword"
+              class="filters__search"
+              clearable
+              placeholder="搜索对象 / Plan ID / 任务"
+              @clear="applyRows"
+              @input="applyRows"
+            >
+              <template #prefix>
+                <svg
+                  class="search-ico"
+                  viewBox="0 0 1024 1024"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="m795.9 750.7 125 124.9a32 32 0 0 1-45.2 45.3L750.7 795.9a416 416 0 1 1 45.2-45.2zM480 832a352 352 0 1 0 0-704 352 352 0 0 0 0 704"
+                  />
+                </svg>
+              </template>
+            </el-input>
+          </div>
+        </div>
+
+        <div v-if="isEmpty" class="onboarding">
+          <div class="onboarding__card">
+            <div class="onboarding__icon">
+              <svg viewBox="0 0 1024 1024" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M512 64 617 407l343 105-343 105-105 343-105-343L64 512l343-105z"
+                />
+              </svg>
+            </div>
+            <h2>还没有 agent 提交变更</h2>
+            <p class="onboarding__sub">
+              接入你的 AI 助手，所有写操作都会先在这里等你确认
+            </p>
+            <ol class="onboarding__steps">
+              <li>
+                <span class="onboarding__no mono">01</span>
+                <b>获取访问密钥</b>
+                <span
+                  >在「个人信息 → 访问密钥」创建
+                  AK/SK，不要提交到代码仓库。</span
+                >
+              </li>
+              <li>
+                <span class="onboarding__no mono">02</span>
+                <b>粘贴 MCP 配置</b>
+                <span>一键复制 mcpServers 配置到你惯用的 AI 助手。</span>
+              </li>
+              <li>
+                <span class="onboarding__no mono">03</span>
+                <b>让 agent 提交计划</b>
+                <span
+                  >开启审批后，未命中自动批准或拒绝规则的计划需要人工审批。</span
+                >
+              </li>
+            </ol>
+            <pre class="onboarding__code mono">{{ mcpConfigText }}</pre>
+            <p class="onboarding__hint">
+              复制配置后，让 agent 调用 create_plan / append_step_to_plan /
+              finalize_plan 即可。
+            </p>
+            <div class="onboarding__actions">
+              <el-button type="primary" @click="copyMcpConfig">
+                复制 MCP 配置
+              </el-button>
+              <el-button @click="gotoKeySecrets">去创建访问密钥</el-button>
+              <el-button link type="primary" @click="openMcpDoc">
+                阅读 KuBuddy mcp 使用文档
+              </el-button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="view === 'all'" class="records">
+        <TaskSummaryBar
+          :active-key="activeTaskId"
+          :groups="taskGroups"
+          @approve="onBatchApprove"
+          @select="activeTaskId = $event"
+        />
+
+        <div class="toolbar">
+          <el-input
+            v-model="keyword"
+            class="w-64"
             clearable
-            filterable
-            placeholder="集群"
-            @change="onClusterChange"
+            placeholder="搜索 Plan ID / 操作目的 / Agent"
+            @input="applyRows"
+          />
+          <el-select
+            v-model="statusFilter"
+            class="w-40"
+            placeholder="状态"
+            @change="load"
           >
             <el-option
-              v-for="opt in clusters"
+              v-for="opt in STATUS_OPTIONS"
               :key="opt.value"
               :label="opt.label"
               :value="opt.value"
             />
           </el-select>
-          <el-select
-            v-model="namespace"
-            class="filters__select"
-            clearable
-            filterable
-            :loading="nsLoading"
-            placeholder="命名空间"
-            @change="load"
-          >
-            <el-option
-              v-for="ns in namespaces"
-              :key="ns"
-              :label="ns"
-              :value="ns"
-            />
-          </el-select>
-          <el-input
-            v-model="keyword"
-            class="filters__search"
-            clearable
-            placeholder="搜索对象 / Plan ID / 任务"
-            @clear="applyRows"
-            @input="applyRows"
-          >
-            <template #prefix>
-              <svg
-                class="search-ico"
-                viewBox="0 0 1024 1024"
-                aria-hidden="true"
-              >
-                <path
-                  fill="currentColor"
-                  d="m795.9 750.7 125 124.9a32 32 0 0 1-45.2 45.3L750.7 795.9a416 416 0 1 1 45.2-45.2zM480 832a352 352 0 1 0 0-704 352 352 0 0 0 0 704"
-                />
-              </svg>
-            </template>
-          </el-input>
-        </div>
-      </div>
-
-      <div v-if="isEmpty" class="onboarding">
-        <div class="onboarding__card">
-          <div class="onboarding__icon">
-            <svg viewBox="0 0 1024 1024" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M512 64 617 407l343 105-343 105-105 343-105-343L64 512l343-105z"
-              />
-            </svg>
-          </div>
-          <h2>还没有 agent 提交变更</h2>
-          <p class="onboarding__sub">
-            接入你的 AI 助手，所有写操作都会先在这里等你确认
-          </p>
-          <ol class="onboarding__steps">
-            <li>
-              <span class="onboarding__no mono">01</span>
-              <b>获取访问密钥</b>
-              <span
-                >在「个人信息 → 访问密钥」创建 AK/SK，不要提交到代码仓库。</span
-              >
-            </li>
-            <li>
-              <span class="onboarding__no mono">02</span>
-              <b>粘贴 MCP 配置</b>
-              <span>一键复制 mcpServers 配置到你惯用的 AI 助手。</span>
-            </li>
-            <li>
-              <span class="onboarding__no mono">03</span>
-              <b>让 agent 提交计划</b>
-              <span>agent 只会创建计划，执行必须经过你的批准。</span>
-            </li>
-          </ol>
-          <pre class="onboarding__code mono">{{ mcpConfigText }}</pre>
-          <p class="onboarding__hint">
-            复制配置后，让 agent 调用 create_plan / append_step_to_plan /
-            finalize_plan 即可。
-          </p>
-          <div class="onboarding__actions">
-            <el-button type="primary" @click="copyMcpConfig">
-              复制 MCP 配置
+          <el-button type="primary" @click="refreshAll">刷新</el-button>
+          <el-button @click="onReset">重置</el-button>
+          <span v-if="activeTaskId" class="task-filter">
+            当前任务：{{ activeTaskId }}
+            <el-button link type="primary" @click="activeTaskId = null">
+              显示全部任务
             </el-button>
-            <el-button @click="gotoKeySecrets">去创建访问密钥</el-button>
-            <el-button link type="primary" @click="openMcpDoc">
-              阅读 KuBuddy mcp 使用文档
-            </el-button>
-          </div>
+          </span>
         </div>
+
+        <Grid>
+          <template #state="{ row }">
+            <el-tag :type="statusType(row.state)" effect="light">
+              {{ STATUS_TEXT[row.state] || row.state || '-' }}
+            </el-tag>
+          </template>
+          <template #dangerLevel="{ row }">
+            <el-tag
+              :type="row.dangerLevel === 'HIGH' ? 'danger' : 'info'"
+              effect="light"
+            >
+              {{ DANGER_TEXT[row.dangerLevel] || row.dangerLevel || '-' }}
+            </el-tag>
+          </template>
+          <template #action="{ row }">
+            <a class="row-action" @click.stop="openApprove(row)">审批</a>
+            <a
+              v-if="row.state === 'PENDING'"
+              class="row-action"
+              @click.stop="onReject(row)"
+              >拒绝</a
+            >
+            <a
+              v-if="row.state === 'APPLIED' || row.state === 'PARTIAL_APPLIED'"
+              class="row-action"
+              @click.stop="onRollback(row)"
+              >回滚</a
+            >
+            <a class="row-action" @click.stop="onDelete(row)">删除</a>
+          </template>
+        </Grid>
       </div>
-    </div>
-
-    <div v-if="view === 'all'" class="records">
-      <TaskSummaryBar
-        :active-key="activeTaskId"
-        :groups="taskGroups"
-        @approve="onBatchApprove"
-        @select="activeTaskId = $event"
-      />
-
-      <div class="toolbar">
-        <el-input
-          v-model="keyword"
-          class="w-64"
-          clearable
-          placeholder="搜索 Plan ID / 操作目的 / Agent"
-          @input="applyRows"
-        />
-        <el-select
-          v-model="statusFilter"
-          class="w-40"
-          placeholder="状态"
-          @change="load"
-        >
-          <el-option
-            v-for="opt in STATUS_OPTIONS"
-            :key="opt.value"
-            :label="opt.label"
-            :value="opt.value"
-          />
-        </el-select>
-        <el-button type="primary" @click="refreshAll">刷新</el-button>
-        <el-button @click="onReset">重置</el-button>
-        <span v-if="activeTaskId" class="task-filter">
-          当前任务：{{ activeTaskId }}
-          <el-button link type="primary" @click="activeTaskId = null">
-            显示全部任务
-          </el-button>
-        </span>
-      </div>
-
-      <Grid>
-        <template #state="{ row }">
-          <el-tag :type="statusType(row.state)" effect="light">
-            {{ STATUS_TEXT[row.state] || row.state || '-' }}
-          </el-tag>
-        </template>
-        <template #dangerLevel="{ row }">
-          <el-tag
-            :type="row.dangerLevel === 'HIGH' ? 'danger' : 'info'"
-            effect="light"
-          >
-            {{ DANGER_TEXT[row.dangerLevel] || row.dangerLevel || '-' }}
-          </el-tag>
-        </template>
-        <template #action="{ row }">
-          <a class="row-action" @click.stop="openApprove(row)">审批</a>
-          <a
-            v-if="row.state === 'PENDING'"
-            class="row-action"
-            @click.stop="onReject(row)"
-            >拒绝</a
-          >
-          <a
-            v-if="row.state === 'APPLIED' || row.state === 'PARTIAL_APPLIED'"
-            class="row-action"
-            @click.stop="onRollback(row)"
-            >回滚</a
-          >
-          <a class="row-action" @click.stop="onDelete(row)">删除</a>
-        </template>
-      </Grid>
-    </div>
-
+    </template>
     <TaskApproveDialog
+      @open="openById"
       v-model="approveVisible"
       :plan-id="approvePlanId"
       @changed="refreshAll"
@@ -752,6 +844,28 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.review-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-bottom: 1px solid var(--el-border-color);
+}
+
+.review-tabs button {
+  padding: 9px 2px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.review-tabs button[aria-current],
+.review-tabs button:hover {
+  color: var(--el-color-primary);
+  border-color: var(--el-color-primary);
+}
+
 .page {
   display: flex;
   flex-direction: column;

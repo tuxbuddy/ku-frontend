@@ -21,6 +21,7 @@ import { ElMessage } from '#/adapter/element-plus';
 import { requestClient } from '#/api/request';
 
 import { buildServiceObject, validateService } from '../createForms';
+import { useFormCapabilities } from '../useFormCapabilities';
 
 interface FormInfo {
   apiGroup: string;
@@ -42,6 +43,7 @@ interface PodOption {
 
 const props = defineProps<{ info: FormInfo }>();
 const router = useRouter();
+const { can } = useFormCapabilities(() => props.info.clusterId);
 
 const tab = ref('metadata');
 
@@ -129,33 +131,48 @@ function removePort(index: number) {
 
 function formState(): ServiceState {
   return {
-    allocateLoadBalancerNodePorts: allocateLoadBalancerNodePorts.value,
+    allocateLoadBalancerNodePorts: can('service.allocateLoadBalancerNodePorts')
+      ? allocateLoadBalancerNodePorts.value
+      : true,
     annotations: annotationRows.value,
     externalName: externalName.value,
     externalTrafficPolicy: externalTrafficPolicy.value,
     externalIPs: externalIPs.value,
     headless: headless.value,
-    healthCheckNodePort: healthCheckNodePort.value ?? undefined,
-    internalTrafficPolicy: internalTrafficPolicy.value,
-    ipFamilyPolicy: ipFamilyPolicy.value,
+    healthCheckNodePort: can('service.healthCheckNodePort')
+      ? (healthCheckNodePort.value ?? undefined)
+      : undefined,
+    internalTrafficPolicy: can('service.internalTrafficPolicy')
+      ? internalTrafficPolicy.value
+      : '',
+    ipFamilyPolicy: can('service.ipFamilyPolicy') ? ipFamilyPolicy.value : '',
     labels: labelRows.value,
-    loadBalancerClass: loadBalancerClass.value,
+    loadBalancerClass: can('service.loadBalancerClass')
+      ? loadBalancerClass.value
+      : '',
     loadBalancerIP: loadBalancerIP.value,
     loadBalancerSourceRanges: loadBalancerSourceRanges.value,
     name: name.value,
     namespace: props.info.namespace,
-    ports: ports.value,
-    publishNotReadyAddresses: publishNotReadyAddresses.value,
+    ports: can('service.appProtocol')
+      ? ports.value
+      : ports.value.map((port) => ({ ...port, appProtocol: '' })),
+    publishNotReadyAddresses: can('service.publishNotReadyAddresses')
+      ? publishNotReadyAddresses.value
+      : false,
     selectorRows: selectorRows.value,
     sessionAffinity: sessionAffinity.value,
-    sessionAffinityTimeoutSeconds:
-      sessionAffinityTimeoutSeconds.value ?? undefined,
-    trafficDistribution: trafficDistribution.value,
+    sessionAffinityTimeoutSeconds: can('service.sessionAffinityConfig')
+      ? (sessionAffinityTimeoutSeconds.value ?? undefined)
+      : undefined,
+    trafficDistribution: can('service.trafficDistribution')
+      ? trafficDistribution.value
+      : '',
     type: type.value,
   };
 }
 
-async function submit() {
+async function submit(preview = false) {
   const error = validateService(formState());
   if (error) {
     ElMessage.warning(error);
@@ -167,6 +184,15 @@ async function submit() {
   }
   saving.value = true;
   try {
+    if (preview) {
+      await requestClient.post<any>(
+        collectionPath.value,
+        buildServiceObject(formState()),
+        { params: { dryRun: 'All', fieldValidation: 'Strict' } },
+      );
+      ElMessage.success('服务端预检通过，未创建对象');
+      return;
+    }
     await requestClient.post<any>(
       collectionPath.value,
       buildServiceObject(formState()),
@@ -241,12 +267,13 @@ onMounted(loadPods);
           >API 参考</a
         >
         <div class="wcf-btns">
+          <el-button :loading="saving" @click="submit(true)">预检</el-button>
           <el-button class="wcf-btn-l" @click="router.back()">取消</el-button>
           <el-button
             class="wcf-btn-r"
             :loading="saving"
             type="primary"
-            @click="submit"
+            @click="submit()"
           >
             保存
           </el-button>
@@ -552,7 +579,11 @@ onMounted(loadPods);
                     </label>
                     <label>
                       <span>应用协议</span>
-                      <el-input v-model="port.appProtocol" placeholder="http" />
+                      <el-input
+                        v-model="port.appProtocol"
+                        :disabled="!can('service.appProtocol')"
+                        placeholder="http"
+                      />
                     </label>
                     <label v-if="showNodePort">
                       <span>节点端口</span>
@@ -617,6 +648,7 @@ onMounted(loadPods);
               <div class="wcf-row__body">
                 <el-select
                   v-model="internalTrafficPolicy"
+                  :disabled="!can('service.internalTrafficPolicy')"
                   clearable
                   placeholder="请选择"
                   style="width: 100%"
@@ -641,7 +673,10 @@ onMounted(loadPods);
                 >
               </div>
               <div class="wcf-row__body">
-                <el-switch v-model="publishNotReadyAddresses" />
+                <el-switch
+                  v-model="publishNotReadyAddresses"
+                  :disabled="!can('service.publishNotReadyAddresses')"
+                />
               </div>
             </div>
           </div>
@@ -678,6 +713,7 @@ onMounted(loadPods);
               <div class="wcf-row__body">
                 <el-select
                   v-model="ipFamilyPolicy"
+                  :disabled="!can('service.ipFamilyPolicy')"
                   clearable
                   placeholder="请选择"
                   style="width: 100%"
@@ -709,6 +745,7 @@ onMounted(loadPods);
               <div class="wcf-row__body">
                 <el-select
                   v-model="trafficDistribution"
+                  :disabled="!can('service.trafficDistribution')"
                   clearable
                   placeholder="请选择"
                   style="width: 100%"
@@ -754,6 +791,7 @@ onMounted(loadPods);
                   <div class="wcf-form-item__content">
                     <el-input-number
                       v-model="sessionAffinityTimeoutSeconds"
+                      :disabled="!can('service.sessionAffinityConfig')"
                       :min="0"
                     />
                     <span class="wcf-suffix">秒</span>
@@ -820,7 +858,10 @@ onMounted(loadPods);
                   >
                 </div>
                 <div class="wcf-row__body">
-                  <el-switch v-model="allocateLoadBalancerNodePorts" />
+                  <el-switch
+                    v-model="allocateLoadBalancerNodePorts"
+                    :disabled="!can('service.allocateLoadBalancerNodePorts')"
+                  />
                 </div>
               </div>
             </div>
@@ -839,7 +880,10 @@ onMounted(loadPods);
                   >
                 </div>
                 <div class="wcf-row__body">
-                  <el-input v-model="loadBalancerClass" />
+                  <el-input
+                    v-model="loadBalancerClass"
+                    :disabled="!can('service.loadBalancerClass')"
+                  />
                 </div>
               </div>
             </div>
@@ -860,6 +904,7 @@ onMounted(loadPods);
                 <div class="wcf-row__body">
                   <el-input-number
                     v-model="healthCheckNodePort"
+                    :disabled="!can('service.healthCheckNodePort')"
                     :min="1"
                     :max="65535"
                   />

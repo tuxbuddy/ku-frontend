@@ -11,6 +11,8 @@
  *     └ .kb-page-main.card（卡片：20px 内边距 / 圆角 12 / 边框 + 内阴影）
  *       └ el-tabs（左侧 border-card，高度 calc(100% - 2px)）
  */
+import type { PasswordPolicy } from './passwordPolicy';
+
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -25,6 +27,7 @@ import { useMenuStore } from '#/store/menu';
 
 import RegenerateRecoveryCodesDialog from './components/RegenerateRecoveryCodesDialog.vue';
 import UserKeySecretTab from './components/UserKeySecretTab.vue';
+import { passwordChecks } from './passwordPolicy';
 
 defineOptions({ name: 'Profile' });
 
@@ -266,6 +269,29 @@ async function saveProfile() {
   }
 }
 
+const policy = ref<PasswordPolicy>();
+const policyError = ref(false);
+const hints = computed(() =>
+  policy.value
+    ? passwordChecks(passwordForm.value.newPassword, policy.value)
+    : [],
+);
+watch(
+  [tab, isDao],
+  async ([current, local]) => {
+    if (current !== 'password' || !local) return;
+    policyError.value = false;
+    try {
+      policy.value = await requestClient.get<PasswordPolicy>(
+        '/api/login.kubuddy.cn/v4/login-password-policy',
+      );
+    } catch {
+      policyError.value = true;
+      policy.value = undefined;
+    }
+  },
+  { immediate: true },
+);
 async function changePassword() {
   if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
     ElMessage.warning('两次输入的新密码不一致');
@@ -276,8 +302,7 @@ async function changePassword() {
     return;
   }
   try {
-    // 密码策略（长度 / 大小写 / 数字 / 特殊字符 / 历史密码 / 默认密码）全部由后端判，
-    // 文案也是后端的中文原文 ⇒ 前端不重复实现一遍规则（避免两套口径漂移）。
+    // Live hints are advisory. The server checks current policy and password history.
     await updateUserPasswordApi(passwordForm.value.newPassword);
     ElMessage.success('已更新密码');
     passwordForm.value = { confirmPassword: '', newPassword: '' };
@@ -451,6 +476,27 @@ onMounted(load);
                   placeholder="请输入新密码"
                   type="password"
                 />
+              </el-form-item>
+              <el-form-item
+                v-if="hints.length > 0 || policyError"
+                label="密码要求"
+              >
+                <div>
+                  <p v-if="policyError">
+                    暂时无法读取密码要求，提交时由服务端核验。
+                  </p>
+                  <el-tag
+                    v-for="hint in hints"
+                    :key="hint.label"
+                    class="mr-2"
+                    :type="hint.met ? 'success' : 'info'"
+                  >
+                    {{ hint.met ? '✓ ' : '' }}{{ hint.label }}
+                  </el-tag>
+                  <p v-if="policy?.passwordHistoryCount">
+                    不可重复使用近期的 {{ policy.passwordHistoryCount }} 个密码
+                  </p>
+                </div>
               </el-form-item>
               <el-form-item label="确认密码" required>
                 <el-input

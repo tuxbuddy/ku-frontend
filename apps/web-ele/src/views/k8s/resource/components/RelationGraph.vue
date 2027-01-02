@@ -22,6 +22,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { listK8sObjectDirectly } from '#/api/core/cluster';
+import { k8sGetPath } from '#/api/core/k8s';
 
 import {
   buildEdges,
@@ -33,6 +34,7 @@ import {
   DEFAULT_RELATION_CATEGORIES,
   RELATION_CATEGORIES,
 } from '../../resourceMap/relations';
+import { clusterRelations } from '../clusterRelations';
 import { kindToResource } from '../detailHelpers';
 import {
   markDepthTipSeen,
@@ -57,11 +59,13 @@ const props = defineProps<{
   clusterId: string;
   /** 圆心对象名（用于缺 uid 时兜底匹配）。 */
   focusName: string;
+  focusObject: Record<string, any>;
   /** 圆心对象 uid。 */
   focusUid: string;
   /** 圆心对象 kind（'Pod'）。 */
   kind: string;
   namespace: string;
+  resource: string;
 }>();
 
 const router = useRouter();
@@ -166,15 +170,42 @@ function toggleCategory(id: string) {
 }
 
 /** 按原版口径取数：以锚点为根按引用窄化（详见 relationFetch.ts）。 */
+let generation = 0;
+const truncated = ref(false);
 async function load() {
-  if (!props.clusterId || !props.namespace) {
-    error.value = '集群级对象暂不支持关系图（关系图按命名空间取数）';
+  const turn = ++generation;
+  truncated.value = false;
+  allNodes.value = [];
+  allEdges.value = [];
+  layout.value = null;
+  if (!props.clusterId) {
+    error.value = '缺少集群信息';
     return;
   }
   loading.value = true;
   error.value = '';
   failedKinds.value = [];
   try {
+    if (!props.namespace) {
+      const cid = props.clusterId;
+      const result = await clusterRelations(
+        cid,
+        props.focusObject,
+        props.resource,
+        depth.value,
+        async (url) => {
+          if (turn !== generation) throw new Error('已切换资源');
+          return k8sGetPath(cid, url);
+        },
+      );
+      if (turn !== generation) return;
+      allNodes.value = result.nodes;
+      allEdges.value = result.edges;
+      failedKinds.value = result.failed;
+      truncated.value = result.truncated;
+      relayout();
+      return;
+    }
     const { objects, failed } = await collectRelationPool(
       {
         apiVersion: props.apiVersion,
@@ -187,6 +218,7 @@ async function load() {
       depth.value,
       (args) => listK8sObjectDirectly(args).then((res: any) => res?.list ?? []),
     );
+    if (turn !== generation) return;
     failedKinds.value = failed;
     const nodes: GraphNode[] = [];
     for (const object of objects) {
@@ -201,9 +233,9 @@ async function load() {
     allEdges.value = buildEdges(allNodes.value);
     relayout();
   } catch (error_: any) {
-    error.value = error_?.message ?? '关系图加载失败';
+    if (turn === generation) error.value = error_?.message ?? '关系图加载失败';
   } finally {
-    loading.value = false;
+    if (turn === generation) loading.value = false;
   }
 }
 
@@ -285,7 +317,7 @@ function openNode(id: string) {
   const ver = String(object.apiVersion ?? '').includes('/')
     ? version
     : group || 'v1';
-  const resource = kindToResource(node.kind);
+  const resource = node.sourceId || kindToResource(node.kind);
   const ns = node.namespace ? `/namespaces/${node.namespace}` : '';
   const href = `/k8s/${props.clusterId}/${apiGroup || 'api'}/${ver}${ns}/${resource}/${node.label}`;
   router.push(href);
@@ -335,6 +367,12 @@ watch(enabledCategories, relayout, { deep: true });
         {{ subsetSize }} 个（布局：跳数网格）
       </span>
     </div>
+    <el-alert
+      v-if="truncated"
+      title="为避免加载过多资源，本次最多查询 25 页或 300 个对象。部分关联未显示。"
+      :closable="false"
+      type="warning"
+    />
     <div v-if="depthTipVisible" class="relation__depth-tip">
       <span>
         该类型对象默认展开到第 {{ depth }}

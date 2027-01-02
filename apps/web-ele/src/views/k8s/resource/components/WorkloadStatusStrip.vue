@@ -104,7 +104,7 @@ watch(
 <template>
   <section v-if="data" class="strip" :class="`strip--${tone}`">
     <div class="strip__lead">
-      <el-tag :type="tone" size="md" class="strip__badge">
+      <el-tag :type="tone" size="default" class="strip__badge">
         <DetailIcon :name="phaseIcon" :size="14" />
         {{ phaseText }}
       </el-tag>

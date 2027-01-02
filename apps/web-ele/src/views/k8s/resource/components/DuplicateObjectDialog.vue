@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { CopySource } from '../relatedCopy';
+
 import { computed, reactive, ref, watch } from 'vue';
 
 import { stringify } from 'yaml';
@@ -31,6 +33,8 @@ import {
   sortIssues,
   validateName,
 } from '../objectCopy';
+import { supportsRelations } from '../relatedCopy';
+import RelatedCopyDialog from './RelatedCopyDialog.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -62,9 +66,18 @@ const emit = defineEmits<{
       yaml: string;
     },
   ];
+  saved: [];
   'update:modelValue': [boolean];
 }>();
 
+const relatedSources = ref<CopySource[]>([]);
+function relatedClosed(changed: boolean) {
+  relatedSources.value = [];
+  if (changed) {
+    visible.value = false;
+    emit('saved');
+  }
+}
 const clusterStore = useClusterStore();
 
 const visible = computed({
@@ -217,6 +230,23 @@ function next() {
     );
     return;
   }
+  if (supportsRelations(props.resource)) {
+    relatedSources.value = [
+      {
+        clusterId: source.clusterId,
+        namespace: source.namespace,
+        name: source.name,
+        resource: props.resource,
+        apiVersion: picked.apiVersion || props.apiVersion,
+        uid: picked.metadata.uid,
+        targetCluster: target.clusterId,
+        targetNamespace: target.namespace,
+        targetName: target.name,
+        annotateSource: annotateSource.value,
+      },
+    ];
+    return;
+  }
   const issues: any[] = [];
   const object = buildCopyObject(picked, {
     annotateSource: annotateSource.value,
@@ -249,6 +279,11 @@ function next() {
 </script>
 
 <template>
+  <RelatedCopyDialog
+    v-if="relatedSources.length > 0"
+    :sources="relatedSources"
+    @close="relatedClosed"
+  />
   <el-dialog
     v-model="visible"
     :close-on-click-modal="false"

@@ -144,7 +144,7 @@ export interface CapacityItem {
 }
 
 /** 容器组有效资源声明（对容器求和，对 init 容器取最大值）。 */
-function podEffective(pod: any): {
+export function podEffective(pod: any): {
   cpu: number;
   cpuLimit: number;
   mem: number;

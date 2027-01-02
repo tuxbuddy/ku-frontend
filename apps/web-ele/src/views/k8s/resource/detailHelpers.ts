@@ -127,7 +127,7 @@ export function parseDetailTarget(
   const version = params.version || rest[2] || 'v1';
   let tail = rest.slice(3);
   let namespace = params.namespace || '';
-  if (tail[0] === 'namespaces') {
+  if (tail[0] === 'namespaces' && tail.length >= 4) {
     if (!namespace) namespace = tail[1] ?? '';
     tail = tail.slice(2);
   }

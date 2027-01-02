@@ -1,23 +1,4 @@
 <script setup lang="ts">
-/**
- * 资源修订历史（复刻上游 K8sHistory，v4.3.7.1）。
- *
- * 上游证据（/tmp/kb_audit/K8sHistory-BE8nc7If.pretty.js）：
- *   - **按月加载**（不是分页器）：页大小 100；初始查「当前自然月」；
- *     若 `list.length + (page-1)*100 < total` ⇒ 同月再取下一页，
- *     否则 `deltaMonth--`、`currentPage=1`，改查上一个月；
- *   - 表格数据是**累加**（push），不是替换；
- *   - 底部状态三种：本月还能继续加载（含剩余条数）/ 需加载上一个月（YYYY-MM）/
- *     该月无审计表。
- *
- * ⚠️ 与上游的差异：
- *   1) 上游是 el-popover（宽 1240），本任务按要求用 el-dialog 等价承载；
- *   2) 上游行内还有「对比 / 回滚」按钮（compareVersion），依赖 codemirror merge view
- *      （compareAsYamlAndSave）。**本仓没有该依赖且不允许新增** ⇒ 未移植
- *      （见 docs/ISSUES.md 记账），也不留死按钮；
- *   3) 上游在该月无审计表时禁用「加载更多」（会卡住无法往前翻），本实现保持按钮可用
- *      —— 语义仍是「加载上一个月」，只是允许从空月继续往前。
- */
 import type { AuditEvent, RevisionHistoryPage } from '#/api/core/audit';
 
 import { computed, ref, watch } from 'vue';
@@ -26,9 +7,13 @@ import { ChevronsDown } from '@kubuddy/icons';
 
 import dayjs from 'dayjs';
 
-import { ElMessage } from '#/adapter/element-plus';
-import { listRevisionHistory } from '#/api/core/audit';
+import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
+import { getAuditEvent, listRevisionHistory } from '#/api/core/audit';
+import { k8sGetPath, k8sPutPath } from '#/api/core/k8s';
 import AuditEventDialog from '#/views/audit/event/components/AuditEventDialog.vue';
+
+import { restoreCandidate, revisionYaml, snapshotOf } from '../revision';
+import YamlCompare from './YamlCompare.vue';
 
 defineOptions({ name: 'ResourceHistory' });
 
@@ -39,14 +24,119 @@ const props = defineProps<{
   name: string;
   namespace: string;
   namespaced: boolean;
+  objectPath: string;
+  objectUid: string;
   resource: string;
 }>();
 
-const emit = defineEmits<{ 'update:modelValue': [boolean] }>();
+const emit = defineEmits<{ restored: []; 'update:modelValue': [boolean] }>();
 
 /** 上游固定页大小 100（按月累加，不走分页器）。 */
 const PAGE_SIZE = 100;
 
+const base = ref<AuditEvent>();
+const reading = ref(false);
+const comparing = ref(false);
+const after = ref('');
+const before = ref('');
+const from = ref('');
+const to = ref('');
+const candidate = ref<Record<string, any>>();
+let generation = 0;
+function resetComparison() {
+  comparing.value = false;
+  candidate.value = undefined;
+  before.value = '';
+  after.value = '';
+}
+async function getSnapshot(row: AuditEvent) {
+  const requestTime = row.spec.reqTime;
+  const uid = row.metadata.uid;
+  if (!uid || !requestTime) throw new Error('审计记录标识缺失');
+  const event = await getAuditEvent({ uid, requestTime });
+  if (
+    event.metadata?.uid !== uid ||
+    event.spec?.clusterId !== props.clusterId ||
+    event.spec?.resource !== props.resource ||
+    event.spec?.instance !== props.name ||
+    (event.spec?.namespace || '') !== (props.namespace || '')
+  )
+    throw new Error('此次操作没有同一资源的完整快照');
+  const snapshot = snapshotOf(event);
+  if (!props.objectUid || props.objectUid !== snapshot.metadata.uid)
+    throw new Error('记录属于同名的其他对象，已阻止恢复');
+  return snapshot;
+}
+async function compare(row: AuditEvent) {
+  const current = generation;
+  const baseline = base.value;
+  reading.value = true;
+  try {
+    const [left, right] = await Promise.all([
+      baseline
+        ? getSnapshot(baseline)
+        : k8sGetPath(props.clusterId, props.objectPath),
+      getSnapshot(row),
+    ]);
+    if (current !== generation) return;
+    const next = restoreCandidate(left, right);
+    before.value = revisionYaml(left);
+    after.value = revisionYaml(baseline ? right : next);
+    from.value = baseline ? dateTime(baseline.spec.reqTime) : '当前版本';
+    to.value = dateTime(row.spec.reqTime);
+    candidate.value = baseline ? undefined : next;
+    comparing.value = true;
+  } catch (error: any) {
+    ElMessage.warning(error?.message || '无法加载审计详情');
+  } finally {
+    reading.value = false;
+  }
+}
+async function restore() {
+  const body = candidate.value;
+  if (!body || reading.value) return;
+  const current = generation;
+  reading.value = true;
+  try {
+    const dry = await k8sPutPath(
+      props.clusterId,
+      `${props.objectPath}?dryRun=All&fieldValidation=Strict`,
+      body,
+    );
+    if (current !== generation || dry?.metadata?.uid !== props.objectUid)
+      throw new Error('对象已变更，请重新比较');
+    after.value = revisionYaml(dry);
+    try {
+      await ElMessageBox.confirm(
+        `试算通过。将恢复 ${
+          props.name
+        } 的配置、标签和注解，可能触发滚动更新。确定继续？`,
+        '确认恢复修订',
+        {
+          type: 'warning',
+          confirmButtonText: '恢复',
+          cancelButtonText: '返回查看试算结果',
+        },
+      );
+    } catch {
+      return;
+    }
+    if (current !== generation || !comparing.value) return;
+    await k8sPutPath(props.clusterId, props.objectPath, body);
+    ElMessage.success('已恢复历史配置');
+    resetComparison();
+    visible.value = false;
+    emit('restored');
+  } catch (error: any) {
+    ElMessage.error(
+      error?.response?.data?.message ||
+        error?.message ||
+        '恢复失败，请刷新后重试',
+    );
+  } finally {
+    reading.value = false;
+  }
+}
 const rows = ref<AuditEvent[]>([]);
 const auditResponse = ref<RevisionHistoryPage>();
 const loading = ref(false);
@@ -125,6 +215,7 @@ async function fetchPage(
   startTime: string,
   endTime: string,
 ) {
+  const current = generation;
   const res = await listRevisionHistory({
     apiGroup: props.apiGroup,
     endTime,
@@ -138,6 +229,7 @@ async function fetchPage(
     startTime,
     verbs: ['create', 'update', 'delete'],
   });
+  if (current !== generation) return;
   auditResponse.value = res;
   // 上游是累加（push），不是替换
   rows.value.push(...(res?.list ?? []));
@@ -200,7 +292,10 @@ function openDetail(row: AuditEvent) {
 watch(
   () => props.modelValue,
   (value) => {
-    if (value) open();
+    generation++;
+    base.value = undefined;
+    resetComparison();
+    if (value) void open();
   },
 );
 </script>
@@ -210,10 +305,17 @@ watch(
     v-model="visible"
     class="resource-history-dialog"
     top="5vh"
-    width="1240px"
+    append-to-body
+    width="min(1380px,96vw)"
     title="修订历史"
   >
-    <div v-loading="loading" class="table-box">
+    <div v-if="base" class="mb-2">
+      已选对比基准 {{ dateTime(base.spec.reqTime) }}
+      <el-button link type="primary" @click="base = undefined">
+        改为当前版本
+      </el-button>
+    </div>
+    <div v-loading="loading || reading" class="table-box">
       <el-table
         :data="rows"
         :row-key="rowKey"
@@ -274,16 +376,34 @@ watch(
           </template>
         </el-table-column>
 
-        <!--
-          上游在此还有「对比 / 回滚」（compareVersion，依赖 codemirror merge view）：
-          本仓无该依赖 ⇒ 未移植（见 docs/ISSUES.md 记账），不留死按钮。
-        -->
-        <el-table-column label="操作" width="120">
+        <el-table-column label="操作" width="236" fixed="right">
           <template #default="{ row }">
+            <template
+              v-if="
+                resource !== 'secrets' &&
+                row.spec?.verb !== 'delete' &&
+                row.status?.status >= 200 &&
+                row.status?.status < 300
+              "
+            >
+              <el-button link size="small" type="primary" @click="base = row">
+                设为基准
+              </el-button>
+              <el-button
+                link
+                size="small"
+                type="primary"
+                :disabled="base?.metadata.uid === row.metadata?.uid"
+                @click="compare(row)"
+              >
+                {{ base ? '比较' : '对比与恢复' }}
+              </el-button>
+            </template>
             <el-button
               link
               size="small"
               type="primary"
+              v-if="resource !== 'secrets'"
               @click="openDetail(row)"
             >
               查看详情
@@ -306,6 +426,37 @@ watch(
       </div>
     </div>
 
+    <el-dialog
+      v-model="comparing"
+      append-to-body
+      width="min(1120px,96vw)"
+      title="修订对比"
+      :close-on-click-modal="false"
+      @closed="resetComparison"
+    >
+      <p v-if="candidate">
+        保留当前对象身份、所有者和终结器。状态与受管字段不参与恢复，敏感字段在对比中隐藏。
+      </p>
+      <YamlCompare
+        :before="before"
+        :after="after"
+        :before-label="from"
+        :after-label="to"
+      />
+      <template #footer>
+        <el-button :disabled="reading" @click="comparing = false">
+          关闭
+        </el-button>
+        <el-button
+          v-if="candidate"
+          type="primary"
+          :loading="reading"
+          @click="restore"
+        >
+          试算并恢复
+        </el-button>
+      </template>
+    </el-dialog>
     <AuditEventDialog ref="detailRef" />
   </el-dialog>
 </template>

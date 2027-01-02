@@ -141,7 +141,9 @@ export function selectNamespace(params: {
   authApiGroup?: string;
   authResource?: string;
   authVerb?: string;
+  checkNamespace?: string;
   clusterId: string;
+  fallbackToLive?: boolean;
 }) {
   return requestClient.get<SelectNamespaceItem[]>(
     '/api/cluster.kubuddy.cn/v4/cluster-cache/select-namespace',
@@ -263,8 +265,67 @@ export function getLabelKeys(params: {
 }
 
 /** 重启集群全量同步（POST .../cluster/{uid}/restart-full-sync）。 */
-export function restartFullSync(uid: string) {
+export function restartFullSync(
+  uid: string,
+  scope: 'all' | 'retryFailed' | 'selected' = 'retryFailed',
+  ids: string[] = [],
+) {
+  if (scope === 'selected' && ids.length === 0)
+    throw new Error('请选择同步任务');
   return requestClient.post<any>(
-    `/api/cluster.kubuddy.cn/v4/cluster/${encodeURIComponent(uid)}/restart-full-sync`,
+    `${clusterEndpoint(uid)}/restart-full-sync`,
+    undefined,
+    {
+      params: {
+        scope,
+        ...(scope === 'selected' ? { taskIds: ids.join(',') } : {}),
+      },
+    },
+  );
+}
+function clusterEndpoint(id: string) {
+  return `/api/cluster.kubuddy.cn/v4/cluster/${encodeURIComponent(id)}`;
+}
+export interface CertificateReport {
+  refreshing?: boolean;
+  stale?: boolean;
+  collectedAt?: string;
+  items?: {
+    daysRemaining?: number;
+    issuer?: string;
+    key: string;
+    message?: string;
+    notAfter?: string;
+    notBefore?: string;
+    scope: string;
+    source: string;
+    status: string;
+    subject?: string;
+  }[];
+  warnings?: { code: string; detail?: string }[];
+}
+export function clusterCertificates(id: string, force = false) {
+  const url = `${clusterEndpoint(id)}/certificates`;
+  return force
+    ? requestClient.post<CertificateReport>(`${url}/refresh`)
+    : requestClient.get<CertificateReport>(url);
+}
+export function syncTaskLogs(
+  id: string,
+  task: string,
+  limit: number,
+  stack: boolean,
+) {
+  return requestClient.get<any[]>(`${clusterEndpoint(id)}/sync-task-logs`, {
+    params: { clusterSyncTaskId: task, limit, stack },
+  });
+}
+export function pingImport(payload: {
+  metadata: { uid: string };
+  spec: Record<string, any>;
+}) {
+  return requestClient.post<any>(
+    `${clusterEndpoint(payload.metadata.uid || '0')}/ping-apiserver`,
+    payload,
   );
 }

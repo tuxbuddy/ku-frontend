@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { copyPlan, discoverRelated } from '../relatedCopy';
 import { listRow } from '../resourceList';
 import { useResourceActions } from '../useResourceActions';
 
@@ -113,10 +114,26 @@ describe('同名对象与行内操作', () => {
         name: 'demo',
         namespace: 'default',
       });
-      expect(api.post).toHaveBeenCalledWith(
-        id,
-        base,
-        expect.objectContaining({
+      // Workload copies now wait for the reviewed related-resource plan.
+      expect(api.post).not.toHaveBeenCalled();
+      const src = actions.relatedSources.value.find((x) => x.clusterId === id);
+      if (!src) throw new Error('未保留工作负载源');
+      expect(src).toMatchObject({
+        clusterId: id,
+        uid: `uid-${id}`,
+        name: 'demo',
+      });
+      const group = discoverRelated(
+        src,
+        { ...demoRow(id).__raw, apiVersion: 'apps/v1' },
+        [],
+        [],
+      );
+      const [step] = copyPlan([group], false, false);
+      expect(step).toMatchObject({
+        cluster: id,
+        collection: base,
+        object: {
           metadata: {
             annotations: {
               'k8s.kubuddy.cn/copied-from': `${id}/default/Deployment/demo`,
@@ -124,8 +141,8 @@ describe('同名对象与行内操作', () => {
             name: 'demo-copy',
             namespace: 'default',
           },
-        }),
-      );
+        },
+      });
       expect(api.patch).toHaveBeenCalledWith(id, `${base}/demo`, {
         metadata: { labels: { env: 'prod' } },
       });

@@ -200,7 +200,12 @@ export interface VolumeClaimTemplateInput {
   volumeMode: 'Block' | 'Filesystem';
 }
 
+export interface WorkloadOptions {
+  pod: Record<string, any>;
+  controller: Record<string, any>;
+}
 export interface WorkloadState {
+  options?: WorkloadOptions;
   activeDeadlineSeconds: number | undefined;
   annotations: KvRow[];
   backoffLimit: number | undefined;
@@ -739,7 +744,10 @@ export function buildPodTemplate(state: WorkloadState): Record<string, any> {
     ),
   ];
 
-  const podSpec: Record<string, any> = { containers: work };
+  const podSpec: Record<string, any> = {
+    ...state.options?.pod,
+    containers: work,
+  };
   if (init.length > 0) podSpec.initContainers = init;
   const volumes = (state.volumes ?? [])
     .filter((volume) => (volume.name ?? '').trim())
@@ -793,6 +801,15 @@ function statefulSetSpec(state: WorkloadState): Record<string, any> {
   return {
     replicas: state.replicas,
     selector: { matchLabels: selectorOf(state) },
+    ...(state.options?.controller.ordinals
+      ? { ordinals: state.options.controller.ordinals }
+      : {}),
+    ...(state.options?.controller.persistentVolumeClaimRetentionPolicy
+      ? {
+          persistentVolumeClaimRetentionPolicy:
+            state.options.controller.persistentVolumeClaimRetentionPolicy,
+        }
+      : {}),
     serviceName: state.serviceName.trim(),
     podManagementPolicy: state.podManagementPolicy,
     revisionHistoryLimit: state.revisionHistoryLimit,
@@ -823,7 +840,12 @@ function daemonSetSpec(state: WorkloadState): Record<string, any> {
         ? { type: 'OnDelete' }
         : {
             type: 'RollingUpdate',
-            rollingUpdate: { maxUnavailable: state.dsMaxUnavailable },
+            rollingUpdate: {
+              maxUnavailable: state.dsMaxUnavailable,
+              ...(state.options?.controller.maxSurge !== undefined
+                ? { maxSurge: state.options.controller.maxSurge }
+                : {}),
+            },
           },
     revisionHistoryLimit: state.revisionHistoryLimit,
     minReadySeconds: state.minReadySeconds,
@@ -841,6 +863,13 @@ function jobSpecFrom(
 ): Record<string, any> {
   template.spec.restartPolicy = state.jobRestartPolicy;
   const spec: Record<string, any> = { template };
+  for (const key of [
+    'backoffLimitPerIndex',
+    'podReplacementPolicy',
+    'podFailurePolicy',
+  ])
+    if (state.options?.controller[key] !== undefined)
+      spec[key] = state.options.controller[key];
   if (state.completions !== undefined) spec.completions = state.completions;
   if (state.parallelism !== undefined) spec.parallelism = state.parallelism;
   if (state.backoffLimit !== undefined) spec.backoffLimit = state.backoffLimit;
@@ -860,6 +889,9 @@ function cronJobSpec(state: WorkloadState): Record<string, any> {
     spec: jobSpecFrom(state, buildPodTemplate(state)),
   };
   const spec: Record<string, any> = {
+    ...(state.options?.controller.timeZone
+      ? { timeZone: state.options.controller.timeZone }
+      : {}),
     schedule: state.schedule.trim(),
     jobTemplate,
   };
@@ -923,6 +955,21 @@ export function buildWorkloadObject(
 }
 
 export function validateWorkload(state: WorkloadState): null | string {
+  const extra = state.options?.controller;
+  if (
+    extra?.backoffLimitPerIndex !== undefined &&
+    (state.completionMode !== 'Indexed' || state.jobRestartPolicy !== 'Never')
+  )
+    return '按索引重试需要 Indexed 完成模式和 Never 重启策略';
+  if (extra?.podFailurePolicy && state.jobRestartPolicy !== 'Never')
+    return 'Pod 失败策略要求 Never 重启策略';
+  if (
+    state.kind === 'daemonsets' &&
+    state.updateType === 'RollingUpdate' &&
+    state.dsMaxUnavailable === 0 &&
+    !(extra?.maxSurge > 0)
+  )
+    return '最大不可用数和额外副本数不能同时为 0';
   const name = state.name.trim();
   if (!name) return '请填写名称';
   if (!isDns1123Subdomain(name)) {

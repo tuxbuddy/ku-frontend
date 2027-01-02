@@ -73,6 +73,7 @@ watch(visible, async (open) => {
       uid: detail?.metadata?.uid ?? props.uid,
     };
     form.spec = {
+      rules: detail?.spec?.rules ?? [],
       description: detail?.spec?.description ?? '',
       scopeType: detail?.spec?.scopeType ?? 'kubuddy',
     };
@@ -105,6 +106,7 @@ async function submit() {
       kind: 'Role',
       metadata: { ...form.metadata },
       spec: {
+        rules: form.spec.rules,
         description: form.spec.description ?? '',
         scopeType: form.spec.scopeType,
       },

@@ -15,7 +15,8 @@
  * ⚠️ 原版把「静音备份提醒」放在铃铛通知里，不在本页 —— 本页不再渲染提醒卡片，
  *    静音入口改挂到顶栏通知（KubuddyNotice）。
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import dayjs from 'dayjs';
 
@@ -24,6 +25,16 @@ import { requestClient } from '#/api/request';
 import { parseSnapshotText, toYaml } from '#/utils/yaml-lite';
 
 defineOptions({ name: 'ConfigBackup' });
+const route = useRoute();
+const router = useRouter();
+const MigrationWizard = defineAsyncComponent(
+  () => import('./MigrationWizard.vue'),
+);
+function showMigration(open: boolean) {
+  void router.replace({
+    query: { ...route.query, tab: open ? 'migrate-v3' : undefined },
+  });
+}
 
 /** 包含内容：（文案, sections 取值）—— 顺序与文案对齐原版。 */
 const SECTION_ITEMS: { label: string; value: string }[] = [
@@ -216,8 +227,16 @@ onMounted(async () => {
 
 <template>
   <!-- class="config-backup-page"：本页表单在原版**不在** .kb-form 作用域内 ⇒ 标签无冒号（见 global.css 例外规则）。 -->
-  <div v-loading="loading" class="page config-backup-page">
-    <div class="page-head"><span class="page-title">配置备份</span></div>
+  <div v-if="route.query.tab === 'migrate-v3'" class="page config-backup-page">
+    <MigrationWizard @close="showMigration(false)" />
+  </div>
+  <div v-else v-loading="loading" class="page config-backup-page">
+    <div class="page-head">
+      <span class="page-title">配置备份</span
+      ><el-button style="margin-left: auto" @click="showMigration(true)">
+        从 Kuboard v3 迁移
+      </el-button>
+    </div>
 
     <el-card shadow="never" class="mt">
       <div class="card-title">配置备份用来做什么</div>

@@ -43,6 +43,7 @@ import { checkResourceAvailable } from '#/api/core/cluster-cache-ext';
 import { k8sNamespaces } from '#/api/core/k8s';
 import { useClusterStore } from '#/store/cluster';
 
+import { formFor } from '../formDefinitions';
 import {
   createFormPath,
   fullApiVersion,
@@ -189,7 +190,8 @@ function show(req: CreateRequest, clusterId = '', namespace = '') {
   form.namespace = namespace || '';
   form.approach = 'yaml';
   visible.value = true;
-  showFormOption.value = req.canCreateFromForm === true;
+  showFormOption.value =
+    req.canCreateFromForm === true && hasCreateForm(req.resource);
   showYamlOption.value = req.canCreateFromYaml !== false;
   // 有表单可用 ⇒ 默认落在表单（原版同款）
   if (showFormOption.value) form.approach = 'form';
@@ -212,6 +214,18 @@ function show(req: CreateRequest, clusterId = '', namespace = '') {
 }
 
 /** 确定（原版 D()）。 */
+function templateForm() {
+  const d = formFor(request.resource, request.apiGroup);
+  if (!d) return;
+  hintVisible.value = false;
+  openForm({
+    apiGroup: d.group,
+    apiVersion: d.version,
+    kind: d.kind,
+    namespaced: d.namespaced,
+    resource: request.resource,
+  });
+}
 async function onConfirm() {
   submitting.value = true;
   try {
@@ -221,6 +235,13 @@ async function onConfirm() {
       resource: request.resource,
     });
     if (res?.available === false) {
+      if (
+        form.approach === 'form' &&
+        request.resource === 'podschedulingreadiness'
+      ) {
+        templateForm();
+        return;
+      }
       hint.value = res.hint ?? null;
       hintVisible.value = true;
       return;
@@ -239,6 +260,13 @@ async function onConfirm() {
   );
   kindInfo.value = info;
   if (!info) {
+    if (
+      form.approach === 'form' &&
+      formFor(request.resource, request.apiGroup)
+    ) {
+      templateForm();
+      return;
+    }
     ElMessage.error('无法解析该资源类型（resource-name-to-kind 失败）');
     return;
   }
@@ -450,6 +478,15 @@ defineExpose({ show });
       </div>
       <template #footer>
         <div>
+          <el-button
+            v-if="
+              form.approach === 'form' &&
+              formFor(request.resource, request.apiGroup)
+            "
+            @click="templateForm"
+          >
+            查看资源表单
+          </el-button>
           <el-button type="primary" @click="hintVisible = false">
             确认
           </el-button>
@@ -469,6 +506,7 @@ defineExpose({ show });
       :namespaced="request.namespaced"
       :resource="request.resource"
       @preview="onCopyPreview"
+      @saved="onSaved"
     />
 
     <YamlCreateDialog

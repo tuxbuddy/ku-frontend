@@ -1610,7 +1610,10 @@ function configMapDataBytes(data: Record<string, unknown>): number {
   return total;
 }
 
-export function toRow(obj: any, clusterName: string): Record<string, any> {
+export function toRow(
+  obj: any,
+  clusterName: string,
+): Record<string, any> & { __raw: any } {
   const meta = obj?.metadata ?? {};
   const status = obj?.status ?? {};
   const spec = obj?.spec ?? {};

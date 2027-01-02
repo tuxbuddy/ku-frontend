@@ -2,6 +2,8 @@
 
 KuBuddy v0.10.1 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/kubuddy-service)。[官网](https://tuxbuddy.github.io/kubuddy/)提供全新部署说明。
 
+[套件、集群运维、审批与迁移操作指南](docs/operations.md) 适用于当前源码与配套服务端。
+
 ## 获取控制台
 
 默认 K 图标沿用 v0.6.4 的修复，自定义图标继续优先使用。配合服务端 v0.10.1 可在集群详情查看缓存范围。仅实时访问的连接显示健康状态，停用缓存相关操作。[历史验收与回切记录](docs/browser-check.md)

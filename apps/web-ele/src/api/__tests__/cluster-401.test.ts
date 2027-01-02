@@ -93,6 +93,24 @@ describe('集群侧 401 不得踢出会话', () => {
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      '/k8s-api/cluster/api/v1/namespaces/qa/services/name',
+      '当前用户 viewer 没有权限执行此操作',
+    ],
+    [
+      '/k8s-proxy/cluster/api/v1/namespaces/qa/services/name/proxy-discover/80',
+      'Unauthorized to access the proxy',
+    ],
+  ])('资源权限不足应保留登录状态 %s', async (path, message) => {
+    const { adapter } = queueAdapter([
+      { body: { message, code: 401 }, status: 401 },
+    ]);
+    const client = createRequestClient('/', { adapter });
+    await expect(client.get(path)).rejects.toBeInstanceOf(KubuddyHttpError);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('k8s-api 上的 KuBuddy 信封 401：仍按会话失效登出', async () => {
     const { adapter } = queueAdapter([{ body: SESSION_401, status: 401 }]);
     const client = createRequestClient('/', { adapter });

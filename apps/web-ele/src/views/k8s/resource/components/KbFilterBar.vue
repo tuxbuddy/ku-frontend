@@ -9,6 +9,7 @@ import type {
 
 import { computed, ref, watch } from 'vue';
 
+import { getLabelKeys } from '#/api/core/cluster';
 import AuthIcon from '#/components/AuthIcon.vue';
 
 import {
@@ -28,14 +29,56 @@ defineOptions({ name: 'KbFilterBar' });
  */
 const props = withDefaults(
   defineProps<{
+    clusterIds?: string[];
     conditions: FilterConditions;
+    localKeys?: string[];
     total?: number;
     unfilteredTotal?: number;
   }>(),
-  { total: 0, unfilteredTotal: undefined },
+  {
+    clusterIds: () => [],
+    localKeys: () => [],
+    total: 0,
+    unfilteredTotal: undefined,
+  },
 );
 const emit = defineEmits<{ change: [FilterConditions] }>();
-
+const keys = ref<string[]>([]);
+const loadingKeys = ref(false);
+let serial = 0;
+async function loadKeys(prefix = '') {
+  const turn = ++serial;
+  const local = (props.localKeys || []).filter((x) => x.includes(prefix));
+  keys.value = local;
+  if (!props.clusterIds?.length) return;
+  loadingKeys.value = true;
+  try {
+    const res = await getLabelKeys({
+      apiGroup: '',
+      resource: 'nodes',
+      namespaced: false,
+      clusterIds: props.clusterIds,
+      prefix,
+      limit: 200,
+    });
+    if (turn === serial)
+      keys.value = [...new Set([...local, ...(res.keys || [])])].toSorted(
+        (x, y) => x.localeCompare(y),
+      );
+  } catch {
+    if (turn === serial) keys.value = local;
+  } finally {
+    if (turn === serial) loadingKeys.value = false;
+  }
+}
+watch(
+  () => props.clusterIds?.join(','),
+  () => {
+    serial++;
+    keys.value = [];
+    loadingKeys.value = false;
+  },
+);
 /** 文案（逐字取自原版 zh-DSLMAh6f.js 的 zh 词条）。 */
 const T = {
   addFilter: '添加筛选',
@@ -355,12 +398,26 @@ watch(
     <div v-if="labelEditor" class="kb-filter-bar__editor">
       <el-form inline @submit.prevent="applyLabel">
         <el-form-item :label="T.labelKey">
-          <el-input
+          <el-select
             v-model="labelEditor.key"
             class="kb-filter-key"
             clearable
+            filterable
+            allow-create
+            default-first-option
+            remote
+            :remote-method="loadKeys"
+            :loading="loadingKeys"
             :placeholder="T.labelKeyPlaceholder"
-          />
+            @visible-change="(open: boolean) => open && loadKeys()"
+          >
+            <el-option
+              v-for="key in keys"
+              :key="key"
+              :value="key"
+              :label="key"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item :label="T.labelOperator">
           <el-select v-model="labelEditor.operator" class="kb-filter-operator">

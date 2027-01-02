@@ -1,4 +1,5 @@
 import type { CopyIssue } from './objectCopy';
+import type { CopySource } from './relatedCopy';
 import type { ResourceTarget } from './resourceTarget';
 
 import { h, ref, shallowRef } from 'vue';
@@ -15,6 +16,7 @@ import {
   isCopyable,
   resolveKind,
 } from './objectCopy';
+import { supportsRelations } from './relatedCopy';
 import { scaleRequest } from './resourceTarget';
 
 interface Selection {
@@ -118,6 +120,7 @@ export function useResourceActions(
   const batchLabelText = ref('');
   const batchLabelRunning = ref(false);
   const deleting = shallowRef<null | ResourceTarget>(null);
+  const relatedSources = shallowRef<CopySource[]>([]);
   const labelItems = shallowRef<Selection[]>([]);
 
   async function runBatch(
@@ -171,7 +174,15 @@ export function useResourceActions(
   }
 
   const batchDelete = () => confirmBatch('删除', deleteOne);
-  const batchCopy = () => confirmBatch('创建副本', copyOneObject);
+  const batchCopy = () => {
+    const items = selection(pickedRows(), '创建副本');
+    if (items.length === 0) return;
+    if (items.every((x) => supportsRelations(x.target.resource))) {
+      relatedSources.value = items.map((x) => x.target);
+      return;
+    }
+    return confirmBatch('创建副本', copyOneObject);
+  };
   const batchRestart = () =>
     confirmBatch('重启', ({ target }) =>
       restartWorkload({
@@ -272,6 +283,10 @@ export function useResourceActions(
   async function copyOne(row: Record<string, any>) {
     const [item] = selection([row], '创建副本');
     if (!item) return;
+    if (supportsRelations(item.target.resource)) {
+      relatedSources.value = [item.target];
+      return;
+    }
     try {
       await ElMessageBox.confirm(
         confirmation(
@@ -304,6 +319,7 @@ export function useResourceActions(
     batchScale,
     copyOne,
     deleting,
+    relatedSources,
     labelItems,
     openBatchLabel,
     removeRow,

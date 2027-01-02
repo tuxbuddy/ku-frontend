@@ -16,6 +16,8 @@ import { computed, ref, watch } from 'vue';
 import { parse as parseYaml } from 'yaml';
 
 import { ElMessage } from '#/adapter/element-plus';
+import { pingImport } from '#/api/core/cluster';
+import { runDiagnosticsAction } from '#/api/core/diagnostics';
 import KbTimeZonePicker from '#/views/k8s/resource/components/KbTimeZonePicker.vue';
 
 import { buildKubeconfigImportSecret } from './kubeconfigImport';
@@ -208,7 +210,7 @@ async function copyTokenScript() {
 /** 编辑态：已有集群（凭据可以不重填）。 */
 const editing = computed(() => Boolean(props.initial?.metadata?.uid));
 
-function submit() {
+function payload() {
   if (!name.value.trim()) {
     ElMessage.warning('请填写集群名称');
     return;
@@ -241,13 +243,72 @@ function submit() {
   };
   // 编辑态没重填凭据时不带 importSecretInfo，避免把已有凭据覆盖成空串。
   if (secret) spec.importSecretInfo = secret;
-  emit('submit', {
+  return {
     metadata: {
       uid: props.initial?.metadata?.uid ?? '',
       name: name.value.trim(),
     },
     spec,
-  });
+  };
+}
+function submit() {
+  const data = payload();
+  if (data) emit('submit', data);
+}
+const success = ref(false);
+const testing = ref(false);
+const testMessage = ref('');
+watch(
+  [
+    apiServerUrl,
+    token,
+    proxyUrl,
+    kubeConfig,
+    contextName,
+    skipVerify,
+    importType,
+  ],
+  () => {
+    testMessage.value = '';
+  },
+);
+async function testConnection() {
+  const data = payload();
+  if (!data) return;
+  testing.value = true;
+  success.value = false;
+  testMessage.value = '';
+  try {
+    if (!data.spec.importSecretInfo && editing.value) {
+      const saved = props.initial?.spec;
+      if (
+        (saved?.apiServerUrl || '') !== data.spec.apiServerUrl ||
+        (saved?.proxyUrl || '') !== data.spec.proxyUrl ||
+        saved?.importType !== data.spec.importType ||
+        Boolean(saved?.apiServerSkipVerifyHostname) !==
+          data.spec.apiServerSkipVerifyHostname
+      )
+        throw new Error('连接设置有更改，请重新填写凭据后测试');
+      const res = await runDiagnosticsAction({
+        action: 'cluster-ping',
+        clusterId: data.metadata.uid,
+      });
+      if (!res?.success) throw new Error(res?.message || '已有连接检测失败');
+      testMessage.value = `已保存的连接可用 · ${res.message || data.spec.apiServerUrl}`;
+    } else {
+      const result = await pingImport(data);
+      const status = result?.status;
+      if (!status) throw new Error('未收到 Kubernetes 权限自检结果');
+      testMessage.value = `连接成功 · kube-system 返回 ${
+        status.resourceRules?.length || 0
+      } 条资源规则${status.incomplete ? '，部分权限未能解析' : ''}`;
+    }
+    success.value = true;
+  } catch (error: any) {
+    testMessage.value = error?.message || '无法连接 API Server';
+  } finally {
+    testing.value = false;
+  }
 }
 </script>
 
@@ -420,7 +481,26 @@ function submit() {
 
     <div class="form-actions">
       <el-button @click="emit('cancel')">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="submit">
+      <el-alert
+        v-if="testMessage"
+        :type="success ? 'success' : 'error'"
+        :title="testMessage"
+        :closable="false"
+        style="margin-bottom: 12px"
+      />
+      <el-button
+        :loading="testing"
+        :disabled="submitting"
+        @click="testConnection"
+      >
+        测试连接
+      </el-button>
+      <el-button
+        type="primary"
+        :disabled="testing"
+        :loading="submitting"
+        @click="submit"
+      >
         {{ submitText }}
       </el-button>
     </div>

@@ -1,31 +1,14 @@
 import { requestClient } from '#/api/request';
 
-/**
- * KubuddyProxy 端口代理（对应上游 K8sProxyController）。
- *
- * 上游真相源：
- *   - cn/kubuddy/k8s/proxy/KubuddyProxyController.java
- *     （proxy-discover 1 条 + 5 条同形转发路由 GET/POST/PUT/PATCH/DELETE）；
- *   - 原版 bundle：kubuddy-proxy-DP7Y9RI7.js（客户端 lib）、
- *     KubuddyProxy-4sR22e5z.js（对话框）、AddonQuickLinks-Q9_g_NEv.js（快捷链接）。
- *
- * 语义要点：
- *   - proxy-discover 返回 {service, sign, cookieTTL, clusterIP, userHeader,
- *     groupsHeader, disableRebase, clusterName}；sign 是
- *     'userHeader.groupsHeader.cookieTTL.<encoded>.disableRebase.<HMAC>' 的 base64，
- *     必须写进 **KubuddyProxy cookie** 才能被转发路由接受；
- *   - 转发路由的路径段是 '{protocol}:{name}:{port}'（三者在**同一段**里用冒号分隔），
- *     所以 protocol 只拼 'http'，冒号由这里补；
- *   - 转发前还有**命名空间级鉴权**（resource 名 + '/proxy'，verb 由 HTTP 方法决定）
- *     ⇒ 浏览器直接导航到代理 URL 不行：会话令牌走 Authorization 头，导航带不了
- *     自定义头（本仓鉴权只认 Bearer，不认 cookie/query，见 pkg/auth）。
- *     因此这里一律走 requestClient（自带 Bearer），要「在页面里看效果」时
- *     再用返回的 Blob 造 URL 打开。
- */
-
+/** Proxy discovery and isolated, target-bound sessions. The login bearer remains
+ * in the console. V2 tickets are held per view to support multiple services. */
 /** proxy-discover 的响应（字段顺序对齐后端 orderedmap）。 */
 export interface KubuddyProxyDiscovery {
-  /** 被代理对象原样（Service/Pod 的 k8s 对象）。 */
+  ticketVersion?: number;
+  expiresAt?: number;
+  idleUntil?: number;
+  metrics?: Record<string, number>;
+  /** 同时具有资源 get 权限时返回 Service 或 Pod 对象。 */
   service?: any;
   /** 写进 KubuddyProxy cookie 的签名串。 */
   sign?: string;
@@ -55,6 +38,7 @@ export function proxyDiscover(params: {
   name: string;
   namespace: string;
   port: number | string;
+  protocol?: string;
   /** 'services' 或 'pods'。 */
   resource: string;
 }) {
@@ -65,7 +49,9 @@ export function proxyDiscover(params: {
   )}/${encodeURIComponent(params.resource)}/${encodeURIComponent(
     params.name,
   )}/proxy-discover/${encodeURIComponent(String(params.port))}`;
-  return requestClient.get<KubuddyProxyDiscovery>(url);
+  return requestClient.get<KubuddyProxyDiscovery>(url, {
+    params: { protocol: params.protocol || 'http' },
+  });
 }
 
 /**
@@ -85,6 +71,7 @@ export function buildProxyPath(params: {
 }): string {
   const prefix = params.protocol.replace(/:+$/, '');
   const raw = (params.path || '').replace(/^\/+/, '');
+  assertServicePath(`/${raw}`);
   // 转发路由只匹配 `/proxy/…`；省略尾斜杠会被静态兜底当成 404
   const sub = `/${raw}`;
   return `/k8s-proxy/${encodeURIComponent(
@@ -111,36 +98,78 @@ export function clearProxyCookie() {
   document.cookie = `${PROXY_COOKIE_NAME}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
 }
 
-/** 一次代理调用的结果（requestClient 只回响应体，这里补状态码与内容类型）。 */
+/** Only a relative path inside the selected Service is allowed. */
+export function assertServicePath(value: string) {
+  let path = value.split(/[?#]/, 1)[0] || '/';
+  for (let i = 0; i < 4; i++) {
+    if (
+      !/^\/(?!\/)/.test(path) ||
+      /[\\\p{Cc}]/u.test(path) ||
+      path.split('/').some((s) => s === '.' || s === '..')
+    )
+      throw new Error('服务路径无效');
+    if (!path.includes('%')) return;
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      if (i > 0) return;
+      throw new Error('服务路径编码无效');
+    }
+  }
+  throw new Error('服务路径包含过多编码');
+}
+
 export interface ProxyCallResult {
   body: any;
   contentType: string;
   status: number;
+  location?: string;
 }
 
-/**
- * 经代理发一次请求（5 种方法都走这里）。
- *
- * 后端把上游的响应**原样回写**（状态码 + 响应体都不改写）⇒ 上游返回
- * HTML/纯文本时 requestClient 的信封拆解不会命中，body 就是原始字符串。
- */
 export async function callProxy(params: {
-  body?: string;
+  binary?: boolean;
+  body?: ArrayBuffer | string;
+  contentType?: string;
+  dashboardId?: string;
   method: ProxyMethod;
   path: string;
+  session?: KubuddyProxyDiscovery;
 }): Promise<ProxyCallResult> {
   const hasBody = params.body !== undefined && params.body !== '';
+  const session = params.session;
+  if (
+    session?.ticketVersion === 2 &&
+    (!session.sign ||
+      Date.now() / 1000 >=
+        Math.min(session.idleUntil || 0, session.expiresAt || 0))
+  )
+    throw new Error('代理会话已过期，请重新授权');
   const res: any = await requestClient.request(params.path, {
     data: hasBody ? params.body : undefined,
-    headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
+    headers: {
+      ...(hasBody
+        ? { 'Content-Type': params.contentType || 'application/json' }
+        : {}),
+      ...(session?.sign ? { 'X-Kubuddy-Proxy-Ticket': session.sign } : {}),
+      ...(params.dashboardId ? { 'X-Grafana-Org-Id': params.dashboardId } : {}),
+    },
     method: params.method,
     responseReturn: 'raw',
+    ...(params.binary ? { responseType: 'arraybuffer' as const } : {}),
+    validateStatus: () => true,
     timeout: 60_000,
   });
   const headers = res?.headers ?? {};
+  if (headers['x-kubuddy-proxy-reauthorize'] || res.status === 419)
+    throw new Error('代理会话无效或过期，请重新授权');
+  if (session && headers['x-kubuddy-proxy-ticket']) {
+    session.sign = headers['x-kubuddy-proxy-ticket'];
+    session.idleUntil = Number(headers['x-kubuddy-proxy-idle-until']);
+  }
   return {
-    body: res?.data,
+    body: res.data,
     contentType: String(headers['content-type'] ?? ''),
-    status: Number(res?.status ?? 0),
+    status: Number(res.status ?? 0),
+    location: headers['x-kubuddy-proxy-location'],
   };
 }

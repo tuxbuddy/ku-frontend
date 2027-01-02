@@ -25,6 +25,7 @@ import {
   listRevisions,
   uninstallRelease,
 } from '#/api/core/helm';
+import YamlCompare from '#/views/k8s/resource/components/YamlCompare.vue';
 
 import ReleaseEvents from '../../ReleaseEvents.vue';
 import { releaseSessionRoute } from '../../releaseSession';
@@ -140,6 +141,48 @@ async function loadResources() {
   }
 }
 
+const numbers = ref<number[]>([]);
+const fromRevision = ref<number>();
+const toRevision = ref<number>();
+const comparison = ref<{
+  a: number;
+  b: number;
+  manifest: string[];
+  values: string[];
+}>();
+const comparing = ref(false);
+const compareTab = ref('values');
+async function compareRevisions() {
+  const a = fromRevision.value;
+  const b = toRevision.value;
+  if (!a || !b || a === b || comparing.value) return;
+  const cluster = clusterId.value;
+  const ns = namespace.value;
+  const name = releaseName.value;
+  comparing.value = true;
+  try {
+    const [values, manifest] = await Promise.all([
+      Promise.all([a, b].map((n) => getReleaseValues(cluster, ns, name, n))),
+      Promise.all([a, b].map((n) => getReleaseManifest(cluster, ns, name, n))),
+    ]);
+    if (
+      cluster !== clusterId.value ||
+      ns !== namespace.value ||
+      name !== releaseName.value
+    )
+      return;
+    comparison.value = { a, b, manifest, values };
+    compareTab.value = 'values';
+  } catch (error: any) {
+    ElMessage.error(error?.message || '读取修订失败');
+  } finally {
+    comparing.value = false;
+  }
+}
+watch([clusterId, namespace, releaseName], () => {
+  comparison.value = undefined;
+  numbers.value = [];
+});
 async function loadRevisions() {
   try {
     const list = await listRevisions(
@@ -147,6 +190,15 @@ async function loadRevisions() {
       namespace.value,
       releaseName.value,
     );
+    numbers.value = [
+      ...new Set(
+        (list ?? [])
+          .map((x: any) => Number(x.revision))
+          .filter((n) => Number.isInteger(n) && n > 0),
+      ),
+    ].toSorted((a, b) => b - a);
+    fromRevision.value = numbers.value[1];
+    toRevision.value = numbers.value[0];
     revisionGridApi.setGridOptions({
       data: (list ?? []).map((item: any) => ({
         chart: item.chart ?? '',
@@ -342,6 +394,71 @@ onMounted(() => {
       </el-tab-pane>
 
       <el-tab-pane label="版本历史" name="history">
+        <div
+          v-if="numbers.length > 1"
+          class="flex flex-wrap items-center gap-3 py-2"
+        >
+          <el-select
+            v-model="fromRevision"
+            aria-label="基准修订"
+            style="width: 140px"
+          >
+            <el-option
+              v-for="n in numbers"
+              :key="n"
+              :value="n"
+              :label="`修订 ${n}`"
+            />
+          </el-select>
+          <span>→</span>
+          <el-select
+            v-model="toRevision"
+            aria-label="目标修订"
+            style="width: 140px"
+          >
+            <el-option
+              v-for="n in numbers"
+              :key="n"
+              :value="n"
+              :label="`修订 ${n}`"
+            />
+          </el-select>
+          <el-button
+            type="primary"
+            :loading="comparing"
+            :disabled="
+              !fromRevision || !toRevision || fromRevision === toRevision
+            "
+            @click="compareRevisions"
+          >
+            对比修订
+          </el-button>
+        </div>
+        <el-dialog
+          v-if="comparison"
+          :model-value="true"
+          width="min(1200px,96vw)"
+          append-to-body
+          title="Helm 修订对比"
+          @close="comparison = undefined"
+        >
+          <el-tabs v-model="compareTab">
+            <el-tab-pane
+              v-for="kind in ['values', 'manifest'] as const"
+              :key="kind"
+              :name="kind"
+              :label="kind === 'values' ? 'Values 配置' : 'Manifest 清单'"
+              lazy
+            >
+              <YamlCompare
+                :before="comparison[kind][0] || ''"
+                :after="comparison[kind][1] || ''"
+                :before-label="`修订 ${comparison.a}`"
+                :after-label="`修订 ${comparison.b}`"
+              />
+            </el-tab-pane>
+          </el-tabs>
+        </el-dialog>
         <RevisionGrid>
           <template #action="{ row }">
             <a

@@ -1081,3 +1081,24 @@ describe('下行接口多条目与原地 URL', () => {
     expect(createFormPath({ clusterId: '', resource: 'pods' })).toBeNull();
   });
 });
+
+describe('工作负载调度字段', () => {
+  it('keeps scheduling controls on the nested pod template', () => {
+    const state = workload('cronjobs');
+    state.options = {
+      controller: { timeZone: 'Asia/Shanghai', podReplacementPolicy: 'Failed' },
+      pod: {
+        nodeSelector: { pool: 'gpu' },
+        tolerations: [{ key: 'demo', operator: 'Exists' }],
+        serviceAccountName: 'runner',
+        affinity: { nodeAffinity: {} },
+      },
+    };
+    const out = buildWorkloadObject(state, 'batch', 'v1');
+    expect(out.spec.timeZone).toBe('Asia/Shanghai');
+    expect(out.spec.jobTemplate.spec.podReplacementPolicy).toBe('Failed');
+    expect(out.spec.jobTemplate.spec.template.spec).toMatchObject(
+      state.options.pod,
+    );
+  });
+});

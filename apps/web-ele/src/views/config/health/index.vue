@@ -30,8 +30,10 @@ import {
   ElMessageBox,
 } from '#/adapter/element-plus';
 import { getDiagnostics, runDiagnosticsAction } from '#/api/core/diagnostics';
+import { saveBlobAs } from '#/api/core/k8s-files';
 import AuthIcon from '#/components/AuthIcon.vue';
 import { useNewVersionNotice } from '#/composables/useNewVersionNotice';
+import { copyText } from '#/utils/clipboard';
 import { findingActionText } from '#/utils/diagnostics-finding';
 import {
   formatBytes,
@@ -45,6 +47,8 @@ import {
   diagScoreTone,
   diagScoreUnscored,
 } from '#/utils/diagnostics-score';
+import { diagnosticSnapshot } from '#/utils/diagnostics-snapshot';
+import AgentKpis from '#/views/agent-change-plans/components/AgentKpis.vue';
 
 import CacheResourceTable from './components/CacheResourceTable.vue';
 import ClusterTable from './components/ClusterTable.vue';
@@ -130,6 +134,20 @@ const scores = computed(() =>
   ),
 );
 
+const snapshot = ref('');
+function previewSnapshot() {
+  if (diagnostics.value)
+    snapshot.value = diagnosticSnapshot(
+      diagnostics.value,
+      scores.value.overall,
+    );
+}
+function downloadSnapshot() {
+  saveBlobAs(
+    new Blob([snapshot.value], { type: 'application/json' }),
+    `kubuddy-diagnostics-${Date.now()}.json`,
+  );
+}
 const overallTone = computed(() => diagScoreTone(scores.value.overall));
 
 /** 环形进度（原版 SVG：r=52 ⇒ 周长 2πr）。 */
@@ -436,6 +454,34 @@ onUnmounted(stopTimer);
         <span class="kb-page__title sle">平台健康诊断</span>
       </div>
       <div class="kb-page__buttons">
+        <el-button :disabled="!diagnostics" @click="previewSnapshot">
+          脱敏快照
+        </el-button>
+        <el-dialog
+          :model-value="!!snapshot"
+          append-to-body
+          width="min(780px,94vw)"
+          title="诊断快照预览"
+          @close="snapshot = ''"
+        >
+          <p>
+            仅保留健康分数、版本、汇总指标和已知告警类型。集群使用临时编号，地址、请求头、凭证与原始日志均已省略。
+          </p>
+          <el-input
+            type="textarea"
+            readonly
+            :rows="18"
+            :model-value="snapshot"
+            aria-label="脱敏快照内容"
+          />
+          <template #footer>
+            <el-button @click="snapshot = ''">关闭</el-button>
+            <el-button @click="copyText(snapshot)">复制快照</el-button>
+            <el-button type="primary" @click="downloadSnapshot">
+              下载 JSON
+            </el-button>
+          </template>
+        </el-dialog>
         <el-button circle data-testid="kb-page-refresh" @click="load">
           <AuthIcon name="refresh" :size="14" />
         </el-button>
@@ -457,6 +503,7 @@ onUnmounted(stopTimer);
     </div>
 
     <!-- ① 综合评分 -->
+    <AgentKpis />
     <el-card class="health-section" shadow="never">
       <template #header>综合评分</template>
       <div class="health-score">

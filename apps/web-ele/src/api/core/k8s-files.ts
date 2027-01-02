@@ -170,3 +170,53 @@ export async function uploadPodFile(params: {
     },
   );
 }
+
+export interface PodFileEntry {
+  name: string;
+  type: 'directory' | 'file' | 'link' | 'other';
+  mode: string;
+  bytes: number;
+  modified: number;
+  owner: string;
+}
+export type PodFileOperation =
+  | 'chmod'
+  | 'copy'
+  | 'list'
+  | 'mkdir'
+  | 'pack'
+  | 'read'
+  | 'remove'
+  | 'rename'
+  | 'unpack'
+  | 'write';
+export interface PodFileAction {
+  operation: PodFileOperation;
+  path: string;
+  container?: string;
+  podUID?: string;
+  content?: string;
+  digest?: string;
+  mode?: string;
+  target?: string;
+}
+
+export function podFileAction(
+  scope: { clusterId: string; namespace: string; podName: string },
+  body: PodFileAction,
+) {
+  const endpoint = transferUrl(
+    'k8s-upload',
+    scope.clusterId,
+    scope.namespace,
+    scope.podName,
+  );
+  return requestClient.post<{
+    container: string;
+    content?: string;
+    digest?: string;
+    items?: PodFileEntry[];
+    podUID: string;
+    truncated?: boolean;
+  }>(endpoint.replace(/\/files$/, '/file-actions'), body, { timeout: 105_000 });
+}

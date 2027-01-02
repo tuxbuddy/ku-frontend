@@ -4,6 +4,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The external addon CRD group and catalog URL are not KuBuddy API endpoints.
+// Permit only their literal declarations. Still validate every /api/ call below.
+const addonModel = 'views/cluster/kubuddy-addon/model.ts';
+const addonDeclarations = new Set([
+  "export const addonGroup = 'kuboard.cn';",
+  "export const official = 'https://addons.kuboard.cn/v4/repository.json';",
+]);
 let apiReferences = 0;
 for (const path of ['apps/web-ele/src', 'packages/constants/src']) {
   const base = join(root, path);
@@ -12,9 +19,16 @@ for (const path of ['apps/web-ele/src', 'packages/constants/src']) {
       continue;
     }
     const source = readFileSync(join(base, file), 'utf8');
+    const integrations =
+      path === 'apps/web-ele/src' && file === addonModel
+        ? source
+            .split(/\r?\n/)
+            .filter((line) => !addonDeclarations.has(line))
+            .join('\n')
+        : source;
     if (
       /kuboard\.cn|yi-nology\/kubuddy|yi-nology\.github\.io|uc-v3\./i.test(
-        source,
+        integrations,
       )
     ) {
       throw new Error(`Retired integration reference in ${file}`);

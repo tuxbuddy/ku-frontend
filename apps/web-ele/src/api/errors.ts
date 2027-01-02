@@ -140,14 +140,22 @@ export function isKubernetesStatusBody(body: unknown): boolean {
  *
  * 两种 401 的判别（43 实测）：集群侧是原生 Status、带 `Kb-Cluster-Name` 头；
  * 会话侧是 KuBuddy 信封（`{code,message,timestamp}`）+ `WWW-Authenticate: Bearer error="invalid_token"`。
- * 这里用「/k8s-api 代理 + 原生 Status 体」两个条件同时成立来判定，
- * 使 KuBuddy 自己在 /k8s-api 上回的会话 401（信封）仍然按会话失效处理。
+ * 兼容旧版对集群资源拒绝访问时返回 401 的两种固定权限提示。
+ * 登录令牌过期等其余 401 信封仍然按会话失效处理。
  */
 export function isClusterProxyAuthFailure(
   url: unknown,
   body: unknown,
 ): boolean {
   const path = typeof url === 'string' ? url : '';
-  if (!path.includes('/k8s-api/')) return false;
-  return isKubernetesStatusBody(body);
+  const resource = path.includes('/k8s-api/');
+  if (resource && isKubernetesStatusBody(body)) return true;
+  if (!body || typeof body !== 'object') return false;
+  const { code, message } = body as Record<string, unknown>;
+  if (code !== 401 || typeof message !== 'string') return false;
+  return (
+    (resource && /^当前用户 .+ 没有权限执行此操作$/u.test(message)) ||
+    (path.includes('/k8s-proxy/') &&
+      message === 'Unauthorized to access the proxy')
+  );
 }

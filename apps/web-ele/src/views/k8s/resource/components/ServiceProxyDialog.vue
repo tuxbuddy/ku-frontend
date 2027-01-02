@@ -3,22 +3,6 @@ import type { KubuddyProxyDiscovery, ProxyMethod } from '#/api/core/k8s-proxy';
 
 import { computed, ref, watch } from 'vue';
 
-/**
- * KubuddyProxy 端口代理对话框。
- *
- * 覆盖上游 6 条端点：
- *   GET …/proxy-discover/{port}  （取签名与代理配置）
- *   GET/POST/PUT/PATCH/DELETE …/{protocol}:{name}:{port}/proxy/{*path}
- *
- * 原版对应 chunk：KubuddyProxy-4sR22e5z.js（对话框）、
- * kubuddy-proxy-DP7Y9RI7.js（客户端 lib，负责 discover + 写 cookie）。
- *
- * ⚠️ 为什么不直接 window.open 代理 URL：
- *   转发路由在命名空间级鉴权里读 auth context（Bearer 令牌），而浏览器
- *   **导航请求带不了自定义头**（本仓 pkg/auth 只认 Authorization，不认
- *   cookie / query 传令牌）⇒ 直接导航必然 401。所以这里统一走 requestClient，
- *   需要「像页面一样看」时再拿 Blob 造一个同源 URL 交给 window.open。
- */
 import { ElMessage } from '#/adapter/element-plus';
 import { k8sGetPath } from '#/api/core/k8s';
 import {
@@ -29,9 +13,12 @@ import {
   setProxyCookie,
 } from '#/api/core/k8s-proxy';
 
+import IsolatedService from './IsolatedService.vue';
+
 defineOptions({ name: 'ServiceProxyDialog' });
 
 const props = defineProps<{
+  autoOpen?: boolean;
   clusterId: string;
   /**
    * 打开时的初始子路径（Addon 快捷链接会把链接 URL 直接带进来）。
@@ -39,10 +26,11 @@ const props = defineProps<{
    */
   initialPath?: string;
   /** 打开时预选的端口（行级「访问」按所选端口直达）。 */
-  initialPort?: number;
+  initialPort?: number | string;
   modelValue: boolean;
   name: string;
   namespace: string;
+  protocol?: 'http' | 'https';
   /** services 或 pods。 */
   resource: string;
 }>();
@@ -55,9 +43,11 @@ const visible = computed({
 });
 
 const loading = ref(false);
+const scheme = ref(props.protocol || 'http');
+const web = ref(false);
 const error = ref('');
-const ports = ref<{ label: string; value: number }[]>([]);
-const port = ref<null | number>(null);
+const ports = ref<{ label: string; value: number | string }[]>([]);
+const port = ref<null | number | string>(null);
 const discovery = ref<KubuddyProxyDiscovery | null>(null);
 const discovering = ref(false);
 
@@ -93,12 +83,22 @@ async function loadPorts() {
   loading.value = true;
   error.value = '';
   try {
+    // Add-on links specify the endpoint. A proxy-only grant does not
+    // authorize fetching the underlying Service or Pod.
+    if (props.initialPort !== undefined) {
+      const chosen = props.initialPort;
+      ports.value = [{ label: String(chosen), value: chosen }];
+      port.value = chosen;
+      if (props.autoOpen && visible.value) await openInWindow();
+      return;
+    }
     const path = `/api/v1/namespaces/${encodeURIComponent(props.namespace)}/${
       props.resource
     }/${encodeURIComponent(props.name)}`;
     const obj = await k8sGetPath(props.clusterId, path);
     ports.value = extractPorts(obj);
-    port.value = props.initialPort ?? ports.value[0]?.value ?? null;
+    port.value = ports.value[0]?.value ?? null;
+    if (props.autoOpen && visible.value) await openInWindow();
   } catch (error_: any) {
     error.value = error_?.message ?? '读取端口失败';
   } finally {
@@ -119,11 +119,12 @@ async function discover() {
       name: props.name,
       namespace: props.namespace,
       port: port.value,
+      protocol: scheme.value,
       resource: props.resource,
     });
     discovery.value = res;
-    // 签名必须落到 cookie，转发路由会校验它（含 TTL 与 HMAC）
-    setProxyCookie(res?.sign ?? '');
+    if (!res.sign) throw new Error('缺少代理签名');
+    if (res.ticketVersion !== 2) setProxyCookie(res.sign);
   } catch (error_: any) {
     discovery.value = null;
     error.value = error_?.message ?? '服务发现失败';
@@ -141,7 +142,7 @@ function proxyPath() {
     namespace: props.namespace,
     path: subPath.value,
     port: port.value ?? 0,
-    protocol: 'http',
+    protocol: scheme.value,
     resource: props.resource,
   });
 }
@@ -175,6 +176,7 @@ async function send() {
     const res = await callProxy({
       body: method.value === 'GET' ? undefined : body.value,
       method: method.value,
+      session: discovery.value,
       path: proxyPath(),
     });
     const text = await renderBody(res.body);
@@ -194,40 +196,34 @@ async function send() {
   }
 }
 
-/** 用 Blob 造同源 URL 在新窗口渲染（适合 HTML/文本响应）。 */
 async function openInWindow() {
-  if (!discovery.value) {
-    ElMessage.warning('先做一次服务发现');
-    return;
-  }
-  try {
-    const res = await callProxy({ method: 'GET', path: proxyPath() });
-    const blob =
-      res.body instanceof Blob
-        ? res.body
-        : new Blob([await renderBody(res.body)], {
-            type: res.contentType || 'text/plain',
-          });
-    const url = URL.createObjectURL(blob);
-    window.open(url, '_blank');
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  } catch (error_: any) {
-    ElMessage.error(`打开失败：${error_?.message ?? '未知错误'}`);
-  }
+  if (!discovery.value) await discover();
+  if (discovery.value && visible.value) web.value = true;
 }
-
-watch(visible, (open) => {
-  if (open) {
-    result.value = null;
-    discovery.value = null;
-    subPath.value = props.initialPath || '/';
-    body.value = '';
-    method.value = 'GET';
-    void loadPorts();
-  } else {
-    clearProxyCookie();
-  }
+watch([scheme, port], () => {
+  discovery.value = null;
+  web.value = false;
 });
+watch(
+  visible,
+  (open) => {
+    if (open) {
+      scheme.value = props.protocol || 'http';
+      port.value = null;
+      result.value = null;
+      discovery.value = null;
+      subPath.value = props.initialPath || '/';
+      body.value = '';
+      method.value = 'GET';
+      void loadPorts();
+    } else {
+      if (discovery.value?.ticketVersion !== 2) clearProxyCookie();
+      web.value = false;
+      discovery.value = null;
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -235,7 +231,7 @@ watch(visible, (open) => {
     <el-alert
       :closable="false"
       show-icon
-      title="容器内应用必须能处理所选协议；签名带 TTL，过期后需重新服务发现"
+      title="代理会话绑定当前账号与服务。活跃时自动续签，过期后请重新授权。"
       type="info"
     />
 
@@ -248,6 +244,14 @@ watch(visible, (open) => {
     />
 
     <el-form class="mt-3" label-width="96px">
+      <el-form-item label="协议">
+        <el-select v-model="scheme">
+          <el-option value="http" label="HTTP" /><el-option
+            value="https"
+            label="HTTPS"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="端口">
         <el-select v-model="port" :loading="loading" placeholder="选择端口">
           <el-option
@@ -276,11 +280,17 @@ watch(visible, (open) => {
       <el-descriptions-item label="组 Header">
         {{ discovery.groupsHeader || '未设置' }}
       </el-descriptions-item>
-      <el-descriptions-item label="Cookie TTL">
+      <el-descriptions-item label="会话截至">
         {{ discovery.cookieTTL || '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="禁用 Rebase">
         {{ discovery.disableRebase || 'false' }}
+      </el-descriptions-item>
+      <el-descriptions-item v-if="discovery.metrics" label="代理统计" :span="2">
+        签发 {{ discovery.metrics.issued }} · 续签
+        {{ discovery.metrics.renewed }} · 过期 {{ discovery.metrics.expired }} ·
+        拒绝 {{ discovery.metrics.rejected }} · 转发
+        {{ discovery.metrics.forwarded }} · 失败 {{ discovery.metrics.failed }}
       </el-descriptions-item>
     </el-descriptions>
 
@@ -302,7 +312,7 @@ watch(visible, (open) => {
       >
         发送
       </el-button>
-      <el-button @click="openInWindow">新窗口打开</el-button>
+      <el-button @click="openInWindow">打开服务页面</el-button>
     </div>
     <el-input
       v-if="method !== 'GET'"
@@ -321,6 +331,27 @@ watch(visible, (open) => {
       />
       <pre class="raw">{{ result.body }}</pre>
     </div>
+  </el-dialog>
+  <el-dialog
+    v-model="web"
+    append-to-body
+    destroy-on-close
+    fullscreen
+    title="服务访问"
+  >
+    <IsolatedService
+      v-if="web && discovery && port"
+      :session="discovery"
+      :cluster="discovery.clusterName || clusterId"
+      :namespace="namespace"
+      :name="name"
+      :resource="resource"
+      :port="port"
+      :protocol="scheme"
+      :path="subPath"
+      @renew="discover"
+    />
+    <el-alert v-if="error" type="error" :title="error" />
   </el-dialog>
 </template>
 

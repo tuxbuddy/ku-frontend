@@ -87,6 +87,8 @@ import KbObjectName from './components/KbObjectName.vue';
 import KbScopeBar from './components/KbScopeBar.vue';
 import KbTimeZonePicker from './components/KbTimeZonePicker.vue';
 import NodeCapacityStrip from './components/NodeCapacityStrip.vue';
+import NodePools from './components/NodePools.vue';
+import RelatedCopyDialog from './components/RelatedCopyDialog.vue';
 import ScopeTree from './components/ScopeTree.vue';
 import ServiceProxyDialog from './components/ServiceProxyDialog.vue';
 import { kindToResource } from './detailHelpers';
@@ -489,6 +491,7 @@ const {
   copyOne,
   deleting,
   labelItems,
+  relatedSources,
   openBatchLabel,
   removeRow,
   submitBatchLabel,
@@ -1424,6 +1427,20 @@ const clusters = computed(() => clusterStore.clusters);
  * 「全集群口径」：20 环境活体 DOM .kb-table-info-group 内可见该文案）。
  * 取不到集群列表时退回当前集群，避免整条不显示。
  */
+const nodeClusterIds = computed<string[]>(() => [
+  ...new Set(
+    currentPageRows.value
+      .map((row) => String(row.__clusterId || ''))
+      .filter(Boolean),
+  ),
+]);
+const nodeLabelKeys = computed(() => [
+  ...new Set(
+    currentPageRows.value.flatMap((row) =>
+      Object.keys(row.__raw?.metadata?.labels || {}),
+    ),
+  ),
+]);
 const capacityClusterIds = computed(() => {
   const ids = (clusters.value ?? [])
     .map((c: any) => String(c?.metadata?.uid ?? c?.uid ?? ''))
@@ -2986,8 +3003,15 @@ onMounted(async () => {
           节点页「添加筛选」（原版 FilterBar-CBAJqDzA.js）：位置在筛选表单**上方**，
           结构 = 标题「筛选」+ 空态/条件标签 + 「添加筛选」下拉 + 右侧计数。
         -->
+          <NodePools
+            v-if="isNodeResource"
+            :cluster-ids="nodeClusterIds"
+            :label-keys="nodeLabelKeys"
+          />
           <KbFilterBar
             v-if="isNodeResource"
+            :cluster-ids="nodeClusterIds"
+            :local-keys="nodeLabelKeys"
             :conditions="filterConditions"
             :total="filteredRowCount"
             :unfiltered-total="unfilteredRowCount"
@@ -3972,6 +3996,16 @@ onMounted(async () => {
     <el-dialog v-model="yamlVisible" title="YAML" width="720px">
       <pre class="yaml-body">{{ yamlText }}</pre>
     </el-dialog>
+    <RelatedCopyDialog
+      v-if="relatedSources.length > 0"
+      :sources="relatedSources"
+      @close="
+        (changed) => {
+          relatedSources = [];
+          if (changed) loadItems(true);
+        }
+      "
+    />
     <CreateResourceDialog ref="createDialogRef" @refresh="loadItems(true)" />
     <ServiceProxyDialog
       v-model="proxyVisible"

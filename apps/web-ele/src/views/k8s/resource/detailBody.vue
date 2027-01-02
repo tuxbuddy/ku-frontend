@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OwnerRef } from './detailHelpers';
 import type { CopyIssue } from './objectCopy';
+import type { CopySource } from './relatedCopy';
 
 /**
  * 通用 K8s 资源详情页。
@@ -27,6 +28,7 @@ import {
 } from '#/api/core/k8s';
 import { metricsServerNodes } from '#/api/core/metrics';
 import { formatRelativeTime } from '#/utils/diagnostics-format';
+import AddonExtensions from '#/views/cluster/kubuddy-addon/AddonExtensions.vue';
 
 import { resolveBatchScope } from './batchExec';
 import ConfigDataBlock from './components/ConfigDataBlock.vue';
@@ -43,8 +45,10 @@ import PodConditionTimeline from './components/PodConditionTimeline.vue';
 import PodContainerCards from './components/PodContainerCards.vue';
 import PodFilesDialog from './components/PodFilesDialog.vue';
 import PodsRootCard from './components/PodsRootCard.vue';
+import RelatedCopyDialog from './components/RelatedCopyDialog.vue';
 import RelationGraph from './components/RelationGraph.vue';
 import ReplicaSetsPanel from './components/ReplicaSetsPanel.vue';
+import ResourceHistory from './components/ResourceHistory.vue';
 import RestartWorkloadDialog from './components/RestartWorkloadDialog.vue';
 import ServiceDetailBlocks from './components/ServiceDetailBlocks.vue';
 import ServiceProxyDialog from './components/ServiceProxyDialog.vue';
@@ -84,6 +88,7 @@ import {
   resolveKind,
 } from './objectCopy';
 import { parseQuantity } from './quantity';
+import { supportsRelations } from './relatedCopy';
 
 defineOptions({ name: 'K8sResourceDetailBody' });
 const props = defineProps<{ masked: boolean }>();
@@ -94,6 +99,7 @@ const router = useRouter();
 
 const loading = ref(false);
 const error = ref('');
+const historyVisible = ref(false);
 const detail = ref<any>(null);
 /** 集群显示名（原版头部「Cluster Name」取响应头 kb-cluster-name，这里取集群登记名）。 */
 const clusterName = ref('');
@@ -1111,11 +1117,25 @@ async function onSaveYaml(text: string) {
  * Service clusterIP/nodePort 清理、PVC/PV/Job 专项清理、名称截断（原名过长按 58 截断）。
  * POST 集合路径按对象自身的 apiVersion（target.version）拼，不再硬编码 v1。
  */
+const relatedSources = ref<CopySource[]>([]);
 async function onCreateCopy() {
   const t = target.value;
   if (!t.clusterId || !t.resource || !t.name || !detail.value) return;
   if (!isCopyable(t.resource)) {
     ElMessage.warning('该资源不支持创建副本');
+    return;
+  }
+  if (supportsRelations(t.resource)) {
+    relatedSources.value = [
+      {
+        clusterId: t.clusterId,
+        resource: t.resource,
+        name: t.name,
+        namespace: t.namespace || '',
+        apiVersion: apiVersionOf(t),
+        uid: detail.value.metadata?.uid,
+      },
+    ];
     return;
   }
   const { name } = defaultCopyName(t.name);
@@ -1627,6 +1647,13 @@ onUnmounted(() => {
             「更多」下拉，而是把「官方文档」「API 参考」直接摆在 YAML / 创建副本 之后；
             DaemonSet 与 CronJob 的「更多」徽标是 4（不是 5）。
           -->
+          <el-button
+            v-if="detail?.metadata?.uid"
+            plain
+            @click="historyVisible = true"
+          >
+            修订历史
+          </el-button>
           <el-button v-if="hasDocsButton" plain @click="onMoreCommand('docs')">
             官方文档
           </el-button>
@@ -1678,6 +1705,11 @@ onUnmounted(() => {
 
       <!-- 详情 -->
       <template v-if="tab === 'detail'">
+        <AddonExtensions
+          :cluster-id="target.clusterId"
+          :resource="target.resource"
+          :object="detail"
+        />
         <!--
           发布进度条（原版 WorkloadStatusStrip）。
           原版只对工作负载渲染，且放在**详情页签内的最上方**。
@@ -2138,6 +2170,8 @@ onUnmounted(() => {
       <section v-else class="block relation">
         <!-- 关系图：前端按关系规则自算（原版是后端 relations 接口） -->
         <RelationGraph
+          :focus-object="detail"
+          :resource="target.resource"
           :api-version="detail.apiVersion"
           :cluster-id="target.clusterId"
           :focus-name="target.name"
@@ -2265,6 +2299,25 @@ onUnmounted(() => {
       :cluster-id="target.clusterId"
       :namespace="debugTarget.namespace || target.namespace"
       :pod-name="debugTarget.name || target.name"
+    />
+    <RelatedCopyDialog
+      v-if="relatedSources.length > 0"
+      :sources="relatedSources"
+      @close="relatedSources = []"
+    />
+    <ResourceHistory
+      v-if="detail?.metadata?.uid"
+      :key="detail.metadata.uid"
+      v-model="historyVisible"
+      :cluster-id="target.clusterId"
+      :api-group="target.apiGroup"
+      :name="target.name"
+      :namespace="target.namespace || ''"
+      :namespaced="!!target.namespace"
+      :resource="target.resource"
+      :object-path="objectPath"
+      :object-uid="detail.metadata.uid"
+      @restored="load"
     />
     <PodFilesDialog
       v-model="filesVisible"

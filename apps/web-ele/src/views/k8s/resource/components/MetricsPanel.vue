@@ -7,11 +7,7 @@
  *   2. 已解析数据源（resolvedSource 非 null）⇒ 两张曲线卡 + 提示条；
  *   3. 尚未解析（resolvedSource === null）⇒ Prometheus / metrics-scraper 两个探测页签。
  *
- * 已知偏差（交付要求，原版行为不同）：
- *   原版「安装 metrics-scraper」按钮会弹出内嵌 YAML 清单安装器
- *   （MetricsScraperInstall-BgX_rM9n.js）。复刻端没有这个安装器 ⇒
- *   改为新窗口打开该集群的 addons 页：/cluster/clusters/<cid>?tab=addons。
- *   （Prometheus 安装按钮在原版里本来就是打开 addons 页，此处一致。）
+ * 安装入口保留当前集群，分别定位到监控向导和 Prometheus 仓库结果。
  */
 import type { MetricsStatus, MetricsTargetType } from '#/constants/metrics';
 
@@ -95,14 +91,14 @@ function dotClass(status: MetricsStatus): string {
 
 /**
  * 打开集群 addons 页（原版 `R`：router.resolve + window.open(_blank)）。
- * 同时用于 Prometheus 与 metrics-scraper 的安装按钮（后者见文件头偏差说明）。
+ * 同时用于 Prometheus 与 metrics-scraper 的安装按钮。
  */
-function openAddons() {
+function openAddons(install: 'prometheus' | 'scraper') {
   const { href } = router.resolve({
     path: `/cluster/clusters/${props.clusterId}`,
-    query: { tab: 'addons' },
+    query: { tab: 'addons', install },
   });
-  window.open(href, '_blank');
+  window.open(href, '_blank', 'noopener');
 }
 </script>
 
@@ -177,8 +173,8 @@ function openAddons() {
 
         <MetricsSourceHint
           :flavor="panel.msFlavor.value"
-          @install-prometheus="openAddons"
-          @install-scraper="openAddons"
+          @install-prometheus="openAddons('prometheus')"
+          @install-scraper="openAddons('scraper')"
         />
       </template>
 
@@ -214,7 +210,12 @@ function openAddons() {
               {{ METRICS_TEXT.metricsPromDesc }}
             </div>
             <div class="metrics-panel-guide-actions">
-              <el-button plain size="small" type="primary" @click="openAddons">
+              <el-button
+                plain
+                size="small"
+                type="primary"
+                @click="openAddons('prometheus')"
+              >
                 <Download class="btn-icon" :size="14" />
                 {{ METRICS_TEXT.metricsInstallProm }}
               </el-button>
@@ -283,7 +284,12 @@ function openAddons() {
               {{ METRICS_TEXT.metricsMsDesc }}
             </div>
             <div class="metrics-panel-guide-actions">
-              <el-button plain size="small" type="primary" @click="openAddons">
+              <el-button
+                plain
+                size="small"
+                type="primary"
+                @click="openAddons('scraper')"
+              >
                 <Download class="btn-icon" :size="14" />
                 {{ METRICS_TEXT.metricsInstallMs }}
               </el-button>
@@ -308,7 +314,12 @@ function openAddons() {
               {{ METRICS_TEXT.metricsErrInstallHint }}
             </div>
             <div class="metrics-panel-guide-actions">
-              <el-button plain size="small" type="primary" @click="openAddons">
+              <el-button
+                plain
+                size="small"
+                type="primary"
+                @click="openAddons('scraper')"
+              >
                 <Download class="btn-icon" :size="14" />
                 {{ METRICS_TEXT.metricsInstallMs }}
               </el-button>

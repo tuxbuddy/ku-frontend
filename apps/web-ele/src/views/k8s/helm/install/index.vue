@@ -28,6 +28,7 @@ import {
   schemaDefaultValues,
   toYaml,
   unflattenValues,
+  uploadChart,
 } from '#/api/core/helm';
 import { k8sNamespaces } from '#/api/core/k8s';
 import { copyText } from '#/utils/clipboard';
@@ -61,6 +62,32 @@ const form = ref({
 });
 
 const submitting = ref(false);
+const source = ref<'local' | 'repo'>('repo');
+const chartFile = ref<File>();
+const uploadSummary = ref('');
+const drafts = { repo: '', local: '' };
+watch(source, (next, prev) => {
+  drafts[prev] = form.value.values;
+  form.value.values = drafts[next];
+  uploadSummary.value = '';
+});
+function pickChart(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  uploadSummary.value = '';
+  chartFile.value = undefined;
+  if (!file) return;
+  if (
+    !/\.(?:tgz|tar\.gz)$/i.test(file.name) ||
+    file.size === 0 ||
+    file.size > 50 * 1024 * 1024
+  ) {
+    ElMessage.warning('请选择 50 MiB 以内的 .tgz 或 .tar.gz Chart 包');
+    input.value = '';
+    return;
+  }
+  chartFile.value = file;
+}
 const loadingNamespaces = ref(false);
 let namespaceRequest = 0;
 const loadingCharts = ref(false);
@@ -173,9 +200,10 @@ async function loadDefaultValues() {
       form.value.chart,
       form.value.version,
     );
-    form.value.values = text ?? '';
+    if (source.value === 'repo') form.value.values = text ?? '';
+    else drafts.repo = text ?? '';
   } catch {
-    form.value.values = '';
+    if (source.value === 'repo') form.value.values = '';
   }
 }
 
@@ -247,7 +275,12 @@ async function submit() {
     ElMessage.warning('请选择命名空间');
     return;
   }
-  if (!form.value.repo || !form.value.chart) {
+  const localFile = source.value === 'local' ? chartFile.value : undefined;
+  if (source.value === 'local' && !localFile) {
+    ElMessage.warning('请选择本地 Chart 包');
+    return;
+  }
+  if (!localFile && (!form.value.repo || !form.value.chart)) {
     ElMessage.warning('请选择仓库与 Chart');
     return;
   }
@@ -258,16 +291,29 @@ async function submit() {
   submitting.value = true;
   try {
     const { clusterId, namespace, name: releaseName, dryRun } = form.value;
-    const res = await installRelease(clusterId, namespace, {
-      chart: `${form.value.repo}/${form.value.chart}`,
+    const payload = {
+      chart: localFile ? '' : `${form.value.repo}/${form.value.chart}`,
       createNamespace: form.value.createNamespace,
       dryRun,
       name: releaseName,
       namespace,
       timeout: form.value.timeout,
       values: form.value.values,
-      version: form.value.version,
+      version: localFile ? undefined : form.value.version,
       wait: form.value.wait,
+    };
+    let chartUploadId: string | undefined;
+    if (localFile) {
+      const uploaded = await uploadChart(clusterId, namespace, localFile);
+      if (!uploaded?.chartUploadId) throw new Error('未获得 Chart 上传凭据');
+      chartUploadId = uploaded.chartUploadId;
+      uploadSummary.value = [uploaded.chartName, uploaded.chartVersion].join(
+        ' · ',
+      );
+    }
+    const res = await installRelease(clusterId, namespace, {
+      ...payload,
+      chartUploadId,
     });
     if (dryRun) {
       ElMessage.success('安装校验通过，未执行变更');
@@ -398,7 +444,7 @@ onMounted(async () => {
     </div>
 
     <el-card shadow="never">
-      <el-form :model="form" label-width="150px">
+      <el-form :model="form" :disabled="submitting" label-width="150px">
         <el-form-item label="集群">
           <el-select
             v-model="form.clusterId"
@@ -436,62 +482,91 @@ onMounted(async () => {
         </el-form-item>
 
         <el-form-item label="Chart 来源">
-          <el-select
-            v-model="form.repo"
-            class="w-full"
-            placeholder="请选择仓库"
-            filterable
+          <el-radio-group
+            v-model="source"
+            :disabled="!initialized || submitting"
           >
-            <el-option
-              v-for="r in repos"
-              :key="r?.id"
-              :label="r?.name"
-              :value="r?.name"
-            >
-              <span>{{ r?.name }}</span>
-              <span class="repo-url">{{ r?.url }}</span>
-            </el-option>
-          </el-select>
+            <el-radio-button value="repo">Chart 仓库</el-radio-button>
+            <el-radio-button value="local">本地安装包</el-radio-button>
+          </el-radio-group>
         </el-form-item>
-
-        <el-form-item label="Chart 名称">
-          <el-select
-            v-model="form.chart"
-            class="w-full"
-            :loading="loadingCharts"
-            placeholder="请选择 Chart"
-            filterable
-          >
-            <el-option
-              v-for="c in charts"
-              :key="c?.name"
-              :label="c?.name"
-              :value="c?.name"
-            >
-              <span>{{ c?.name }}</span>
-              <span class="repo-desc">{{ c?.description }}</span>
-            </el-option>
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="Chart 版本">
-          <el-select
-            v-model="form.version"
-            class="w-full"
-            :loading="loadingVersions"
-            placeholder="请选择版本"
-            filterable
-            clearable
-          >
-            <el-option
-              v-for="v in versions"
-              :key="v?.version"
-              :label="v?.version"
-              :value="v?.version"
+        <el-form-item v-if="source === 'local'" label="Chart 文件">
+          <div>
+            <input
+              type="file"
+              aria-label="Chart 文件"
+              accept=".tgz,.tar.gz"
+              :disabled="submitting"
+              @change="pickChart"
             />
-          </el-select>
+            <div v-if="chartFile">
+              已选 {{ chartFile.name }} ·
+              {{ (chartFile.size / 1024).toFixed(1) }} KiB {{ uploadSummary }}
+            </div>
+            <div>
+              支持最大 50 MiB 的 .tgz 或 .tar.gz
+              包，点击试算或安装时上传。请确认 Chart 来源可信。
+            </div>
+          </div>
         </el-form-item>
+        <template v-else>
+          <el-form-item label="Chart 仓库">
+            <el-select
+              v-model="form.repo"
+              class="w-full"
+              placeholder="请选择仓库"
+              filterable
+            >
+              <el-option
+                v-for="r in repos"
+                :key="r?.id"
+                :label="r?.name"
+                :value="r?.name"
+              >
+                <span>{{ r?.name }}</span>
+                <span class="repo-url">{{ r?.url }}</span>
+              </el-option>
+            </el-select>
+          </el-form-item>
 
+          <el-form-item label="Chart 名称">
+            <el-select
+              v-model="form.chart"
+              class="w-full"
+              :loading="loadingCharts"
+              placeholder="请选择 Chart"
+              filterable
+            >
+              <el-option
+                v-for="c in charts"
+                :key="c?.name"
+                :label="c?.name"
+                :value="c?.name"
+              >
+                <span>{{ c?.name }}</span>
+                <span class="repo-desc">{{ c?.description }}</span>
+              </el-option>
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="Chart 版本">
+            <el-select
+              v-model="form.version"
+              class="w-full"
+              :loading="loadingVersions"
+              placeholder="请选择版本"
+              filterable
+              clearable
+            >
+              <el-option
+                v-for="v in versions"
+                :key="v?.version"
+                :label="v?.version"
+                :value="v?.version"
+              />
+            </el-select>
+          </el-form-item>
+        </template>
         <el-form-item label="Release 名称">
           <el-input v-model="form.name" placeholder="小写字母/数字/中划线" />
         </el-form-item>
@@ -528,7 +603,7 @@ onMounted(async () => {
         </el-form-item>
 
         <el-form-item
-          v-if="schemaFields.length > 0 || loadingSchema"
+          v-if="source === 'repo' && (schemaFields.length > 0 || loadingSchema)"
           label="配置表单"
         >
           <div class="schema-box">

@@ -24,6 +24,8 @@ import {
 } from '#/api/core/auth';
 import BindGroupToRoleDialog from '#/views/auth/components/BindGroupToRoleDialog.vue';
 
+import CopyRole from './components/CopyRole.vue';
+
 defineOptions({ name: 'AuthRolePage' });
 
 const route = useRoute();
@@ -410,6 +412,7 @@ onMounted(load);
         <div class="block-head">
           <span>权限授权</span>
           <span>
+            <CopyRole v-if="role?.metadata?.uid" :role="role" />
             <el-button
               size="small"
               type="primary"

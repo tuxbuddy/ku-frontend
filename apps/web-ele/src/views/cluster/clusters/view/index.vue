@@ -6,7 +6,7 @@
  * 五个 tab：基本信息 / 同步状态 / 证书 / Kubuddy 套件 / 扩展（集群级别）。
  * 基本信息里的 NodePort 端口范围可原地编辑（写回 spec.serviceNodePortRange）。
  */
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import dayjs from 'dayjs';
@@ -15,8 +15,12 @@ import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
 import { getCluster } from '#/api/core/cluster';
 import { requestClient } from '#/api/request';
 
+import AddonExtensions from '../../kubuddy-addon/AddonExtensions.vue';
+import Market from '../../kubuddy-addon/market/index.vue';
 import { importStatusOf, syncScopeText } from '../helpers';
 import CapabilityPanel from './components/CapabilityPanel.vue';
+import Certificates from './components/Certificates.vue';
+import SyncTasks from './components/SyncTasks.vue';
 
 defineOptions({ name: 'ClusterDetail' });
 
@@ -25,7 +29,21 @@ const router = useRouter();
 const loading = ref(false);
 const error = ref('');
 const detail = ref<any>(null);
-const activeTab = ref('basic');
+const activeTab = computed({
+  get() {
+    const tab = String(route.query.tab || 'basic');
+    return tab === 'addon'
+      ? 'addons'
+      : ['addons', 'basic', 'cert', 'ext', 'sync'].includes(tab)
+        ? tab
+        : 'basic';
+  },
+  set(tab: string) {
+    const query = { ...route.query, tab };
+    if (tab !== 'addons') Reflect.deleteProperty(query, 'install');
+    void router.replace({ query });
+  },
+});
 /** NodePort 端口范围原地编辑。 */
 const nodePortEditing = ref(false);
 const nodePortDraft = ref('');
@@ -159,6 +177,7 @@ async function onDelete() {
 }
 
 onMounted(load);
+watch(uid, load);
 onUnmounted(() => {
   if (timer) clearInterval(timer);
 });
@@ -328,6 +347,13 @@ onUnmounted(() => {
               {{ relTime(detail?.status?.healthStatusLastCheckTime) }}
             </el-descriptions-item>
           </el-descriptions>
+          <SyncTasks
+            v-if="activeTab === 'sync'"
+            :key="uid"
+            :id="uid"
+            :status="detail?.status"
+            @refresh="load"
+          />
         </el-card>
       </el-tab-pane>
 
@@ -348,22 +374,26 @@ onUnmounted(() => {
               {{ detail?.spec?.apiServerSkipVerifyHostname ? '是' : '否' }}
             </el-descriptions-item>
           </el-descriptions>
+          <Certificates v-if="activeTab === 'cert'" :id="uid" />
         </el-card>
       </el-tab-pane>
 
-      <el-tab-pane label="KuBuddy 套件" name="addon" lazy>
-        <el-card shadow="never">
-          <el-button
-            link
-            type="primary"
-            @click="router.push('/cluster/kubuddy-addon/market')"
-          >
-            前往套件市场
-          </el-button>
-        </el-card>
+      <el-tab-pane label="套件市场" name="addons" lazy>
+        <Market
+          v-if="uid"
+          :key="uid"
+          :cluster-id="uid"
+          :version="version.gitVersion"
+        />
       </el-tab-pane>
 
       <el-tab-pane label="扩展（集群级别）" name="ext" lazy>
+        <AddonExtensions
+          v-if="uid"
+          :cluster-id="uid"
+          resource="clusters"
+          :object="detail"
+        />
         <CapabilityPanel v-if="uid" :cluster-id="uid" />
       </el-tab-pane>
     </el-tabs>

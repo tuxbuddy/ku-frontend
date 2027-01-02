@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { preferences } from '@kubuddy/preferences';
 
 import { OIDC_CALLBACK_PATH } from '#/constants/oidc';
+import { formDefinitions } from '#/views/k8s/resource/formDefinitions';
 
 import { KUBUDDY_LOGIN_PATH } from '../constants';
 
@@ -30,18 +31,16 @@ const fallbackNotFoundRoute: RouteRecordRaw = {
  * 为已支持表单的资源显式登记这些路径（参数由 create.vue 的
  * resolveResourceContext 解析）。未登记的资源仍走 /k8s/resource/create?<ctx>。
  */
-const CREATE_PAGE_RESOURCES: { group: string; resource: string }[] = [
-  { group: 'apps', resource: 'daemonsets' },
-  { group: 'apps', resource: 'deployments' },
-  { group: 'apps', resource: 'statefulsets' },
-  { group: 'batch', resource: 'cronjobs' },
-  { group: 'batch', resource: 'jobs' },
-  { group: 'api', resource: 'configmaps' },
-  { group: 'api', resource: 'services' },
-];
+const CREATE_PAGE_RESOURCES = Object.entries(formDefinitions).map(
+  ([resource, d]) => ({
+    resource,
+    group: d.group || 'api',
+    namespaced: d.namespaced,
+  }),
+);
 
 const resourceCreateRoutes: RouteRecordRaw[] = CREATE_PAGE_RESOURCES.map(
-  ({ group, resource }) => ({
+  ({ group, resource, namespaced }) => ({
     component: BasicLayout,
     meta: {
       hideInBreadcrumb: true,
@@ -50,7 +49,7 @@ const resourceCreateRoutes: RouteRecordRaw[] = CREATE_PAGE_RESOURCES.map(
       title: '新增对象',
     },
     name: `KubuddyCreate-${group}-${resource}`,
-    path: `/k8s/:clusterId/${group}/:version/namespaces/:namespace/${resource}`,
+    path: `/k8s/:clusterId/${group}/:version${namespaced ? '/namespaces/:namespace' : ''}/${resource}`,
     children: [
       {
         component: () => import('#/views/k8s/resource/create.vue'),
@@ -74,6 +73,20 @@ const resourceCreateRoutes: RouteRecordRaw[] = CREATE_PAGE_RESOURCES.map(
  * 不是 vben 默认的 /auth/login ⇒ 用 KUBUDDY_LOGIN_PATH 统一。
  */
 const coreRoutes: RouteRecordRaw[] = [
+  {
+    path: '/cluster/kubuddy-addon/market',
+    name: 'LegacyAddonMarket',
+    meta: { title: '套件市场', hideInMenu: true, hideInTab: true },
+    redirect: (to) => {
+      const id = String(to.query.clusterId || to.query.uid || '');
+      return {
+        path: id
+          ? `/cluster/clusters/${encodeURIComponent(id)}`
+          : '/cluster/clusters',
+        query: { ...to.query, tab: 'addons' },
+      };
+    },
+  },
   /**
    * 根路由：所有页面的父级容器（BasicLayout）。
    */

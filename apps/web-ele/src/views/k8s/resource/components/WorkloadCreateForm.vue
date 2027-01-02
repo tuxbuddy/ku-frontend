@@ -43,8 +43,10 @@ import { ElMessage } from '#/adapter/element-plus';
 import { requestClient } from '#/api/request';
 
 import { buildWorkloadObject, validateWorkload } from '../createForms';
+import { useFormCapabilities } from '../useFormCapabilities';
 import ImagePullSecretDialog from './ImagePullSecretDialog.vue';
 import PvcQuickCreateDialog from './PvcQuickCreateDialog.vue';
+import WorkloadOptions from './WorkloadOptions.vue';
 
 interface FormInfo {
   apiGroup: string;
@@ -57,6 +59,8 @@ interface FormInfo {
 const props = defineProps<{ info: FormInfo }>();
 
 const router = useRouter();
+const options = ref({ pod: {}, controller: {} });
+const { can } = useFormCapabilities(() => props.info.clusterId);
 
 /** 单类工作负载的向导文案（specTab/selector 决定规格页签的标题与首行）。 */
 type KindCfg = {
@@ -564,6 +568,7 @@ function formState(): WorkloadState {
     failedJobsHistoryLimit: failedJobsHistoryLimit.value ?? undefined,
     jobLabels: jobLabelRows.value,
     jobRestartPolicy: jobRestartPolicy.value,
+    options: options.value,
     kind: props.info.resource as WorkloadKind,
     labels: labelRows.value,
     maxSurge: maxSurge.value,
@@ -616,7 +621,7 @@ function buildObject(): Record<string, any> {
   );
 }
 
-async function submit() {
+async function submit(preview = false) {
   if (!collectionPath.value) {
     ElMessage.warning('无法从路由解析出资源定位信息');
     return;
@@ -624,6 +629,13 @@ async function submit() {
   if (!validate()) return;
   saving.value = true;
   try {
+    if (preview) {
+      await requestClient.post<any>(collectionPath.value, buildObject(), {
+        params: { dryRun: 'All', fieldValidation: 'Strict' },
+      });
+      ElMessage.success('服务端预检通过，未创建对象');
+      return;
+    }
     await requestClient.post<any>(collectionPath.value, buildObject());
     ElMessage.success('创建成功');
     router.back();
@@ -742,12 +754,13 @@ loadVolumeOptions();
           >
         </span>
         <div class="wcf-btns">
+          <el-button :loading="saving" @click="submit(true)">预检</el-button>
           <el-button class="wcf-btn-l" @click="cancel">取消</el-button>
           <el-button
             class="wcf-btn-r"
             :loading="saving"
             type="primary"
-            @click="submit"
+            @click="submit()"
           >
             保存
           </el-button>
@@ -2598,6 +2611,7 @@ loadVolumeOptions();
                           <el-option
                             label="被单个容器组读写"
                             value="ReadWriteOncePod"
+                            :disabled="!can('storage.readWriteOncePod')"
                           />
                         </el-select>
                       </label>
@@ -3077,6 +3091,14 @@ loadVolumeOptions();
               </div>
             </el-tab-pane>
 
+            <el-tab-pane label="调度与高级配置" name="scheduling" lazy>
+              <WorkloadOptions
+                v-model="options"
+                :resource="info.resource"
+                :cluster-id="info.clusterId"
+                :can="can"
+              />
+            </el-tab-pane>
             <el-tab-pane label="容器组" name="group">
               <div v-if="containers.length === 0" class="wcf-empty">
                 请先选择一个容器

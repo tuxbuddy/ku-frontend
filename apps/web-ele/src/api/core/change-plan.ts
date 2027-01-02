@@ -89,6 +89,18 @@ export interface ChangePlanPage {
  * 上游排序口径：有待批的排前面 → 未分组的排前面 → 最早过期时间升序。
  */
 export interface ChangePlanTaskSummary {
+  groupEvidence?: string[];
+  members?: {
+    appliedAt?: string;
+    client?: string;
+    description: string;
+    id: string;
+    rollbackSteps?: number;
+    status: string;
+    taskId?: string;
+  }[];
+  declarationMismatch?: boolean;
+  mixedClients?: boolean;
   /** 未决（非终态）计划数。 */
   activeCount?: number;
   /** 已批准数。 */
@@ -131,7 +143,10 @@ export function listChangePlans(params: {
 }
 
 /** 任务分组摘要（裸数组）。 */
-export function getChangePlanTaskSummary(params?: { status?: string }) {
+export function getChangePlanTaskSummary(params?: {
+  groupBy?: 'changeSet';
+  status?: string;
+}) {
   return requestClient.get<ChangePlanTaskSummary[]>(
     '/api/mcp.kubuddy.cn/v4/change-plans/task-summary',
     { params },

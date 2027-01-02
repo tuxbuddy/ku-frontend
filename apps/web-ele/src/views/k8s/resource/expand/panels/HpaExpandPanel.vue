@@ -7,12 +7,10 @@ import type { PanelProps } from './helpers';
  *
  * 区块：伸缩条件 / 事件 / 指标 / 配置（规格 §13）。
  *
- * ⚠️ **本轮只读**：原版 HpaMetricsConfig 带在线编辑（改目标值 / 副本范围并保存），
- *    需要后端写接口，本轮**不做** ⇒ 指标与副本范围只展示，不给输入框。
  * ⚠️ 事件块复用仓库现成的事件查询（#/api/core/k8s 的 k8sGetPath +
  *    detailHelpers 的 eventsPath 口径），原版那个事件列表组件本仓没有。
  */
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 
 import { k8sGetPath } from '#/api/core/k8s';
 
@@ -34,8 +32,18 @@ import PanelIcon from './PanelIcon.vue';
 defineOptions({ name: 'HpaExpandPanel' });
 
 const props = defineProps<PanelProps>();
-
-const raw = computed(() => rawOf(props.row));
+const HpaControl = defineAsyncComponent(
+  () => import('../../components/HpaControl.vue'),
+);
+const control = ref<InstanceType<typeof HpaControl>>();
+const saved = ref<any>();
+const raw = computed(() => saved.value || rawOf(props.row));
+watch(
+  () => props.row,
+  () => {
+    saved.value = undefined;
+  },
+);
 
 const clusterId = computed(
   () => props.clusterId || props.row?.__clusterId || '',
@@ -297,21 +305,11 @@ function overTarget(row: any): boolean {
             </span>
           </template>
         </el-table-column>
-        <!--
-          第 4 列「调整」：原版指标表就是 4 列（实测表头 ['指标','目标','当前','']，
-          第 4 列在只读态渲染一颗「调整」按钮，点开才出现目标值输入框 + 保存）。
-          ⚠️ 在线调整需要后端 PATCH 接口，本轮未接 ⇒ 按钮以禁用态呈现，
-             不伪造可用功能（点击不会改任何东西）。
-        -->
         <el-table-column width="80">
-          <template #default>
-            <el-tooltip
-              content="在线调整目标值需要后端写接口，当前版本暂未提供（本轮为只读展示）"
-              effect="light"
-              placement="top"
-            >
-              <el-button disabled link type="primary">调整</el-button>
-            </el-tooltip>
+          <template #default="{ row }">
+            <el-button link type="primary" @click="control?.edit(row.index)">
+              调整
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -331,6 +329,13 @@ function overTarget(row: any): boolean {
           当前 {{ currentReplicas }} · 期望 {{ desiredReplicas }}
         </span>
       </div>
+      <HpaControl
+        v-if="raw?.metadata?.name"
+        ref="control"
+        :object="raw"
+        :cluster-id="clusterId"
+        @saved="(data) => (saved = data)"
+      />
     </ExpandCard>
   </div>
 </template>

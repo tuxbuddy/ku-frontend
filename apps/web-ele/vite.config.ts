@@ -27,6 +27,8 @@ export default defineConfig(async () => {
       server: {
         proxy: {
           '/api': { changeOrigin: true, target: API_TARGET, ws: true },
+          '/k8s-upload': { changeOrigin: true, target: API_TARGET },
+          '/k8s-download': { changeOrigin: true, target: API_TARGET },
           '/k8s-api': { changeOrigin: true, target: API_TARGET, ws: true },
           '/k8s-proxy': { changeOrigin: true, target: API_TARGET, ws: true },
           // ⚠️ /k8s-ws（exec 终端 / logstream）不在 Hertz 主端口上，

@@ -55,8 +55,10 @@ import ConfigMapCreateForm from './components/ConfigMapCreateForm.vue';
 import IngressClassForm from './components/IngressClassForm.vue';
 import MatchLabelsDialog from './components/MatchLabelsDialog.vue';
 import NodeSelectionDialog from './components/NodeSelectionDialog.vue';
+import ResourceObjectForm from './components/ResourceObjectForm.vue';
 import ServiceCreateForm from './components/ServiceCreateForm.vue';
 import WorkloadCreateForm from './components/WorkloadCreateForm.vue';
+import { dedicatedForms, formFor } from './formDefinitions';
 import {
   fullApiVersion,
   resolveKindInfo,
@@ -143,6 +145,11 @@ const info = computed(() => {
 });
 
 /** 是否 IngressClass（唯一有专用表单的资源）。 */
+const structured = computed(
+  () =>
+    !!formFor(info.value.resource, info.value.apiGroup) &&
+    !dedicatedForms.has(info.value.resource),
+);
 const isIngressClass = computed(() => info.value.resource === 'ingressclasses');
 
 /**
@@ -410,12 +417,17 @@ function applyNodeSelector(selector: Record<string, string>) {
 
 onMounted(async () => {
   await clusterStore.ensureClusterId();
-  await preflight();
+  if (!structured.value) await preflight();
 });
 </script>
 
 <template>
-  <WorkloadCreateForm v-if="workloadFormEnabled" :info="info" />
+  <ResourceObjectForm
+    v-if="structured && info.clusterId"
+    :key="route.fullPath"
+    :info="info"
+  />
+  <WorkloadCreateForm v-else-if="workloadFormEnabled" :info="info" />
   <ServiceCreateForm v-else-if="serviceFormEnabled" :info="info" />
   <ConfigMapCreateForm v-else-if="configMapFormEnabled" :info="info" />
   <div v-else class="resource-create">

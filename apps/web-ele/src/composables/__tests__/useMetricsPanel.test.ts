@@ -53,28 +53,58 @@ async function flush(times = 6): Promise<void> {
   }
 }
 
+function mountPanel() {
+  let api!: ReturnType<typeof useMetricsPanel>;
+  const app = createApp({
+    setup() {
+      api = useMetricsPanel(() => ({
+        clusterId: 'c1',
+        namespace: 'default',
+        targetName: 'web-1',
+        targetType: 'pod' as const,
+      }));
+      return () => h('div');
+    },
+  });
+  app.mount(document.createElement('div'));
+
+  return { app, api };
+}
+
 describe('useMetricsPanel 生命周期', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     control.resolveLocation = null;
   });
 
+  it('scraper 初次采集前用实时数据，下一次刷新自动切换到历史序列', async () => {
+    const dashboard = vi.mocked(metricsApi.metricsServerDashboard);
+    dashboard
+      .mockResolvedValueOnce({ series: [] } as any)
+      .mockResolvedValueOnce({ series: [] } as any);
+    const { app, api } = mountPanel();
+    try {
+      control.resolveLocation?.(undefined);
+      await flush(30);
+      expect(metricsApi.metricsServerPods).toHaveBeenCalledWith(
+        'c1',
+        'default',
+        'web-1',
+      );
+      expect(api.msFlavor.value).toBe('metrics-server');
+      const next = api.refresh(true);
+      control.resolveLocation?.(undefined);
+      await next;
+      expect(api.msFlavor.value).toBe('metrics-scraper');
+    } finally {
+      app.unmount();
+      vi.clearAllMocks();
+    }
+  });
   it('卸载后不续排轮询（无僵尸定时器）', async () => {
     const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
 
-    let api: ReturnType<typeof useMetricsPanel> | undefined;
-    const app = createApp({
-      setup() {
-        api = useMetricsPanel(() => ({
-          clusterId: 'c1',
-          namespace: 'default',
-          targetName: 'web-1',
-          targetType: 'pod' as const,
-        }));
-        return () => h('div');
-      },
-    });
-    app.mount(document.createElement('div'));
+    const { app, api } = mountPanel();
 
     // 首次探测已发出且被挂住
     expect(metricsApi.prometheusLocation).toHaveBeenCalledTimes(1);
