@@ -14,8 +14,24 @@ container=$(docker run -d --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
 port=$(docker port "$container" 8080/tcp)
 [[ "$port" == 127.0.0.1:* ]]
 url="http://$port"
+# Docker can accept TCP connections before nginx starts listening. In that
+# interval clients see either ECONNREFUSED or a reset. Retry transport errors
+# only during startup, and still require the very first HTTP response to be 200.
+status=""
+for attempt in {1..20}; do
+  if status=$(curl --connect-timeout 2 --max-time 4 -sS -o /dev/null -w '%{http_code}' "$url/index.html" 2>"$tmp/curl-error"); then
+    break
+  fi
+  if [[ "$(docker inspect -f '{{.State.Running}}' "$container")" != true || "$attempt" == 20 ]]; then
+    cat "$tmp/curl-error" >&2
+    docker logs --tail 15 "$container" >&2
+    exit 1
+  fi
+  sleep 1
+done
+[[ "$status" == 200 ]] || { echo "Unexpected index status: $status" >&2; exit 1; }
 for path in / /login /cluster/clusters/example /k8s/a/networking.k8s.io/v1/namespaces/qa/ingresses; do
-  curl -fsS --retry 6 --retry-connrefused --retry-delay 1 -D "$tmp/headers" "$url$path" -o "$tmp/index"
+  curl -fsS --max-time 10 -D "$tmp/headers" "$url$path" -o "$tmp/index"
   cmp "$tmp/index" "$public/index.html"
   grep -iq '^Cache-Control: no-store' "$tmp/headers"
   grep -iq '^X-Content-Type-Options: nosniff' "$tmp/headers"

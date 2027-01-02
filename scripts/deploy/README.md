@@ -2,6 +2,19 @@
 
 从 v0.11.0 开始，控制台与 API 各有镜像、Deployment、Service 和回滚记录。发布工作流从同一提交生成控制台 ZIP，验证 SHA-256 后构建 `ghcr.io/tuxbuddy/kubuddy-frontend` 的 amd64 和 arm64 镜像。静态服务监听 8080，使用非 root 身份、只读根文件系统和可写的临时目录。不要把数据库、集群凭据或后端配置传给前端。
 
+## 镜像访问
+
+拉取私有包需先使用有包读取权限的身份登录 `ghcr.io`，或使用已同步并核对摘要的内部镜像仓库。不具备镜像仓库权限时，可在对应版本的前端源代码目录中，用已下载的同版公开 ZIP 和校验文件构建独立镜像。
+
+```sh
+sha256sum --check kubuddy-frontend-v0.11.0.zip.sha256
+ctx=$(mktemp -d)
+cp scripts/deploy/Dockerfile scripts/deploy/nginx.conf "$ctx/"
+unzip -q kubuddy-frontend-v0.11.0.zip -d "$ctx/public"
+docker build -t kubuddy-frontend-local:v0.11.0 "$ctx"
+./scripts/deploy/smoke.sh kubuddy-frontend-local:v0.11.0 "$ctx/public"
+```
+
 ## Kubernetes
 
 以下示例假定同一命名空间内已有 `kubuddy:8080` 后端服务、可用的入口控制器和 TLS 证书。镜像仓库需要认证时追加 `--pull-secret`。
