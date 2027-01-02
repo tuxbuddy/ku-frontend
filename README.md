@@ -1,14 +1,14 @@
 # KuBuddy Console
 
-KuBuddy v0.10.0 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/kubuddy-service)。[官网](https://tuxbuddy.github.io/kubuddy/)提供全新部署说明。
+KuBuddy v0.10.1 控制台通过同源 API 连接 [KuBuddy 服务端](https://github.com/tuxbuddy/kubuddy-service)。[官网](https://tuxbuddy.github.io/kubuddy/)提供全新部署说明。
 
 ## 获取控制台
 
-默认 K 图标沿用 v0.6.4 的修复，自定义图标继续优先使用。配合服务端 v0.10.0 可在集群详情查看缓存范围。仅实时访问的连接显示健康状态，停用缓存相关操作。[历史验收与回切记录](docs/browser-check.md)
+默认 K 图标沿用 v0.6.4 的修复，自定义图标继续优先使用。配合服务端 v0.10.1 可在集群详情查看缓存范围。仅实时访问的连接显示健康状态，停用缓存相关操作。[历史验收与回切记录](docs/browser-check.md)
 
-新文件名为 `kubuddy-frontend-v0.10.0.zip`。旧脚本仍可下载同内容的 `ku-frontend-v0.10.0.zip`，请配套使用各自的校验文件。
+新文件名为 `kubuddy-frontend-v0.10.1.zip`。旧脚本仍可下载同内容的 `ku-frontend-v0.10.1.zip`，请配套使用各自的校验文件。
 
-官方服务端镜像内置构建时配套的控制台。独立部署时请下载 [v0.10.0 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.10.0)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。保留上一版静态目录以便回切。
+官方服务端镜像内置构建时配套的控制台。独立部署时请下载 [v0.10.1 ZIP 与 SHA-256 校验文件](https://github.com/tuxbuddy/kubuddy-frontend/releases/tag/v0.10.1)，核验后将 ZIP 内容解压到空目录，设置服务端 `STATIC_LOCATIONS` 指向该目录。保留上一版静态目录以便回切。
 
 ## 开发
 
