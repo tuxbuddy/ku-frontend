@@ -25,26 +25,33 @@ onMounted(async () => {
         >查看总览 →</router-link
       >
     </header>
-    <div
-      v-for="card in kpis((overview || local)!)"
-      :key="card.label"
-      class="metric"
-    >
-      <span>{{ card.label }}</span><strong>{{ card.value }}</strong
-      ><small>{{ card.detail }}</small>
+    <div class="metric-row">
+      <div
+        v-for="card in kpis((overview || local)!)"
+        :key="card.label"
+        class="metric"
+      >
+        <span>{{ card.label }}</span><strong>{{ card.value }}</strong
+        ><small>{{ card.detail }}</small>
+      </div>
     </div>
   </section>
 </template>
 <style scoped>
 .agent-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
   gap: 12px;
 }
 
 header {
   display: flex;
-  grid-column: 1/-1;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: baseline;
   font-weight: 600;

@@ -912,7 +912,7 @@ onMounted(() => run(init));
 article,
 .target,
 .form,
-label {
+.form > label:not(.el-checkbox) {
   display: grid;
   gap: 15px;
   min-width: 0;
@@ -1002,7 +1002,7 @@ article > .el-collapse,
   max-width: 820px;
 }
 
-label {
+.form > label:not(.el-checkbox) {
   gap: 7px;
 }
 

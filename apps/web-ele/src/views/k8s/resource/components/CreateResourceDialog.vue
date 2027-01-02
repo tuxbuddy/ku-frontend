@@ -26,9 +26,7 @@
  * 与原版的差异（有意，逐条）：
  *   ① 「从已有对象复制」的可见性：原版还要过一遍前端权限（hasAuth + auth-scope-type）；
  *      本仓暂无等价的前端 scope 判定 ⇒ 只按「资源可复制 + 集群/名称空间已选」判可见；
- *   ② 「从表单创建」的落点：原版是 /k8s/{clusterId}/{apiVersion}[/namespaces/{ns}]/{resource}
- *      —— 那是每种资源各自的表单页；本仓只有一套通用创建页 ⇒ 跳 /k8s/resource/create
- *      （带 query），表单能力仍以 IngressClass 为准（见 create.vue）；
+ *   ② 表单使用集群、API 版本和资源路径，旧版查询链接仍可打开。
  *   ③ 可用性检查抛异常时原版什么都不做；本仓如实提示后允许继续。
  */
 import type { ClusterKindInfo } from '#/api/core/cluster-cache-ext';
@@ -294,12 +292,7 @@ function openYaml(info: ClusterKindInfo) {
   yamlVisible.value = true;
 }
 
-/**
- * 表单方式：跳通用创建页。
- *
- * 上游：/k8s/{clusterId}/{apiGroup==''?'api/v1':apiVersion}[/namespaces/{ns}]/{resource}
- * （每种资源一个表单页）。本仓只有一套通用创建页 ⇒ 换成同语义的 query 落点。
- */
+/** 使用后端解析的资源信息生成表单地址。 */
 function openForm(info: ClusterKindInfo) {
   // 前端没有该资源的表单组件 ⇒ 回退「从 YAML 创建」弹窗（而不是跳到列表/空表单页）
   if (!hasCreateForm(info.resource || request.resource)) {

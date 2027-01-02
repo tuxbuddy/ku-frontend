@@ -23,6 +23,30 @@ export interface CatalogItem {
   addonResourceUrl?: string;
   scope?: string;
 }
+// Use only explicit Kubernetes ranges in catalog titles. The addon version
+// itself (for example v3.2.0) says nothing about Kubernetes compatibility.
+export function catalogVersionMatch(
+  title: string,
+  clusterVersion?: string,
+): boolean | undefined {
+  const current = /^v?(\d{1,4})\.(\d{1,4})(?:\.\d+)?(?:[-+].*)?$/i.exec(
+    clusterVersion?.trim() ?? '',
+  );
+  if (!current || typeof title !== 'string') return;
+  const range =
+    /(?:^|[^\da-z])(?:k8s|kubernetes)\s*(?:(>=|≥)\s*)?v?(\d{1,4})\.(\d{1,4})(?:\s*[-~–—至]\s*v?(\d{1,4})\.(\d{1,4}))?(?=$|[\s）),，])/i.exec(
+      title,
+    );
+  if (!range || Boolean(range[1]) === Boolean(range[4])) return;
+  const version = (major?: string, minor?: string) =>
+    Number(major) * 10_000 + Number(minor);
+  const actual = version(current[1], current[2]);
+  const min = version(range[2], range[3]);
+  const max = range[1] ? Infinity : version(range[4], range[5]);
+  if (min > max) return;
+  return actual >= min && actual <= max;
+}
+
 export interface Target {
   name: string;
   namespace: string;

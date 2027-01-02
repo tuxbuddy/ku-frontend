@@ -9,6 +9,7 @@ import { ElMessage, ElMessageBox } from '#/adapter/element-plus';
 import { defaultImages, metricsPackage } from '../metrics';
 import {
   addonGroup,
+  catalogVersionMatch,
   documents,
   downloadPackage,
   encodeDocs,
@@ -88,11 +89,25 @@ function typeOf(item: CatalogItem) {
   return '其他';
 }
 const filtered = computed(() =>
-  entries.value.filter(
-    (x) =>
-      (category.value === '全部' || category.value === typeOf(x)) &&
-      matches(x.name, x.description, x.id, x.maintainer),
-  ),
+  entries.value
+    .filter(
+      (x) =>
+        (category.value === '全部' || category.value === typeOf(x)) &&
+        matches(x.name, x.description, x.id, x.maintainer),
+    )
+    .map((item) => {
+      const match = catalogVersionMatch(item.name, props.version);
+      return { item, match, rank: match === undefined ? 1 : match ? 0 : 2 };
+    })
+    .toSorted((x, y) => x.rank - y.rank),
+);
+const outsideRange = computed(
+  () =>
+    Boolean(pending.value) &&
+    catalogVersionMatch(
+      pending.value?.addon.spec?.info?.name,
+      props.version,
+    ) === false,
 );
 function present(id: string) {
   return all.value.find((x) => x.metadata.name === id);
@@ -364,15 +379,21 @@ function choose(event: Event) {
         </p>
         <div class="grid">
           <article
-            v-for="item in filtered"
+            v-for="{ item, match } in filtered"
             :key="`${item.id}@${item.version}`"
             class="entry"
           >
-            <div>
-              <el-tag size="small">{{ typeOf(item) }}</el-tag> <strong>{{
-                item.name
-              }}</strong>
+            <div class="entry-tags">
+              <el-tag size="small">{{ typeOf(item) }}</el-tag>
+              <el-tag
+                v-if="match !== undefined"
+                size="small"
+                :type="match ? 'success' : 'warning'"
+              >
+                {{ match ? '集群版本匹配' : '超出标注范围' }}
+              </el-tag>
             </div>
+            <strong>{{ item.name }}</strong>
             <p>{{ item.description }}</p>
             <span class="muted"
               >{{ item.version }} · {{ item.maintainer }} ·
@@ -524,6 +545,12 @@ function choose(event: Event) {
           {{ pending.addon.metadata.name }} ·
           {{ info(pending.addon).version }}</strong
         >
+        <el-alert
+          v-if="outsideRange"
+          type="warning"
+          :closable="false"
+          :title="`当前集群 ${version} 超出套件名称标注的版本范围，安装前请核对兼容性。`"
+        />
         <p>
           导入将保存 {{ pending.bundles.length + 1 }} 个自定义资源，包含
           {{ pending.addon.spec.extensions?.length || 0 }}
@@ -608,8 +635,16 @@ h3 {
   border-radius: 8px;
 }
 
+.entry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .entry p {
   flex: 1;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .muted {

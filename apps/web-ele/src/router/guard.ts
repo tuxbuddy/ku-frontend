@@ -61,8 +61,9 @@ function setupAccessGuard(router: Router) {
     const userStore = useUserStore();
     const authStore = useAuthStore();
 
-    // 基本路由，这些路由不需要进入权限拦截
-    if (coreRouteNames.includes(to.name as string)) {
+    // 登录、回调和错误页可独立渲染。资源创建页虽然静态注册，
+    // 但刷新或从书签打开时也需要加载用户、菜单和动态路由。
+    if (coreRouteNames.includes(to.name as string) && !to.meta.requiresAccess) {
       if (to.path === KUBUDDY_LOGIN_PATH && accessStore.accessToken) {
         return (
           sanitizeRedirect(to.query.to ?? to.query.redirect) ||

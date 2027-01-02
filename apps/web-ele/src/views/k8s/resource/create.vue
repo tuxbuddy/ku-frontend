@@ -1,40 +1,9 @@
 <script setup lang="ts">
 /**
- * 通用 K8s 资源「新建」页（YAML 方式 + IngressClass 表单方式）。
- *
- * 路由（后端菜单动态生成）：/k8s/:clusterId/{api|apiGroup}/:version[/namespaces/:namespace]/{resource}
- * ⇒ apiserver 端点是 POST /k8s-api/:clusterId/{api|apis}/:version[/namespaces/:ns]/{resource}
- *
- * 上游真相源（原版 `create-BD50iNa1.js` 的新建对话框，逐字语义）：
- *
- *   ```
- *   async function B() {
- *     try {
- *       const t = await q.checkResourceAvailable({
- *         clusterId: form.clusterId, apiGroup: createRequest.apiGroup,
- *         resource: createRequest.resource });
- *       if (!t.data.available) { currentHint = t.data.hint; hintDialogVisible = true; return; }
- *     } catch { return; }
- *     const s = (await q.mapResourceNameToKind({apiGroup, resource, clusterId})).data.data;
- *     // yaml 方式：
- *     let t = { apiVersion: s.apiVersion, kind: s.kind,
- *               metadata: { namespace: form.namespace, name: '' } };
- *     createRequest.namespaced || delete t.metadata.namespace;
- *   }
- *   ```
- *
- * ⇒ 两条要点（本页照做）：
- *   ① 先查可用性：不可用 ⇒ 显示安装提示（componentName / installCommand /
- *      installDocUrl）并**禁止提交**（上游是弹窗后 return，效果等同）；
- *   ② kind 与 apiVersion **不再猜**：用 resource-name-to-kind 的权威结果
- *      （旧实现对 `ingressclasses` 会把 kind 猜成 `Ingressclasses`，
- *       且 apiVersion 恒取路由默认 'v1'）。
- *   ③ IngressClass 额外给「从表单创建」（上游专用 IngressClassForm 页，
- *      字段/校验/默认类注解见 components/IngressClassForm.vue）。
- *
- * 与上游的**有意偏差**：上游 availability 检查抛异常时 `catch { return }`
- * （点了确定什么都不发生，且无任何提示）；复刻端不静默阻断 —— 提示
- * 「可用性检查失败」并允许继续（提交失败时由后端给出真实错误）。
+ * 支持资源路径及旧的 /k8s/resource/create 查询参数链接。
+ * 工作负载、Service、ConfigMap 和 IngressClass 使用专用表单。
+ * 其他已登记的资源根据集群 OpenAPI 与内置模板渲染。通用 YAML
+ * 模式先检查资源可用性并解析实际 kind 与 apiVersion。
  */
 import type {
   ClusterKindInfo,
@@ -91,7 +60,7 @@ const availability = ref<null | ResourceAvailability>(null);
 const checking = ref(false);
 /** 可用性检查本身失败（网络/参数错误），与「资源不可用」要分开说。 */
 const checkFailed = ref(false);
-/** 创建方式：仅 IngressClass 支持表单。 */
+/** 创建方式：此处只管理 IngressClass 和通用 YAML 的切换。 */
 const approach = ref<'form' | 'yaml'>('yaml');
 /** IngressClass 表单组件句柄。 */
 const ingressClassRef = ref();
@@ -122,8 +91,7 @@ const info = computed(() => {
   const qApiVersion =
     typeof query.apiVersion === 'string' ? query.apiVersion : '';
 
-  // 唯一入口：/k8s/resource/create?apiGroup=&apiVersion=&clusterId=&namespace=&resource=
-  // （「新增」弹窗选「从表单创建」时跳这里；上下文全在 query 上）
+  // 兼容原先通过查询参数提供资源信息的创建链接。
   if (qResource) {
     return {
       apiGroup: qGroup,
@@ -144,7 +112,7 @@ const info = computed(() => {
   };
 });
 
-/** 是否 IngressClass（唯一有专用表单的资源）。 */
+/** 按集群字段定义渲染的表单。 */
 const structured = computed(
   () =>
     !!formFor(info.value.resource, info.value.apiGroup) &&
@@ -152,15 +120,6 @@ const structured = computed(
 );
 const isIngressClass = computed(() => info.value.resource === 'ingressclasses');
 
-/**
- * 「从表单创建」分流。
- *
- * 原版对每种资源都有专用表单页；本仓已落地：
- *   · 五类工作负载（Deployments / StatefulSet / DaemonSet / Job / CronJob）→ WorkloadCreateForm
- *   · Service → ServiceCreateForm
- *   · ConfigMap → ConfigMapCreateForm
- * 其余 kind 仍走通用 YAML 创建页（差额登记在报告 §5.1）。
- */
 const WORKLOAD_RESOURCES = new Set([
   'cronjobs',
   'daemonsets',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 通用 K8s 资源编辑页（YAML 编辑器）。
+ * 已登记的资源使用结构化表单，其他资源使用 YAML 编辑器。
  *
  * 路由来源（后端菜单动态生成，biz/service/menu.go）：
  *   /k8s/:clusterId/{api|apiGroup}/:version[/namespaces/:namespace]/{resource}/:name/edit
@@ -40,7 +40,7 @@ const obj = ref<any>(null);
 /**
  * 节点调度（ISSUE-127 ②）：与新建页同一套对话框，写回本对象的 Pod 模板 spec。
  * 上游把「选择节点 / 选择标签」做成创建应用向导里的表单控件（调 `k8s/list-nodes`），
- * 本仓资源页是 YAML 编辑 ⇒ 以对话框形式落到 YAML（见 nodeScheduling.ts）。
+ * 此处仅处理 YAML 路径的对话框。结构化编辑交给 ResourceObjectForm。
  */
 const nodeDialogOpen = ref(false);
 const labelDialogOpen = ref(false);

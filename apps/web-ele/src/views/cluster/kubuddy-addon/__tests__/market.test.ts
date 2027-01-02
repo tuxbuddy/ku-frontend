@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultImages, metricsPackage } from '../metrics';
 import {
   bindClusterParameter,
+  catalogVersionMatch,
   crds,
   documents,
   encodeDocs,
@@ -31,6 +32,25 @@ data: {value: "\${COUNT}"}
 `,
   );
 describe('套件市场', () => {
+  it('uses the catalog Kubernetes range, preserving unknown compatibility', () => {
+    const title = '资源层监控套件（K8S 1.26-1.31）';
+    expect(catalogVersionMatch(title, 'v1.31.7+k3s1')).toBe(true);
+    expect(catalogVersionMatch(title, 'v1.26.0-eks-test')).toBe(true);
+    expect(catalogVersionMatch(title, '1.32')).toBe(false);
+    expect(catalogVersionMatch(title, 'v1.9.2')).toBe(false);
+    expect(catalogVersionMatch('CSI快照控制器_k8s>=1.17', 'v1.17.0')).toBe(
+      true,
+    );
+    expect(catalogVersionMatch('CSI快照控制器_k8s>=1.17', 'v1.16.1')).toBe(
+      false,
+    );
+    expect(catalogVersionMatch('Kubernetes 1.33-1.24', '1.26')).toBeUndefined();
+    expect(catalogVersionMatch('custom 1.20-1.30', '1.26')).toBeUndefined();
+    expect(
+      catalogVersionMatch('custom K8S 1.23.0-1.30.0', '1.26'),
+    ).toBeUndefined();
+    expect(catalogVersionMatch(title)).toBeUndefined();
+  });
   it('migrates old disruption budgets without turning an empty selector into select-all', () => {
     const pkg = make();
     const b = pkg.bundles[0];

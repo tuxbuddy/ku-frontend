@@ -46,6 +46,7 @@ const resourceCreateRoutes: RouteRecordRaw[] = CREATE_PAGE_RESOURCES.map(
       hideInBreadcrumb: true,
       hideInMenu: true,
       hideInTab: true,
+      requiresAccess: true,
       title: '新增对象',
     },
     name: `KubuddyCreate-${group}-${resource}`,
@@ -169,22 +170,14 @@ const coreRoutes: RouteRecordRaw[] = [
     path: '/kubuddy/settings/support',
     redirect: '/config/license',
   },
-  /**
-   * 通用「新增 K8s 对象」表单页 —— 全仓**唯一**一条隐藏的创建路由。
-   *
-   * 原版每种资源各有独立表单页，路径是
-   *   /k8s/{clusterId}/{apiGroup==''?'api/v1':apiVersion}[/namespaces/{ns}]/{resource}
-   * 本仓只有一套通用创建页 ⇒「新增」弹窗选「从表单创建」时跳到这里，上下文走 query。
-   *
-   * ⚠ 此前是 menu-adapter 给 86 个资源页各注入一条 `{资源页路径}/create`，
-   *    那与原件不符（原件根本没有这些路由，新增是 el-dialog）⇒ 已改成这一条。
-   */
+  // 兼容用查询参数传递资源上下文的旧创建链接。
   {
     component: BasicLayout,
     meta: {
       hideInBreadcrumb: true,
       hideInMenu: true,
       hideInTab: true,
+      requiresAccess: true,
       title: '新增对象',
     },
     name: 'KubuddyResourceCreate',
